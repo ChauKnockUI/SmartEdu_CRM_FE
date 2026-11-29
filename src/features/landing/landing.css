@@ -1,0 +1,139 @@
+/* ==========================================================================
+   SmartEdu CRM — Modern SaaS Landing Page Styles
+   ========================================================================== */
+
+@layer utilities {
+  .sl-gradient-text {
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #7c3aed 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .sl-gradient-text-emerald {
+    background: linear-gradient(135deg, #059669 0%, #10b981 50%, #14b8a6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .sl-gradient-text-amber {
+    background: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #fbbf24 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+/* Base landing page scope */
+.se-landing {
+  color: #0f172a;
+  background-color: #ffffff;
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
+}
+
+.se-landing section[id] {
+  scroll-margin-top: 84px;
+}
+
+/* Ambient glow backgrounds */
+.sl-ambient-blue {
+  background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.12) 0%, rgba(99, 102, 241, 0.05) 45%, transparent 70%);
+}
+
+.sl-ambient-dark {
+  background: radial-gradient(circle at 50% 20%, rgba(99, 102, 241, 0.15) 0%, rgba(15, 23, 42, 0) 65%);
+}
+
+.sl-grid-pattern {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Glassmorphism effects */
+.sl-glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.sl-glass-dark {
+  background: rgba(15, 23, 42, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(51, 65, 85, 0.6);
+}
+
+/* Shimmer animation */
+@keyframes sl-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.sl-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.sl-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: sl-shimmer 2.5s infinite;
+}
+
+/* Floating animation */
+@keyframes sl-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+.sl-float {
+  animation: sl-float 6s ease-in-out infinite;
+}
+
+.sl-float-delayed {
+  animation: sl-float 6s ease-in-out infinite;
+  animation-delay: 3s;
+}
+
+/* Micro pulse */
+@keyframes sl-pulse-soft {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.03); }
+}
+
+.sl-pulse-soft {
+  animation: sl-pulse-soft 3s ease-in-out infinite;
+}
+
+/* Custom scrollbars inside mock panels */
+.sl-custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.sl-custom-scroll::-webkit-scrollbar-track {
+  background: rgba(241, 245, 249, 0.8);
+}
+
+.sl-custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(203, 213, 225, 0.8);
+  border-radius: 9999px;
+}
+
+.sl-custom-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.9);
+}
+
+/* Header navigation safeguards - prevent text from wrapping */
+.se-landing header nav a,
+.se-landing header button,
+.se-landing header a {
+  white-space: nowrap !important;
+}
