@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, useNavigate } from 'react-router';
+import { createBrowserRouter, Navigate, Outlet, useNavigate } from 'react-router';
 import { PageState } from '../shared/components/PageState';
 import { AdminLayout } from '../shared/components/AdminLayout';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
@@ -26,6 +26,11 @@ import { RoomsPage } from '@/features/lms/RoomPage';
 import { RoomDetailPage } from '@/features/lms/RoomDetailPage';
 import { EmailSettingsPage } from '../features/settings/EmailSettingsPage';
 
+import { AuthProvider } from '../shared/contexts/AuthContext';
+import { LandingPage } from '../features/landing/LandingPage';
+import { DemoLayout } from '../features/demo/DemoLayout';
+import { DemoOverview, DemoLeads, DemoLeadDetail, DemoStudents, DemoStudentDetail, DemoClasses, DemoClassDetail, DemoPayments, DemoRisk, DemoNotFound } from '../features/demo/DemoPages';
+
 function NotFoundPage() {
   const navigate = useNavigate();
   return <PageState title="Không tìm thấy trang" description="Liên kết không tồn tại hoặc đã thay đổi."
@@ -38,7 +43,45 @@ function UnavailablePage() {
     onBack={() => navigate('/dashboard', { replace: true })} backLabel="Về tổng quan" />;
 }
 
+const RootPage: React.FC = () => {
+  const host = window.location.hostname.toLowerCase();
+
+  // Kiểm tra xem có đang ở subdomain của một trung tâm (vd: anhduong.localhost, abc.smartedu.vn)
+  const isTenantSubdomain =
+    (host.includes('.localhost') && !host.startsWith('admin.')) ||
+    (host.endsWith('.smartedu.vn') && !host.startsWith('admin.') && !host.startsWith('www.'));
+
+  // Nếu đang ở subdomain trung tâm -> chuyển thẳng vào dashboard của trung tâm
+  if (isTenantSubdomain) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  // Nếu ở host chính (localhost, smartedu.vn) -> luôn hiển thị Landing Page
+  return <LandingPage />;
+};
+
+// Public demo never initializes or changes the visitor's real authentication session.
 export const router = createBrowserRouter([
+  {
+    path: '/demo',
+    element: <DemoLayout />,
+    children: [
+      { index: true, element: <DemoOverview /> },
+      { path: 'crm/leads', element: <DemoLeads /> },
+      { path: 'crm/leads/:id', element: <DemoLeadDetail /> },
+      { path: 'lms/students', element: <DemoStudents /> },
+      { path: 'lms/students/:id', element: <DemoStudentDetail /> },
+      { path: 'lms/classes', element: <DemoClasses /> },
+      { path: 'lms/classes/:id', element: <DemoClassDetail /> },
+      { path: 'finance/payments', element: <DemoPayments /> },
+      { path: 'ai/predictions', element: <DemoRisk /> },
+      { path: '*', element: <DemoNotFound /> },
+    ],
+  },
+  { element: <AuthProvider><Outlet /></AuthProvider>, children: [
+  { path: '/', element: <RootPage /> },
+  { path: '/landing', element: <LandingPage /> },
+
   { path: '/login', element: <LoginPage /> },
   { path: '/register', element: <RegisterPage /> },
   {
@@ -48,7 +91,6 @@ export const router = createBrowserRouter([
         path: '/',
         element: <AdminLayout />,
         children: [
-          { index: true, element: <Navigate to="/dashboard" replace /> },
           { path: 'dashboard', element: <DashboardPage /> },
           {
             path: 'crm',
@@ -136,4 +178,5 @@ export const router = createBrowserRouter([
       },
     ],
   },
+  ] },
 ]);

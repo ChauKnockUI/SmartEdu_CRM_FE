@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {transformSync} from 'esbuild';
+const {code}=transformSync(readFileSync('src/features/demo/demoData.ts','utf8'),{loader:'ts',format:'esm'});
+const {createDemoState,demoReducer,paid,remaining}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+const seed=createDemoState(Date.UTC(2026,10,6));
+assert.equal(seed.leads.length,12);assert.equal(seed.students.length,18);assert.equal(seed.invoices.length,18);
+const snapshot=JSON.stringify(seed);
+const converted=demoReducer(seed,{type:'convert',id:1});
+assert.equal(converted.students.length,19);
+const newStudent=converted.students.find(student=>student.lead_id===1);
+assert.equal(newStudent.class_id,null);
+assert.equal(converted.invoices.length,18);
+assert.equal(converted.leads.find(lead=>lead.id===1).student_id,newStudent.id);
+assert.deepEqual(demoReducer(converted,{type:'convert',id:1}),converted);
+assert.deepEqual(demoReducer(converted,{type:'convert',id:999}),converted);
+const invoice=seed.invoices[0];
+for(const amount of [-1,0,1.5,Infinity,NaN,remaining(invoice)+1]){
+ assert.deepEqual(demoReducer(seed,{type:'pay',id:invoice.id,amount,method:'cash',at:'2026-11-06',reference:'CHECK'}),seed);
+}
+const amount=1000000;
+const updated=demoReducer(seed,{type:'pay',id:invoice.id,amount,method:'cash',at:'2026-11-06',reference:'CHECK'});
+assert.equal(remaining(updated.invoices[0]),remaining(invoice)-amount);
+assert.equal(paid(updated.invoices[0]),paid(invoice)+amount);
+assert.equal(seed.invoices.reduce((sum,item)=>sum+item.total,0),updated.invoices.reduce((sum,item)=>sum+paid(item)+remaining(item),0));
+const fullyPaid=demoReducer(updated,{type:'pay',id:invoice.id,amount:remaining(updated.invoices[0]),method:'cash',at:'2026-11-06',reference:'CHECK-2'});
+assert.equal(remaining(fullyPaid.invoices[0]),0);
+assert.deepEqual(demoReducer(fullyPaid,{type:'pay',id:invoice.id,amount:1,method:'cash',at:'2026-11-06',reference:'CHECK-3'}),fullyPaid);
+const reset=demoReducer(fullyPaid,{type:'reset',state:createDemoState(Date.UTC(2026,10,6))});
+assert.deepEqual(reset,seed);
+assert.equal(JSON.stringify(seed),snapshot,'Actions must not mutate another visitor session');
+const second=createDemoState(Date.UTC(2026,10,6));second.leads[0].activities.push({id:2,content:'Other session',created_at:'2026-11-06'});
+assert.equal(seed.leads[0].activities.length,1);
+console.log('PASS: conversion is idempotent; invoices reconcile; invalid/duplicate excess payments are rejected; reset and sessions are independent.');

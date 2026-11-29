@@ -43,7 +43,15 @@ const logout = () => {
   };
 
   useEffect(() => {
-  const savedToken = localStorage.getItem('token');
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlToken = urlParams.get('token');
+    if (urlToken) {
+      localStorage.setItem('token', urlToken);
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+    }
+
+    const savedToken = urlToken || localStorage.getItem('token');
 
   if (!savedToken) {
     setLoading(false);
