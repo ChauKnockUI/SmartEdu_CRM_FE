@@ -14,7 +14,7 @@ export interface Payment { id: number; amount: number; method: string; paid_at: 
 export interface Invoice { id: number; student_id: number; class_id: number; total: number; due: string; payments: Payment[]; }
 export interface DemoState { leads: DemoLead[]; students: DemoStudent[]; invoices: Invoice[]; }
 export const demoCourses = [{id:1,name:'IELTS 6.5',fee:6000000},{id:2,name:'TOEIC 650',fee:4500000},{id:3,name:'Giao tiếp B1',fee:3000000}];
-export const demoSales = [{id:1,full_name:'Nguyễn Thu Hà'},{id:2,full_name:'Lê Minh Đức'}];
+export const demoSales = [{id:1,role:'sale',full_name:'Nguyễn Thu Hà'},{id:2,role:'sale',full_name:'Lê Minh Đức'}];
 export const demoClasses = [
   {id:1,name:'IELTS tối',course_id:1,teacher:'Cô Hoàng Mai',room:'P.201',schedule:'Thứ 2, 4, 6 · 18:00–19:30',days:[1,3,5]},
   {id:2,name:'TOEIC 650',course_id:2,teacher:'Thầy Anh Nam',room:'P.102',schedule:'Thứ 3, 5, 7 · 18:00–19:30',days:[2,4,6]},

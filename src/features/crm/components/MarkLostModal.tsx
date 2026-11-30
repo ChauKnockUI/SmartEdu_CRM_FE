@@ -1,13 +1,22 @@
 import { useState } from 'react';
 import { Form, Input, Modal, Select, message } from 'antd';
 import { leadService } from '@/services/api/lead.service';
-import { LEAD_ACTIONS } from '../leadStatus';
+import { LEAD_ACTIONS, type LeadStatus } from '../leadStatus';
+
+export type UpdatePipelineLead = (id: number, patch: {
+  status: LeadStatus;
+  lost_reason?: string;
+  notes?: string;
+}) => Promise<unknown>;
+
+export const updateCrmLead: UpdatePipelineLead = (id, patch) => leadService.update(String(id), patch);
 
 interface MarkLostModalProps {
   open: boolean;
   lead: any;
   onCancel: () => void;
   onSuccess: () => void;
+  onUpdateLead?: UpdatePipelineLead;
 }
 
 const LOST_REASONS = [
@@ -19,7 +28,7 @@ const LOST_REASONS = [
   { label: 'Lý do khác', value: 'Khác' },
 ];
 
-export function MarkLostModal({ open, lead, onCancel, onSuccess }: MarkLostModalProps) {
+export function MarkLostModal({ open, lead, onCancel, onSuccess, onUpdateLead = updateCrmLead }: MarkLostModalProps) {
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
 
@@ -31,7 +40,7 @@ export function MarkLostModal({ open, lead, onCancel, onSuccess }: MarkLostModal
         ? `Khác: ${values.customReason}`
         : values.reason;
 
-      await leadService.update(String(lead.id), {
+      await onUpdateLead(lead.id, {
         status: 'lost',
         lost_reason: lostReason,
         notes: values.notes,

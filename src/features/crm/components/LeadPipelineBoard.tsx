@@ -19,8 +19,8 @@ import {
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router';
-import { leadService, type LeadSourceOption } from '@/services/api/lead.service';
-import { MarkLostModal } from './MarkLostModal';
+import type { LeadSourceOption } from '@/services/api/lead.service';
+import { MarkLostModal, updateCrmLead, type UpdatePipelineLead } from './MarkLostModal';
 import { getLeadSourceLabel } from '../leadSources';
 import { getLeadGuidance } from '../leadGuidance';
 import { LeadCareSummary } from './LeadCareSummary';
@@ -35,6 +35,8 @@ interface LeadPipelineBoardProps {
   onRefresh: () => void;
   onConvert: (lead: any) => void;
   includeLost?: boolean;
+  leadBasePath?: string;
+  onUpdateLead?: UpdatePipelineLead;
 }
 
 export type PipelineStageKey = LeadStatus;
@@ -60,6 +62,8 @@ export function LeadPipelineBoard({
   onRefresh,
   onConvert,
   includeLost = false,
+  leadBasePath = '/crm/leads',
+  onUpdateLead = updateCrmLead,
 }: LeadPipelineBoardProps) {
   const navigate = useNavigate();
 
@@ -111,7 +115,7 @@ export function LeadPipelineBoard({
 
     try {
       setMovingLeadId(leadId);
-      await leadService.update(String(leadId), { status: targetStage });
+      await onUpdateLead(leadId, { status: targetStage });
       message.success(LEAD_MESSAGES.stageUpdated);
       onRefresh();
     } catch (err: any) {
@@ -199,7 +203,7 @@ export function LeadPipelineBoard({
                         hoverable
                         className="cursor-pointer border border-gray-200 bg-white transition-all hover:border-blue-400"
                         styles={{ body: { padding: '10px 12px' } }}
-                        onClick={() => navigate(`/crm/leads/${lead.id}`)}
+                        onClick={() => navigate(`${leadBasePath}/${lead.id}`)}
                       >
                         <div className="flex items-start justify-between gap-1.5">
                           <div className="flex items-center gap-2">
@@ -281,7 +285,7 @@ export function LeadPipelineBoard({
                         >
                           {['new', 'contacted'].includes(col.key) ? (
                             <Tooltip title={contactBlocked}><span><Button type="primary" size="small" disabled={!!contactBlocked || movingLeadId !== null}
-                              onClick={() => navigate(`/crm/leads/${lead.id}?contact=1`)}>{LEAD_ACTIONS.contact}</Button></span></Tooltip>
+                              onClick={() => navigate(`${leadBasePath}/${lead.id}?contact=1`)}>{LEAD_ACTIONS.contact}</Button></span></Tooltip>
                           ) : col.nextStage ? (
                             <Tooltip title={leadTransitionBlockReason(lead, col.nextStage)}><span>
                             <Button
@@ -301,7 +305,7 @@ export function LeadPipelineBoard({
                               type="primary"
                               size="small"
                               style={{ backgroundColor: '#52c41a' }}
-                              onClick={() => navigate(`/crm/leads/${lead.id}`)}
+                              onClick={() => navigate(`${leadBasePath}/${lead.id}`)}
                             >
                               Xem chi tiết
                             </Button>
@@ -331,6 +335,7 @@ export function LeadPipelineBoard({
       </div>
 
       <MarkLostModal
+        onUpdateLead={onUpdateLead}
         open={!!lostTargetLead}
         lead={lostTargetLead}
         onCancel={() => setLostTargetLead(null)}
