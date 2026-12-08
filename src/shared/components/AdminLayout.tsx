@@ -1,22 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
 import { Avatar, Badge, Button, Descriptions, Dropdown, Empty, Layout, Menu, Modal, Spin, message, type MenuProps } from 'antd';
 import {
+  AlertOutlined,
   BellOutlined,
   BookOutlined,
   CalendarOutlined,
   CustomerServiceOutlined,
   DashboardOutlined,
   DollarOutlined,
-  HomeOutlined,
   LogoutOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   QuestionCircleOutlined,
   ReadOutlined,
-  RobotOutlined,
   SettingOutlined,
-  MailOutlined,
-  SwapOutlined,
   TeamOutlined,
   UserOutlined,
   ExclamationCircleFilled,
@@ -76,19 +73,20 @@ function leafMenuKeys(items: MenuItem[]): string[] {
     ? leafMenuKeys(item.children as MenuItem[]) : item.key ? [String(item.key)] : []);
 }
 
+// Sub-items carry no icons: the group icon already identifies the section.
+const financeItems = [
+  getItem('Khoản phải thu', '/finance/invoices'),
+  getItem('Thu học phí', '/finance/payments'),
+  getItem('Công nợ', '/finance/debts'),
+];
+
 export function getMenuItemsForRole(role: UserRole): MenuItem[] {
   if (role === 'sale') {
     return [
       getItem('Tổng quan', '/dashboard', <DashboardOutlined />),
-      getItem('CRM', '/crm', <CustomerServiceOutlined />, [
-        getItem('Quản lý lead', '/crm/leads', <UserOutlined />),
-        getItem('Học viên phụ trách', '/lms/students', <TeamOutlined />),
-      ]),
-      getItem('Tài chính', '/finance', <DollarOutlined />, [
-        getItem('Khoản phải thu', '/finance/invoices', <DollarOutlined />),
-        getItem('Thanh toán', '/finance/payments', <DollarOutlined />),
-        getItem('Công nợ', '/finance/debts', <DollarOutlined />),
-      ]),
+      getItem('Lead', '/crm/leads', <CustomerServiceOutlined />),
+      getItem('Học viên phụ trách', '/lms/students', <TeamOutlined />),
+      getItem('Tài chính', '/finance', <DollarOutlined />, financeItems),
     ];
   }
 
@@ -96,54 +94,44 @@ export function getMenuItemsForRole(role: UserRole): MenuItem[] {
     return [
       getItem('Tổng quan', '/dashboard', <DashboardOutlined />),
       getItem('Đào tạo', '/lms', <BookOutlined />, [
-        getItem('Lịch dạy', '/lms/myschedule', <CalendarOutlined />),
-        getItem('Lớp học', '/lms/classes', <BookOutlined />),
-        getItem('Học viên trong lớp', '/lms/students', <TeamOutlined />),
+        getItem('Lịch dạy', '/lms/myschedule'),
+        getItem('Lớp học', '/lms/classes'),
+        getItem('Học viên trong lớp', '/lms/students'),
       ]),
-      getItem('Cảnh báo bỏ học', '/ai/predictions', <RobotOutlined />),
+      getItem('Cảnh báo bỏ học', '/ai/predictions', <AlertOutlined />),
     ];
   }
 
   if (role === 'student') {
     return [
       getItem('Tổng quan', '/dashboard', <DashboardOutlined />),
-      getItem('Đào tạo', '/lms', <BookOutlined />, [
-        getItem('Lịch học của tôi', '/lms/myschedule', <CalendarOutlined />),
-        getItem('Lớp học của tôi', '/lms/classes', <BookOutlined />),
-        getItem('Hồ sơ của tôi', '/lms/my-profile', <UserOutlined />),
-      ]),
+      getItem('Lịch học', '/lms/myschedule', <CalendarOutlined />),
+      getItem('Lớp học của tôi', '/lms/classes', <BookOutlined />),
+      getItem('Hồ sơ của tôi', '/lms/my-profile', <UserOutlined />),
     ];
   }
 
   return [
     getItem('Tổng quan', '/dashboard', <DashboardOutlined />),
-    getItem('CRM', '/crm', <CustomerServiceOutlined />, [
-      getItem('Quản lý lead', '/crm/leads', <UserOutlined />),
-    ]),
+    getItem('Lead', '/crm/leads', <CustomerServiceOutlined />),
     getItem('Đào tạo', '/lms', <BookOutlined />, [
-      getItem('Học viên', '/lms/students', <TeamOutlined />),
-      getItem('Giảng viên', '/lms/teachers', <ReadOutlined />),
-      getItem('Khóa học', '/lms/courses', <ReadOutlined />),
-      getItem('Phòng học', '/lms/rooms', <HomeOutlined />),
-      getItem('Lớp học', '/lms/classes', <BookOutlined />),
-      getItem('Lịch học', '/lms/schedule', <CalendarOutlined />),
-      getItem('Xếp lớp', '/lms/scheduling', <SwapOutlined />),
+      getItem('Học viên', '/lms/students'),
+      getItem('Giảng viên', '/lms/teachers'),
+      getItem('Khóa học', '/lms/courses'),
+      getItem('Phòng học', '/lms/rooms'),
+      getItem('Lớp học', '/lms/classes'),
+      getItem('Lịch học', '/lms/schedule'),
+      getItem('Xếp lớp', '/lms/scheduling'),
     ]),
-    getItem('Tài chính', '/finance', <DollarOutlined />, [
-      getItem('Khoản phải thu', '/finance/invoices', <DollarOutlined />),
-      getItem('Thanh toán', '/finance/payments', <DollarOutlined />),
-      getItem('Công nợ', '/finance/debts', <DollarOutlined />),
-    ]),
-    getItem('Cảnh báo bỏ học', '/ai/predictions', <RobotOutlined />),
-    getItem('Cài đặt trung tâm', '/settings', <SettingOutlined />, [
-      getItem('Email chăm sóc', '/settings/email', <MailOutlined />),
-    ]),
+    getItem('Tài chính', '/finance', <DollarOutlined />, financeItems),
+    getItem('Cảnh báo bỏ học', '/ai/predictions', <AlertOutlined />),
+    getItem('Cài đặt', '/settings/email', <SettingOutlined />),
   ];
 }
 
 export function AdminLayout() {
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobile, setMobile] = useState(false);
+  const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767.98px)').matches);
+  const [collapsed, setCollapsed] = useState(mobile);
   useEffect(() => {
     if (!mobile || collapsed) return;
     const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setCollapsed(true); };
@@ -159,6 +147,10 @@ export function AdminLayout() {
   const selectedMenuKey = user?.role === 'student' && /^\/lms\/students\/[^/]+\/?$/.test(location.pathname)
     ? '/lms/my-profile' : activeMenuKey(location.pathname, leafMenuKeys(menuItems), (location.state as NavigationContext | null)?.menuKey);
   const [openMenuKeys, setOpenMenuKeys] = useState<string[]>([]);
+  // A collapsed menu shows sub-menus as hover popups; keep those apart from the expanded state
+  // so a remembered open group does not float over the page.
+  const [popupKeys, setPopupKeys] = useState<string[]>([]);
+  useEffect(() => setPopupKeys([]), [collapsed]);
   useEffect(() => {
     const parent = menuItems.find(item => item && 'children' in item
       && item.children?.some(child => child && String(child.key) === selectedMenuKey));
@@ -334,8 +326,8 @@ export function AdminLayout() {
           theme="dark"
           mode="inline"
           selectedKeys={selectedMenuKey ? [selectedMenuKey] : []}
-          openKeys={openMenuKeys}
-          onOpenChange={setOpenMenuKeys}
+          openKeys={collapsed ? popupKeys : openMenuKeys}
+          onOpenChange={keys => (collapsed ? setPopupKeys : setOpenMenuKeys)(keys)}
           items={menuItems}
           onClick={({ key }) => { navigate(key); if (mobile) setCollapsed(true); }}
         />
@@ -349,7 +341,7 @@ export function AdminLayout() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            borderBottom: '1px solid #f0f0f0',
+            borderBottom: '1px solid #eceef1',
             position: 'sticky',
             top: 0,
             zIndex: 10,
@@ -382,22 +374,17 @@ export function AdminLayout() {
               trigger={['click']}
               placement="bottomRight"
               dropdownRender={() => (
-                <div className="w-80 sm:w-96 bg-white rounded-xl shadow-2xl border border-gray-200 overflow-hidden">
-                  <div className="px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-between text-white">
+                <div className="crm-notifications w-80 sm:w-96 bg-white overflow-hidden">
+                  <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <BellOutlined className="text-lg" />
-                      <span className="font-semibold text-sm">Thông báo hệ thống</span>
-                      {unreadCount > 0 && (
-                        <span className="px-2 py-0.5 text-xs bg-red-500 rounded-full font-bold">
-                          {unreadCount} mới
-                        </span>
-                      )}
+                      <span className="font-semibold text-sm">Thông báo</span>
+                      {unreadCount > 0 && <span className="text-xs text-gray-500">{unreadCount} chưa đọc</span>}
                     </div>
                     {unreadCount > 0 && (
                       <Button
                         type="link"
                         size="small"
-                        className="text-white hover:text-blue-100 p-0 text-xs font-medium"
+                        className="p-0 text-xs"
                         loading={pendingMarks.includes('all')}
                         disabled={pendingMarks.length > 0}
                         onClick={() => markNotification('all')}
@@ -443,7 +430,7 @@ export function AdminLayout() {
                           <div className="mt-0.5 shrink-0">{getNotifIcon(notif.type)}</div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-1 mb-1">
-                              <span className={`text-xs ${!notif.is_read ? 'font-bold text-gray-900' : 'font-medium text-gray-750'} truncate`}>
+                              <span className={`text-xs ${!notif.is_read ? 'font-semibold text-gray-900' : 'text-gray-700'} truncate`}>
                                 {notif.title}
                               </span>
                               {pendingMarks.includes(notif.id) ? <Spin size="small" /> : !notif.is_read && (

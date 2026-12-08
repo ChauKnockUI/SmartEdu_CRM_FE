@@ -43,6 +43,7 @@ import { useAuth } from '../../shared/contexts/AuthContext';
 import dayjs from 'dayjs';
 import { getClassStatus } from './classFilters';
 import { MaterialPanel } from './MaterialPanel';
+import { ClassGradebook } from './GradebookPanel';
 
 type Class = any;
 
@@ -106,12 +107,16 @@ export function ClassDetailPage() {
   const { id } = useParams();
   const { openDetail, navigationState, goBack } = useDetailNavigation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const role = user?.role;
   const currentContext = useRef(''); currentContext.current = `${id}:${user?.id}:${role}`;
 
   const isAdmin = role === 'admin';
   const isTeacher = role === 'teacher';
+  const canViewGrades = isAdmin || isTeacher;
+  const selectedTab = classTab(searchParams.get('tab'));
+  const activeTab = (selectedTab === 'grades' && !canViewGrades) || (selectedTab === 'materials' && role === 'sale')
+    ? 'overview' : selectedTab;
 
   const [classItem, setClassItem] = useState<Class | null>(null);
   const [classError, setClassError] = useState('');
@@ -373,7 +378,7 @@ export function ClassDetailPage() {
       />
 
       <Tabs
-        activeKey={role === 'sale' && searchParams.get('tab') === 'materials' ? 'overview' : classTab(searchParams.get('tab'))}
+        activeKey={activeTab}
         onChange={key => setSearchParams(previous => { const next = new URLSearchParams(previous); next.set('tab', key); return next; }, { replace: true, state: navigationState })}
         items={[
           {
@@ -578,6 +583,20 @@ export function ClassDetailPage() {
             label: 'Tài liệu',
             children: <MaterialPanel classId={classItem.id} />,
           },
+          ...(canViewGrades ? [{
+            key: 'grades', label: 'Sổ điểm',
+            children: <ClassGradebook key={`${token}:${classItem.id}`} id={classItem.id} enabled={activeTab === 'grades'}
+              sessions={{ loading: schedulesLoading, error: schedulesError, onRetry: fetchSchedules,
+                options: schedules.map(row => ({
+                  value: row.id,
+                  label: `${formatDate(row.date)} · ${formatTime(row.start_time || row.startTime)}${row.status === 'cancelled' ? ' · Buổi nghỉ' : ''}`,
+                })) }}
+              missingOnly={searchParams.get('missing') === 'final'} onMissingChange={value => setSearchParams(previous => {
+                const next = new URLSearchParams(previous);
+                if (value) next.set('missing', 'final'); else next.delete('missing');
+                return next;
+              }, { replace: true, state: navigationState })} />,
+          }] : []),
         ].filter(item => item.key !== 'materials' || ['admin', 'teacher', 'student'].includes(role || ''))}
       />
 

@@ -1,10 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Form, Input, Button, Card, Alert, Select, Row, Col } from 'antd';
-import { UserOutlined, LockOutlined, MailOutlined, PhoneOutlined, UserAddOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router';
+import { BookOutlined, UserOutlined, LockOutlined, MailOutlined, PhoneOutlined, UserAddOutlined } from '@ant-design/icons';
+import { Navigate, useNavigate } from 'react-router';
 import { useAuth } from '../../shared/contexts/AuthContext';
 import { authService } from '@/services/api/auth.service';
-import { getRedirectPath } from '@/shared/utils/roleRedirect';
 import { message } from 'antd';
 
 const { Option } = Select;
@@ -16,12 +15,7 @@ export function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [roleRegistered, setRoleRegistered] = useState('');
-  // Redirect if already logged in
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/dashboard', { replace: true });
-    }
-  }, [isAuthenticated, navigate]);
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
 
   const handleRegister = async (values: any) => {
   try {
@@ -33,7 +27,6 @@ export function RegisterPage() {
 
     if (token) {
       login(user, token);
-      navigate(getRedirectPath(user.role));
     } else {
       message.success('Đăng ký thành công! Chờ admin duyệt tài khoản');
       navigate('/login');
@@ -47,14 +40,12 @@ export function RegisterPage() {
 };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#f5f6f8] p-4">
       <div className="w-full max-w-2xl">
         {/* Logo & Title */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-2xl mb-4">
-            <span className="text-white text-2xl font-bold">EDU</span>
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+        <div className="text-center mb-6">
+          <div className="crm-brand-mark is-large mb-4"><BookOutlined /></div>
+          <h1 className="text-2xl font-semibold text-gray-900 mb-1">
             Tạo tài khoản mới
           </h1>
           <p className="text-gray-600">
@@ -63,7 +54,7 @@ export function RegisterPage() {
         </div>
 
         {/* Register Card */}
-        <Card className="shadow-xl">
+        <Card>
           {success ? (
             <Alert
               message="Đăng ký thành công!"

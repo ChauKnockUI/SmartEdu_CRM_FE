@@ -22,10 +22,10 @@ export function RiskEstimate({ data, showReason = true, onOpen }: { data?: Dropo
   </Tooltip>;
   return <div><Space size={6} wrap>
     <Tooltip title="Điểm rủi ro 0–100, không phải xác suất đã kiểm chứng.">
-      {onOpen ? <Button type="link" style={{ padding: 0, height: 'auto', fontWeight: 600, fontVariantNumeric: 'tabular-nums', fontSize: 16,
+      {onOpen ? <Button type="link" style={{ padding: 0, height: 'auto', fontWeight: 600, fontVariantNumeric: 'tabular-nums',
         color: data?.risk_level === 'high' ? '#cf1322' : data?.risk_level === 'medium' ? '#ad6800' : undefined }}
         onClick={onOpen} aria-label={`Xem đánh giá ${data!.risk_score!.toFixed(1)}% của lớp này`}>{data!.risk_score!.toFixed(1)}%</Button>
-        : <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums', fontSize: 16 }}>{data!.risk_score!.toFixed(1)}%</span>}
+        : <span style={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{data!.risk_score!.toFixed(1)}%</span>}
     </Tooltip>
     {!onOpen && (data?.hybrid && data.hybrid.available_components < (data.hybrid.total_components ?? 3) ? <Tag>Dữ liệu một phần</Tag>
       : data?.limited_data && <Tag>Ước tính sớm</Tag>)}

@@ -1,9 +1,10 @@
 import { useListLocation } from '../../shared/hooks/useListLocation';
 import { paginationProps } from '../../shared/utils/pagination';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Card, Col, Input, Progress, Row, Select, Space, Statistic, Table, Typography } from 'antd';
+import { Alert, Button, Card, Input, Progress, Row, Select, Space, Table, Typography } from 'antd';
 import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import { SummaryCard } from '../../shared/components/SummaryCard';
 import { PageHeader } from '../../shared/components/PageHeader';
 import { financeService } from '../../services/api/finance.service';
 import { BillingStatusTag, billingStatusMeta as statusMeta, getInvoiceStatus as statusOf, sumBillingMoney, billingDate } from './billingStatus';
@@ -70,26 +71,18 @@ export function DebtsPage() {
 
   const columns: ColumnsType<any> = [
     {
-      title: 'Mức ưu tiên',
-      width: 130,
-      render: (_, record) => {
-        return <Space direction="vertical" size={0}><BillingStatusTag status={record.view_status} />
-          {record.days_overdue > 0 && <Typography.Text type="danger">Trễ {record.days_overdue} ngày</Typography.Text>}</Space>;
-      },
-    },
-    {
       title: 'Học viên',
-      width: 260,
+      width: 200,
       render: (_, record) => (
         <Space direction="vertical" size={0}>
-          <Button type="link" className="p-0" onClick={() => openDetail(`/lms/students/${record.student.id}?tab=finance`)}>{record.student?.full_name}</Button>
+          <Typography.Link strong onClick={() => openDetail(`/lms/students/${record.student.id}?tab=finance`)}>{record.student?.full_name}</Typography.Link>
           <Typography.Text type="secondary">{record.student?.phone || record.student?.email || '-'}</Typography.Text>
         </Space>
       ),
     },
     {
-      title: 'Lớp / Khoản phải thu',
-      width: 240,
+      title: 'Lớp / Mã khoản thu',
+      width: 200,
       render: (_, record) => (
         <Space direction="vertical" size={0}>
           <Typography.Text>{record.class?.name || '-'}</Typography.Text>
@@ -98,8 +91,8 @@ export function DebtsPage() {
       ),
     },
     {
-      title: 'Tiến độ',
-      width: 220,
+      title: 'Tiến độ thu',
+      width: 200,
       render: (_, record) => {
         const payable = Math.max(Number(record.payable_amount || 0), 1);
         const percent = Math.round((Number(record.paid_amount || 0) / payable) * 100);
@@ -111,34 +104,29 @@ export function DebtsPage() {
         );
       },
     },
-    { title: 'Còn nợ', dataIndex: 'debt_amount', align: 'right', width: 150, render: (value) => <Typography.Text strong>{money(value)}</Typography.Text>, sorter: (a, b) => Number(a.debt_amount || 0) - Number(b.debt_amount || 0) },
-    { title: 'Hạn thu', dataIndex: 'due_date', width: 130, render: billingDate },
-    { title: 'Thao tác', width: 180, render: (_, record) => <Button type="link" onClick={() => setDetailId(record.invoice_id)}>Xem khoản phải thu</Button> },
+    { title: 'Còn nợ', dataIndex: 'debt_amount', align: 'right', width: 140, render: (value) => <Typography.Text strong>{money(value)}</Typography.Text>, sorter: (a, b) => Number(a.debt_amount || 0) - Number(b.debt_amount || 0) },
+    { title: 'Hạn thu', dataIndex: 'due_date', width: 110, render: billingDate },
+    {
+      title: 'Trạng thái',
+      width: 140,
+      render: (_, record) => <Space direction="vertical" size={0}><BillingStatusTag status={record.view_status} />
+        {record.days_overdue > 0 && <Typography.Text type="danger" className="text-xs">Trễ {record.days_overdue} ngày</Typography.Text>}</Space>,
+    },
+    { title: '', width: 90, fixed: 'right', render: (_, record) => <Button type="link" className="px-0" onClick={() => setDetailId(record.invoice_id)}>Chi tiết</Button> },
   ];
 
   return (
     <div className="crm-page">
       <PageHeader
         title="Công nợ học viên"
-        breadcrumbs={[
-          { title: 'Dashboard', href: '/dashboard' },
-          { title: 'Tài chính' },
-          { title: 'Công nợ' },
-        ]}
         actions={<Button icon={<ReloadOutlined />} onClick={loadDebts}>Tải lại</Button>}
       />
 
       {loadError && <Alert className="mb-4" type="error" showIcon message={loadError} />}
-      {!loadError && <Row gutter={[16, 16]} className="mb-4">
-        <Col xs={24} sm={12} lg={8}>
-          <Card><Statistic title="Tổng công nợ" value={totalDebt} formatter={(value) => money(Number(value))} /></Card>
-        </Col>
-        <Col xs={24} sm={12} lg={8}>
-          <Card><Statistic title="Nợ quá hạn" value={overdueDebt} valueStyle={{ color: '#cf1322' }} formatter={(value) => money(Number(value))} /></Card>
-        </Col>
-        <Col xs={24} sm={12} lg={8}>
-          <Card><Statistic title="Đang thu một phần" value={partialCount} /></Card>
-        </Col>
+      {!loadError && <Row gutter={[16, 16]}>
+        <SummaryCard span={8} title="Tổng công nợ" value={totalDebt} currency />
+        <SummaryCard span={8} title="Nợ quá hạn" value={overdueDebt} currency tone="danger" />
+        <SummaryCard span={8} title="Đang thu một phần" value={partialCount} caption="Khoản thu" />
       </Row>}
 
       <Card>

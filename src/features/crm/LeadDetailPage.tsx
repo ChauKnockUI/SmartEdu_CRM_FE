@@ -1,4 +1,3 @@
-import { detailDescriptions } from '../../shared/utils/detailLayout';
 import { paginationProps } from '../../shared/utils/pagination';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -18,12 +17,11 @@ import {
   Space,
   Spin,
   Steps,
-  Tabs,
   Tag,
   Timeline,
   Tooltip,
 } from 'antd';
-import { MailOutlined, PhoneOutlined, PlusOutlined } from '@ant-design/icons';
+import { ArrowRightOutlined, PhoneOutlined, PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useParams, useSearchParams } from 'react-router';
 import { PageHeader } from '../../shared/components/PageHeader';
@@ -37,7 +35,7 @@ import { MarkLostModal } from './components/MarkLostModal';
 import { getEditableLeadSources, getLeadSourceLabel } from './leadSources';
 import { getLeadAssigneeOptions, hasLeadAssignee, canUnassignLead, LEAD_ASSIGNMENT_REQUIRED,
   leadContactBlockReason, leadConvertBlockReason, leadTransitionBlockReason } from './leadAssignment';
-import { LEAD_STATUSES, LEAD_OPEN_STAGES, LEAD_ACTIONS, LEAD_MESSAGES, LEAD_ACTIVITY_LABELS as activityLabels } from './leadStatus';
+import { getLeadStatus, LEAD_STATUSES, LEAD_OPEN_STAGES, LEAD_ACTIONS, LEAD_MESSAGES, LEAD_ACTIVITY_LABELS as activityLabels } from './leadStatus';
 import { LeadEnrollmentModal } from './components/LeadEnrollmentModal';
 import { LeadEmailDrawer } from './components/LeadEmailDrawer';
 import { useDetailNavigation } from '../../shared/hooks/useDetailNavigation';
@@ -69,7 +67,6 @@ const engagementLabels: Record<string, string> = {
   low: 'Bận, hẹn gọi lại',
 };
 
-const statusOptions = LEAD_STATUSES.map(({ value, label }) => ({ value, label }));
 const occupationOptions = Object.entries(occupationLabels).map(([value, label]) => ({ value, label }));
 const studyPurposeOptions = Object.entries(studyPurposeLabels).map(([value, label]) => ({ value, label }));
 
@@ -346,11 +343,7 @@ export function LeadDetailPage() {
     title={loading || detailOwner !== detailScope ? 'Đang tải Lead...' : 'Không tải được Lead'}
     description={detailError || 'Lead không tồn tại hoặc không thuộc phạm vi được xem.'} onRetry={fetchDetail} onBack={goBack} />;
 
-  const tabs = [
-    {
-      key: 'timeline',
-      label: 'Lịch sử chăm sóc' + (activityPagination.total ? ' (' + activityPagination.total + ')' : ''),
-      children: <Card>
+  const timeline = <Card size="small" title={'Lịch sử chăm sóc' + (activityPagination.total ? ' (' + activityPagination.total + ')' : '')}>
         {activitiesError ? <Alert type="error" showIcon message={activitiesError} action={<Button onClick={() => fetchActivities(activityPagination.current)}>Thử lại</Button>} /> :
           <Spin spinning={activitiesLoading}>
             {activities.length ? <Timeline items={activities.map((activity: any) => ({
@@ -366,97 +359,96 @@ export function LeadDetailPage() {
                 <div className="mt-1 text-xs text-gray-400">{formatDate(activity.createdAt)} · {activity.user?.full_name || 'Không rõ người ghi'}</div>
               </div>,
             }))} /> : <Empty description="Chưa có hoạt động được ghi nhận">
-              {!['enrolled', 'lost'].includes(lead.status) && <Tooltip title={contactBlocked}><span><Button type="primary" disabled={!!contactBlocked || saving}
-                onClick={() => openActivity()}>{LEAD_ACTIONS.contact}</Button></span></Tooltip>}
+              {!['enrolled', 'lost'].includes(lead.status) && !contactBlocked && <Button disabled={saving}
+                onClick={() => openActivity()}>{LEAD_ACTIONS.contact}</Button>}
             </Empty>}
           </Spin>}
         {activityPagination.total > activityPagination.pageSize && <Pagination {...paginationProps('hoạt động', {
           current: activityPagination.current, total: activityPagination.total, pageSize: activityPagination.pageSize,
           showSizeChanger: false, onChange: page => fetchActivities(page),
         })} />}
-      </Card>,
-    },
-    {
-      key: 'overview',
-      label: 'Thông tin lead',
-      children: <Card><Descriptions {...detailDescriptions}>
-        <Descriptions.Item label="Họ tên">{lead.full_name}</Descriptions.Item>
-        <Descriptions.Item label="Người phụ trách">{lead.assignedUser?.full_name || 'Chưa phân công'}</Descriptions.Item>
-        <Descriptions.Item label="Điện thoại">{lead.phone || '-'}</Descriptions.Item>
-        <Descriptions.Item label="Email">{lead.email || '-'}</Descriptions.Item>
-        <Descriptions.Item label="Nguồn">{getLeadSourceLabel(lead.lead_source, sourceOptions)}</Descriptions.Item>
-        <Descriptions.Item label="Khóa quan tâm">{lead.course?.name || '-'}</Descriptions.Item>
-        <Descriptions.Item label="Nghề nghiệp">{occupationLabels[lead.occupation] || lead.occupation || '-'}</Descriptions.Item>
-        <Descriptions.Item label="Mục tiêu học">{studyPurposeLabels[lead.study_purpose] || lead.study_purpose || '-'}</Descriptions.Item>
-        <Descriptions.Item label="Ngày tạo">{formatDate(lead.createdAt)}</Descriptions.Item>
-        <Descriptions.Item label="Liên hệ gần nhất">{formatDate(lead.last_contacted)}</Descriptions.Item>
-        <Descriptions.Item label="Ghi chú" span="filled"><span className="whitespace-pre-wrap break-words">{lead.notes || '-'}</span></Descriptions.Item>
-      </Descriptions></Card>,
-    },
-  ];
+      </Card>;
+
+  const status = getLeadStatus(lead.status);
+  const closed = ['enrolled', 'lost'].includes(lead.status);
+  const stageIndex = LEAD_OPEN_STAGES.findIndex(stage => stage.value === lead.status);
+  const nextStage = stageIndex >= 0 ? LEAD_OPEN_STAGES[stageIndex + 1] : undefined;
+  const nextBlocked = nextStage ? leadTransitionBlockReason(lead, nextStage.value) : undefined;
+  const info = <Card size="small" title="Thông tin lead"
+    extra={<Button type="link" size="small" className="px-0" onClick={openEdit}>Chỉnh sửa</Button>}>
+    <Descriptions column={1} size="small" className="crm-side-descriptions" colon={false}>
+      <Descriptions.Item label="Điện thoại">{lead.phone || '—'}</Descriptions.Item>
+      <Descriptions.Item label="Email"><span className="break-all">{lead.email || '—'}</span></Descriptions.Item>
+      <Descriptions.Item label="Khóa quan tâm">{lead.course?.name || '—'}</Descriptions.Item>
+      <Descriptions.Item label="Nguồn">{getLeadSourceLabel(lead.lead_source, sourceOptions)}</Descriptions.Item>
+      <Descriptions.Item label="Nghề nghiệp">{occupationLabels[lead.occupation] || lead.occupation || '—'}</Descriptions.Item>
+      <Descriptions.Item label="Mục tiêu học">{studyPurposeLabels[lead.study_purpose] || lead.study_purpose || '—'}</Descriptions.Item>
+      <Descriptions.Item label="Phụ trách">{lead.assignedUser?.full_name || 'Chưa phân công'}</Descriptions.Item>
+      <Descriptions.Item label="Ngày tạo">{formatDate(lead.createdAt)}</Descriptions.Item>
+      <Descriptions.Item label="Liên hệ gần nhất">{formatDate(lead.last_contacted)}</Descriptions.Item>
+      <Descriptions.Item label="Ghi chú"><span className="whitespace-pre-wrap break-words">{lead.notes || '—'}</span></Descriptions.Item>
+    </Descriptions>
+  </Card>;
 
   return (
     <div className="crm-page">
       <PageHeader
-        breadcrumbs={[
-          { title: 'Dashboard', href: '/dashboard' },
-          { title: 'CRM' },
-          { title: 'Leads', href: '/crm/leads' },
-          { title: lead.full_name },
-        ]}
+        title={lead.full_name}
+        meta={<>
+          {status && <Tag color={status.color} className="m-0">{status.label}</Tag>}
+          <span>{[lead.phone, lead.course?.name].filter(Boolean).join(' · ')}</span>
+          <span>Phụ trách: {lead.assignedUser?.full_name || 'chưa phân công'}</span>
+        </>}
         actions={
           <Space wrap>
-            <Tooltip title={contactBlocked || 'Mở ứng dụng gọi trên thiết bị. Sau cuộc gọi, dùng Ghi nhận kết quả để lưu lịch sử.'}>
-              <span><Button icon={<PhoneOutlined />} href={!contactBlocked && lead.phone ? 'tel:' + lead.phone : undefined}
-                disabled={!!contactBlocked || !lead.phone}>Gọi điện</Button></span>
-            </Tooltip>
-            <Tooltip title={contactBlocked || (!lead.email ? 'Bổ sung email cho Lead trước khi gửi.' : undefined)}>
-              <span><Button icon={<MailOutlined />} onClick={() => setEmailOpen(true)} disabled={!!contactBlocked || !lead.email || saving}>Soạn email</Button></span>
-            </Tooltip>
-            <Tooltip title={contactBlocked}><span><Button type="primary" icon={<PlusOutlined />} onClick={() => openActivity()}
-              disabled={!!contactBlocked || saving}>{LEAD_ACTIONS.contact}</Button></span></Tooltip>
+            {!contactBlocked && <>
+              <Button icon={<PhoneOutlined />} href={lead.phone ? 'tel:' + lead.phone : undefined} disabled={!lead.phone}
+                title="Mở ứng dụng gọi trên thiết bị. Sau cuộc gọi, dùng Ghi nhận kết quả để lưu lịch sử.">Gọi điện</Button>
+              <Button icon={<PlusOutlined />} onClick={() => openActivity()} disabled={saving}>{LEAD_ACTIONS.contact}</Button>
+            </>}
+            {nextStage && !nextBlocked && <Button type="primary" loading={saving}
+              onClick={() => handleStatusChange(nextStage.value)}>
+              {nextStage.value === 'enrolled' ? LEAD_ACTIONS.convert : `Chuyển sang ${nextStage.label}`} <ArrowRightOutlined />
+            </Button>}
+            {contactBlocked && !closed && user?.role === 'admin' && <Button type="primary"
+              onClick={() => { setAssignSaleId(lead.assigned_to ?? 0); setAssignOpen(true); }}>{LEAD_ACTIONS.assign}</Button>}
             <Dropdown trigger={['click']} menu={{ items: [
+              ...(!contactBlocked ? [{ key: 'email', label: 'Gửi email', disabled: !lead.email, onClick: () => setEmailOpen(true) }] : []),
               { key: 'note', label: 'Thêm ghi chú nội bộ', onClick: () => openActivity('note') },
               { key: 'edit', label: 'Chỉnh sửa thông tin', onClick: openEdit },
-              ...(user?.role === 'admin' ? [{ key: 'assign', label: LEAD_ACTIONS.assign, onClick: () => { setAssignSaleId(lead.assigned_to ?? 0); setAssignOpen(true); } }] : []),
+              ...(user?.role === 'admin' && !contactBlocked ? [{ key: 'assign', label: LEAD_ACTIONS.assign, onClick: () => { setAssignSaleId(lead.assigned_to ?? 0); setAssignOpen(true); } }] : []),
               { key: 'convert', label: <Tooltip title={convertBlocked}><span>{LEAD_ACTIONS.convert}</span></Tooltip>, disabled: !!convertBlocked, onClick: handleConvert },
-              ...(!['enrolled', 'lost'].includes(lead.status) ? [{ key: 'lost', label: LEAD_ACTIONS.lost, onClick: () => setLostOpen(true) }] : []),
+              ...(!closed ? [{ key: 'lost', label: LEAD_ACTIONS.lost, danger: true, onClick: () => setLostOpen(true) }] : []),
             ] }}><Button loading={saving}>Thao tác khác</Button></Dropdown>
           </Space>
         }
       />
 
-      <div className="flex flex-col gap-5">
-        {lead.student?.id && <Alert type="success" showIcon message="Lead đã được chuyển thành học viên"
-          description={lead.student.classEnrollments?.some((item: any) => ['upcoming', 'ongoing'].includes(item.class?.status))
-            ? 'Học viên đã có lớp đang học hoặc sắp mở.' : 'Học viên chưa có lớp đang học hoặc sắp mở. Mở hồ sơ học viên để tiếp tục xếp lớp.'}
-          action={<Button onClick={() => openDetail(`/lms/students/${lead.student.id}?tab=classes`)}>Hồ sơ học viên</Button>} />}
-        {!canCare && !['enrolled', 'lost'].includes(lead.status) && <div>
-          <Alert type="info" showIcon message={LEAD_ASSIGNMENT_REQUIRED}
-            action={user?.role === 'admin' ? <Button size="small"
-              onClick={() => { setAssignSaleId(lead.assigned_to ?? 0); setAssignOpen(true); }}>Phân công sale</Button> : undefined} />
-        </div>}
-        <div className="crm-lead-stage">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-gray-600">Giai đoạn:</span>
-          <Tooltip title={lead.status === 'enrolled' ? leadTransitionBlockReason(lead, 'new') : undefined}><span>
-            <Select value={lead.status} style={{ width: 180 }} options={statusOptions.map(option => {
-              const reason = leadTransitionBlockReason(lead, option.value);
-              return { ...option, disabled: !!reason, title: reason };
-            })} disabled={lead.status === 'enrolled' || saving} loading={saving} onChange={handleStatusChange} />
-          </span></Tooltip>
-        </div>
-        {lead.status !== 'lost' && <div>
-          <Steps size="small" responsive={false} titlePlacement="vertical" current={LEAD_OPEN_STAGES.findIndex(stage => stage.value === lead.status)}
-            items={LEAD_OPEN_STAGES.map(stage => ({ title: stage.label }))} />
-        </div>}
-        </div>
-        <div>
+      {lead.student?.id && <Alert type="success" showIcon message="Lead đã được chuyển thành học viên"
+        description={lead.student.classEnrollments?.some((item: any) => ['upcoming', 'ongoing'].includes(item.class?.status))
+          ? 'Học viên đã có lớp đang học hoặc sắp mở.' : 'Học viên chưa có lớp đang học hoặc sắp mở. Mở hồ sơ học viên để tiếp tục xếp lớp.'}
+        action={<Button onClick={() => openDetail(`/lms/students/${lead.student.id}?tab=classes`)}>Hồ sơ học viên</Button>} />}
+      {!canCare && !closed && <Alert type="info" showIcon message={LEAD_ASSIGNMENT_REQUIRED} />}
+
+      <div className="crm-detail-split">
+        <div className="crm-dashboard-stack">
+          <Card size="small" title="Giai đoạn"
+            extra={<Select size="small" aria-label="Chuyển giai đoạn" style={{ width: 180 }} value={lead.status}
+              disabled={saving || lead.status === 'enrolled'} onChange={handleStatusChange}
+              options={LEAD_STATUSES.map(stage => ({ value: stage.value, label: stage.value === 'enrolled' ? LEAD_ACTIONS.convert : stage.label,
+                disabled: stage.value !== lead.status && !!leadTransitionBlockReason(lead, stage.value) }))} />}>
+            <Steps size="small" responsive={false} titlePlacement="vertical" current={stageIndex}
+              onChange={index => handleStatusChange(LEAD_OPEN_STAGES[index].value)}
+              items={LEAD_OPEN_STAGES.map(stage => {
+                const reason = stage.value === lead.status ? null : leadTransitionBlockReason(lead, stage.value);
+                return { title: stage.label, disabled: !!reason || saving };
+              })} />
+            {lead.status === 'lost' && <div className="crm-help mt-3">Lead đã đánh dấu thất bại. Chọn lại giai đoạn ở góc phải để mở lại.</div>}
+          </Card>
           <LeadConsultationPanel lead={lead} activities={latestActivities} onScore={handleScore} loading={saving} />
+          {timeline}
         </div>
-        <div>
-          <Tabs defaultActiveKey="timeline" items={tabs} />
-        </div>
+        {info}
       </div>
       <LeadEnrollmentModal open={convertOpen} lead={lead} onCancel={() => setConvertOpen(false)}
         onSuccess={studentId => { setConvertOpen(false); openDetail(`/lms/students/${studentId}?tab=classes`); }} />
