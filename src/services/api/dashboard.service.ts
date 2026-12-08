@@ -54,7 +54,7 @@ export type DashboardWork = {
   role: DashboardRole; as_of: string; category: string;
   groups: { key: string; label: string; description: string; total: number }[];
   items: { id: string; title: string; reason: string; since: string | null; since_label: string;
-    waiting_days?: number; amount?: number; action: string; action_label: string }[];
+    waiting_days?: number; amount?: number; action: string; action_label: string; remind_class_id?: number }[];
   pagination: { page: number; limit: number; total: number; totalPages: number };
 };
 

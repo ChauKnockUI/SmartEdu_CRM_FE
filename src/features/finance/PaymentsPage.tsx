@@ -4,7 +4,6 @@ import {
   Badge,
   Button,
   Card,
-  Col,
   Form,
   Input,
   InputNumber,
@@ -13,7 +12,6 @@ import {
   Row,
   Select,
   Space,
-  Statistic,
   Table,
   Tabs,
   Tag,
@@ -21,8 +19,9 @@ import {
   message,
   Alert,
 } from 'antd';
-import { CheckCircleOutlined, ClockCircleOutlined, ReloadOutlined, SearchOutlined, WarningOutlined } from '@ant-design/icons';
+import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import { SummaryCard } from '../../shared/components/SummaryCard';
 import { PageHeader } from '../../shared/components/PageHeader';
 import { financeService } from '../../services/api/finance.service';
 import { InvoiceDetailDrawer } from './InvoiceDetailDrawer';
@@ -184,22 +183,8 @@ export function PaymentsPage() {
 
   const collectionColumns: ColumnsType<any> = [
     {
-      title: 'Ưu tiên',
-      width: 120,
-      render: (_, record) => {
-        const status = record.collection_status;
-        if (status === 'overdue') {
-          return <Tag color="red" icon={<WarningOutlined />}>Trễ {record.days_overdue} ngày</Tag>;
-        }
-        if (status === 'partial') {
-          return <Tag color="blue" icon={<ClockCircleOutlined />}>Còn thiếu</Tag>;
-        }
-        return <BillingStatusTag status={status} />;
-      },
-    },
-    {
       title: 'Học viên',
-      width: 220,
+      width: 180,
       render: (_, record) => (
         <Space direction="vertical" size={0}>
           <Typography.Text strong>{record.student?.full_name}</Typography.Text>
@@ -208,8 +193,8 @@ export function PaymentsPage() {
       ),
     },
     {
-      title: 'Lớp / Khoản phải thu',
-      width: 220,
+      title: 'Lớp / Mã khoản thu',
+      width: 170,
       render: (_, record) => (
         <Space direction="vertical" size={0}>
           <Typography.Text>{record.class?.name || '-'}</Typography.Text>
@@ -219,13 +204,11 @@ export function PaymentsPage() {
     },
     {
       title: 'Tiến độ thu',
-      width: 220,
+      width: 180,
       render: (_, record) => (
         <Space direction="vertical" size={4} className="w-full">
           <Progress percent={record.paid_percent} size="small" status={record.collection_status === 'overdue' ? 'exception' : 'active'} />
-          <Typography.Text type="secondary">
-            Đã thu {money(record.paid_amount)} / {money(record.payable_amount)}
-          </Typography.Text>
+          <Typography.Text type="secondary" className="text-xs whitespace-nowrap">Đã thu {money(record.paid_amount)}</Typography.Text>
         </Space>
       ),
     },
@@ -233,32 +216,33 @@ export function PaymentsPage() {
       title: 'Còn phải thu',
       dataIndex: 'remaining_amount',
       align: 'right',
-      width: 150,
+      width: 130,
       render: (value) => <Typography.Text strong>{money(value)}</Typography.Text>,
       sorter: (a, b) => Number(a.remaining_amount || 0) - Number(b.remaining_amount || 0),
     },
     {
       title: 'Hạn thu',
-      width: 130,
+      width: 105,
       render: (_, record) => billingDate(record.due_date),
       sorter: (a, b) => new Date(a.due_date || '2999-01-01').getTime() - new Date(b.due_date || '2999-01-01').getTime(),
     },
     {
       title: 'Trạng thái',
-      width: 130,
-      render: (_, record) => {
-        return <BillingStatusTag status={record.collection_status} />;
-      },
+      width: 160,
+      render: (_, record) => (
+        <Space direction="vertical" size={0}>
+          <BillingStatusTag status={record.collection_status} />
+          {record.collection_status === 'overdue' && record.days_overdue > 0
+            && <Typography.Text type="danger" className="text-xs">Trễ {record.days_overdue} ngày</Typography.Text>}
+        </Space>
+      ),
     },
     {
       title: '',
-      width: 220,
-      fixed: 'right',
+      width: 160,
       render: (_, record) => (
-        <Space><Button type="link" onClick={() => setDetailId(record.id)}>Chi tiết</Button>
-        <Button type="primary" disabled={!isCollectibleInvoice(record)} onClick={() => openPaymentModal(record)}>
-          Thu tiền
-        </Button></Space>
+        <Space size={4}><Button type="link" className="px-2" onClick={() => setDetailId(record.id)}>Chi tiết</Button>
+        {isCollectibleInvoice(record) && <Button size="small" onClick={() => openPaymentModal(record)}>Thu tiền</Button>}</Space>
       ),
     },
   ];
@@ -279,11 +263,6 @@ export function PaymentsPage() {
     <div className="crm-page">
       <PageHeader
         title="Thu học phí"
-        breadcrumbs={[
-          { title: 'Dashboard', href: '/dashboard' },
-          { title: 'Tài chính' },
-          { title: 'Thu học phí' },
-        ]}
         actions={<Button icon={<ReloadOutlined />} onClick={loadInvoices}>Tải lại</Button>}
       />
 
@@ -291,19 +270,11 @@ export function PaymentsPage() {
       {invoiceId && <Alert className="mb-4" type={!loading && !loadError && !invoices.length ? 'warning' : 'info'} showIcon
         message={!loading && !loadError && !invoices.length ? 'Không tìm thấy khoản phải thu trong phạm vi được xem.' : `Khoản phải thu đang xem: ${invoices[0]?.invoice_no || 'Đang tải…'}`}
         action={<Button size="small" onClick={() => update({ invoice_id: undefined })}>Xem tất cả</Button>} />}
-      {!loadError && <Row gutter={[16, 16]} className="mb-4">
-        <Col xs={24} sm={12} lg={6}>
-          <Card><Statistic title="Cần thu" value={summary.totalDebt} formatter={(value) => money(Number(value))} /></Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card><Statistic title="Quá hạn" value={summary.overdueDebt} valueStyle={{ color: '#cf1322' }} formatter={(value) => money(Number(value))} /></Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card><Statistic title={statusMeta.partial.label} value={summary.partialCount} prefix={<ClockCircleOutlined />} /></Card>
-        </Col>
-        <Col xs={24} sm={12} lg={6}>
-          <Card><Statistic title="Đã ghi nhận" value={summary.paidThisView} valueStyle={{ color: '#3f8600' }} formatter={(value) => money(Number(value))} prefix={<CheckCircleOutlined />} /></Card>
-        </Col>
+      {!loadError && <Row gutter={[16, 16]}>
+        <SummaryCard title="Cần thu" value={summary.totalDebt} currency />
+        <SummaryCard title="Quá hạn" value={summary.overdueDebt} currency tone="danger" />
+        <SummaryCard title={statusMeta.partial.label} value={summary.partialCount} caption="Khoản thu" />
+        <SummaryCard title="Đã ghi nhận" value={summary.paidThisView} currency caption="Trong danh sách đang xem" />
       </Row>}
 
       <Card>
@@ -347,7 +318,7 @@ export function PaymentsPage() {
                   dataSource={rows}
                   locale={{ emptyText: loadError ? 'Chưa tải được khoản phải thu' : 'Không có khoản phải thu phù hợp' }}
                   rowKey="id"
-                  scroll={{ x: 1280 }}
+                  scroll={{ x: 1085 }}
                   pagination={paginationProps('khoản thu', { current: page, pageSize, onChange: (next, size) => setPage(size === pageSize ? next : 1, size) })}
                 />
               ),

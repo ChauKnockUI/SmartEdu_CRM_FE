@@ -22,6 +22,7 @@ import {
 import {
   DownloadOutlined,
   EllipsisOutlined,
+  FilterOutlined,
   InboxOutlined,
   PlusOutlined,
   ReloadOutlined,
@@ -137,6 +138,7 @@ export function LeadsListPage() {
   const { searchDraft, setSearchDraft, submitSearch } = useSearchInput(filters.search || '', search => handleFilterChange({ search: search || undefined }));
   const [pagination, setPagination] = useState({ current: 1, pageSize: 50, total: 0 });
   const [lostTargetLead, setLostTargetLead] = useState<any | null>(null);
+  const [moreFilters, setMoreFilters] = useState(false);
   const latestView = useRef({ filters, pagination });
   latestView.current = { filters, pagination };
 
@@ -432,29 +434,34 @@ export function LeadsListPage() {
 
   const tableData = dataOwner === identity ? leads : [];
   const visibleOverview = dataOwner === identity ? overview : null;
-  const listFilters = <div className="crm-filter-controls mb-4 items-center">
-    <Input.Search aria-label="Tìm lead" placeholder="Tên, số điện thoại, email" allowClear className="crm-filter-search" value={searchDraft} onChange={event => setSearchDraft(event.target.value)} onSearch={submitSearch} />
-    <Select aria-label="Lọc giai đoạn" placeholder="Tất cả giai đoạn" allowClear className="crm-filter-status" value={filters.status} options={LEAD_STATUSES.map(({ value, label }) => ({ value, label }))} onChange={status => handleFilterChange({ status })} />
-    <Select aria-label="Lọc nguồn lead" placeholder="Tất cả nguồn" allowClear className="crm-filter-status" value={filters.source} options={sourceOptions} onChange={source => handleFilterChange({ source })} />
-    <Select aria-label="Lọc khóa học" placeholder="Tất cả khóa học" allowClear className="crm-filter-select" value={filters.course_id} options={courseOptions} onChange={course_id => handleFilterChange({ course_id })} />
-    {user?.role === 'admin' && <Select aria-label="Lọc sale phụ trách" placeholder="Tất cả sale" allowClear className="crm-filter-select" value={filters.assigned_to} options={[{ label: 'Chưa phân công', value: 'unassigned' }, ...sales.map(sale => ({ label: sale.full_name, value: sale.id }))]} onChange={assigned_to => handleFilterChange({ assigned_to })} />}
-    <Select aria-label="Lọc nhóm chăm sóc" placeholder="Tất cả nhóm chăm sóc" allowClear className="crm-filter-select"
-      value={filters.care || (filters.needs_care ? 'needs_care' : undefined)}
-      options={LEAD_CARE_OPTIONS.filter(item => user?.role === 'admin' || item.value !== 'unassigned')}
-      onChange={care => handleFilterChange({ care: care === 'needs_care' ? undefined : care, needs_care: care === 'needs_care' })} />
-    <RangePicker aria-label="Lọc ngày tạo" placeholder={['Tạo từ ngày', 'Đến ngày']} value={filters.dateRange} onChange={dateRange => handleFilterChange({ dateRange })} />
-    {Object.values(filters).some(Boolean) && <Button type="link" size="small" onClick={() => { setSearchDraft(''); setSearchParams(writeLeadLocation({}, viewMode), { replace: true }); }}>Xóa bộ lọc</Button>}
+  const extraFilterCount = [filters.source, filters.course_id, filters.care || filters.needs_care, filters.dateRange].filter(Boolean).length;
+  const showExtraFilters = moreFilters || extraFilterCount > 0;
+  const listFilters = <div className="crm-filters">
+    <div className="crm-filter-controls">
+      <Input.Search aria-label="Tìm lead" placeholder="Tên, số điện thoại, email" allowClear className="crm-filter-search" value={searchDraft} onChange={event => setSearchDraft(event.target.value)} onSearch={submitSearch} />
+      <Select aria-label="Lọc giai đoạn" placeholder="Tất cả giai đoạn" allowClear className="crm-filter-status" value={filters.status} options={LEAD_STATUSES.map(({ value, label }) => ({ value, label }))} onChange={status => handleFilterChange({ status })} />
+      {user?.role === 'admin' && <Select aria-label="Lọc sale phụ trách" placeholder="Tất cả sale" allowClear className="crm-filter-select" value={filters.assigned_to} options={[{ label: 'Chưa phân công', value: 'unassigned' }, ...sales.map(sale => ({ label: sale.full_name, value: sale.id }))]} onChange={assigned_to => handleFilterChange({ assigned_to })} />}
+      <Button icon={<FilterOutlined />} aria-expanded={showExtraFilters} onClick={() => setMoreFilters(value => !value)}
+        disabled={extraFilterCount > 0}>
+        Bộ lọc khác{extraFilterCount ? ` (${extraFilterCount})` : ''}
+      </Button>
+      {Object.values(filters).some(Boolean) && <Button type="link" onClick={() => { setSearchDraft(''); setMoreFilters(false); setSearchParams(writeLeadLocation({}, viewMode), { replace: true }); }}>Xóa bộ lọc</Button>}
+    </div>
+    {showExtraFilters && <div className="crm-filter-controls">
+      <Select aria-label="Lọc nguồn lead" placeholder="Tất cả nguồn" allowClear className="crm-filter-status" value={filters.source} options={sourceOptions} onChange={source => handleFilterChange({ source })} />
+      <Select aria-label="Lọc khóa học" placeholder="Tất cả khóa học" allowClear className="crm-filter-select" value={filters.course_id} options={courseOptions} onChange={course_id => handleFilterChange({ course_id })} />
+      <Select aria-label="Lọc nhóm chăm sóc" placeholder="Tất cả nhóm chăm sóc" allowClear className="crm-filter-select"
+        value={filters.care || (filters.needs_care ? 'needs_care' : undefined)}
+        options={LEAD_CARE_OPTIONS.filter(item => user?.role === 'admin' || item.value !== 'unassigned')}
+        onChange={care => handleFilterChange({ care: care === 'needs_care' ? undefined : care, needs_care: care === 'needs_care' })} />
+      <RangePicker aria-label="Lọc ngày tạo" placeholder={['Tạo từ ngày', 'Đến ngày']} value={filters.dateRange} onChange={dateRange => handleFilterChange({ dateRange })} />
+    </div>}
   </div>;
 
   return (
     <div className="crm-page">
       <PageHeader
-        title={user?.role === 'sale' ? 'Khách hàng của tôi' : 'Quản lý lead'}
-        breadcrumbs={[
-          { title: 'Dashboard', href: '/dashboard' },
-          { title: 'CRM' },
-          { title: user?.role === 'sale' ? 'Khách hàng của tôi' : 'Quản lý lead' },
-        ]}
+        title="Lead"
         actions={
           <Space wrap>
             <Button icon={<ReloadOutlined />} loading={loading} onClick={() => refreshList()}>Tải lại</Button>
@@ -464,23 +471,22 @@ export function LeadsListPage() {
         }
       />
 
-      <div className="mb-4 space-y-2">
-        {loadError && <Alert type="error" showIcon message={loadError} description="Chưa tải được dữ liệu mới. Dữ liệu đang hiển thị thuộc lần tải thành công trước đó."
-          action={<Button size="small" onClick={() => refreshList()}>Thử lại</Button>} />}
-        <LeadOverviewStats data={visibleOverview} loading={loading} manager={user?.role === 'admin'} />
-        <div className="text-xs text-gray-500">Tổng quan theo bộ lọc hiện tại · {visibleOverview?.summary?.totalLeads ?? '—'} lead</div>
-      </div>
+      {loadError && <Alert type="error" showIcon message={loadError} description="Chưa tải được dữ liệu mới. Dữ liệu đang hiển thị thuộc lần tải thành công trước đó."
+        action={<Button size="small" onClick={() => refreshList()}>Thử lại</Button>} />}
+      <LeadOverviewStats data={visibleOverview} loading={loading} manager={user?.role === 'admin'} />
 
-      <div className="crm-surface">
-        {listFilters}
+      <div className="crm-surface crm-surface-tabs">
         <Tabs
           activeKey={viewMode}
           onChange={(val) => handleViewModeChange(val as any)}
           items={[
-            {
-              key: 'pipeline',
-              label: 'Phễu bán hàng',
-              children: (<div>
+            { key: 'pipeline', label: 'Bảng theo giai đoạn' },
+            { key: 'table', label: 'Danh sách' },
+            { key: 'funnel', label: 'Báo cáo chuyển đổi' },
+          ]}
+        />
+        {listFilters}
+        {viewMode === 'pipeline' && (<div>
                 <LeadPipelineBoard
                   leads={tableData}
                   sourceOptions={sourceOptions}
@@ -491,12 +497,8 @@ export function LeadsListPage() {
                 />
                 <Pagination {...paginationProps('lead', { current: pagination.current, pageSize: pagination.pageSize, total: dataOwner === identity ? pagination.total : 0,
                   pageSizeOptions, onChange: (page, size) => fetchLeads(page, size) })} />
-              </div>),
-            },
-            {
-              key: 'table',
-              label: 'Danh sách chi tiết',
-              children: (
+              </div>)}
+        {viewMode === 'table' && (
                 <div>
                   {user?.role === 'admin' && <Space wrap className="mb-3">
                     <span className="text-sm text-gray-500">{selectedIds.length ? `Đã chọn ${selectedIds.length} Lead` : 'Chọn tối đa 50 Lead trên trang để phân công'}</span>
@@ -528,22 +530,15 @@ export function LeadsListPage() {
                     })}
                   />
                 </div>
-              ),
-            },
-            {
-              key: 'funnel',
-              label: 'Báo cáo chuyển đổi',
-              children: (
+        )}
+        {viewMode === 'funnel' && (
                 <LeadFunnelAnalytics
                   sourceOptions={sourceOptions}
                   data={visibleOverview}
                   loading={loading}
                   userRole={user?.role}
                 />
-              ),
-            },
-          ]}
-        />
+        )}
       </div>
 
       <Drawer title="Tạo lead mới" width={540} onClose={() => setDrawerVisible(false)} open={drawerVisible}>

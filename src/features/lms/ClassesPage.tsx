@@ -257,12 +257,10 @@ export function ClassesPage() {
     }
   };
 
-  const pageTitle = isAdmin
-    ? 'Quản lý Lớp học'
-    : isTeacher
-      ? 'Lớp phụ trách'
+  const pageTitle = isAdmin || isTeacher
+    ? 'Lớp học'
       : isStudent
-        ? 'Lớp của tôi'
+        ? 'Lớp học của tôi'
         : 'Lớp có học viên phụ trách';
 
   const courseOptions = courses.map(item => ({ value: item.id, label: item.name }));

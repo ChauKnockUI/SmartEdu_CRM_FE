@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Form, Input, Button, Card, Checkbox, Alert } from 'antd';
-import { UserOutlined, LockOutlined, LoginOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router';
+import { BookOutlined, UserOutlined, LockOutlined, LoginOutlined } from '@ant-design/icons';
+import { Navigate, useNavigate } from 'react-router';
 import { useAuth } from '../../shared/contexts/AuthContext';
-import { getRedirectPath } from '@/shared/utils/roleRedirect';
 import { authService } from '@/services/api/auth.service';
 
 export function LoginPage() {
@@ -13,11 +12,7 @@ export function LoginPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
-    useEffect(() => {
-    if (isAuthenticated) {
-        navigate('/dashboard');
-    }
-    }, [isAuthenticated]);
+    if (isAuthenticated) return <Navigate to="/dashboard" replace />;
 
     type LoginForm = {
         email: string;
@@ -34,8 +29,6 @@ export function LoginPage() {
             const { user, token } = res.data;
 
             login(user, token);
-
-            navigate(getRedirectPath(user.role));
         } catch (err: any) {
             setError(err.message);
         } finally {
@@ -44,18 +37,19 @@ export function LoginPage() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+        <div className="min-h-screen flex items-center justify-center bg-[#f5f6f8] p-4">
             <div className="w-full max-w-md">
 
                 {/* Title */}
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                <div className="text-center mb-6">
+                    <div className="crm-brand-mark is-large mb-4"><BookOutlined /></div>
+                    <h1 className="text-2xl font-semibold text-gray-900 mb-1">
                         Hệ thống quản lý giáo dục
                     </h1>
                     <p className="text-gray-600">Đăng nhập để tiếp tục</p>
                 </div>
 
-                <Card className="shadow-xl">
+                <Card>
                     <Form
                         form={form}
                         name="login"

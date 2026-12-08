@@ -6,6 +6,7 @@ import { dashboardService, type DashboardAlert, type DashboardWork } from '../..
 import { useAuth } from '../../shared/contexts/AuthContext';
 import { useDetailNavigation } from '../../shared/hooks/useDetailNavigation';
 import { createWorkListCache } from './workListCache';
+import { RemindFinalGradeButton } from '../lms/GradebookPanel';
 
 export function WorkItemsTable({ data, onOpen }: { data: DashboardWork; onOpen: (action: string) => void }) {
   return <Table<DashboardWork['items'][number]> size="small" rowKey="id" dataSource={data.items} scroll={{ x: 650 }}
@@ -14,20 +15,25 @@ export function WorkItemsTable({ data, onOpen }: { data: DashboardWork; onOpen: 
       { title: 'Nội dung', render: (_, item) => <><strong>{item.title}</strong><div className="text-xs text-gray-500">{item.reason}</div></> },
       { title: 'Thời điểm', width: 180, render: (_, item) => <>
         {item.since ? <><div className="text-xs text-gray-500">{item.since_label}</div>{new Date(item.since).toLocaleString('vi-VN', {
-          timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', ...(item.since_label === 'Hạn thu' ? {} : { timeStyle: 'short' as const }),
+          timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', ...(['Hạn thu', 'Hạn khóa điểm'].includes(item.since_label) ? {} : { timeStyle: 'short' as const }),
         })}</> : '—'}
         {item.waiting_days !== undefined && <div className="text-xs text-gray-500">{data.category === 'attendance' ? 'Quá hạn' : 'Chờ'} {item.waiting_days ? `${item.waiting_days} ngày` : 'dưới 1 ngày'}</div>}
       </> },
       ...(data.items.some(item => item.amount !== undefined) ? [{ title: 'Còn phải thu', width: 140,
         render: (_: unknown, item: DashboardWork['items'][number]) => `${Number(item.amount || 0).toLocaleString('vi-VN')} đ` }] : []),
-      { title: 'Thao tác', width: 145, render: (_, item) => <Button type="link" size="small" onClick={() => onOpen(item.action)}>{item.action_label}</Button> },
+      { title: 'Thao tác', width: data.category === 'grade_lock' ? 240 : 145, render: (_, item) => <Space wrap size={4}>
+        <Button type="link" size="small" onClick={() => onOpen(item.action)}>{item.action_label}</Button>
+        {item.remind_class_id && <RemindFinalGradeButton classId={item.remind_class_id} />}
+      </Space> },
     ]} />;
 }
 
-export function DashboardWorkCard({ revision, alerts = [], overviewError = false, extraGroup, onReload }: {
+export function DashboardWorkCard({ revision, alerts = [], overviewError = false, extraGroup, onReload, heading = 'Cảnh báo', hideEmpty = false }: {
   revision: number; alerts?: DashboardAlert[]; overviewError?: boolean;
   extraGroup?: { title: string; count: number; content: ReactNode };
   onReload?: () => void;
+  heading?: string;
+  hideEmpty?: boolean;
 }) {
   const { user, token } = useAuth();
   const { openDetail } = useDetailNavigation();
@@ -83,8 +89,9 @@ export function DashboardWorkCard({ revision, alerts = [], overviewError = false
   const selected = visible?.groups.find(group => group.key === category);
   const currentDetail = detailOwner === detailKey ? detail : null;
   const reload = () => onReload ? onReload() : setRefresh(value => value + 1);
+  if (hideEmpty && !rows.length && !error && !category && !overviewError) return null;
   return <>
-    <Card className="crm-dashboard-warnings" title="Cảnh báo" styles={{ body: { padding: '8px 16px' } }}
+    <Card size="small" className="crm-dashboard-warnings" title={heading} styles={{ body: { padding: '8px 16px' } }}
       extra={<Button size="small" icon={<ReloadOutlined />} loading={loading || summaryOwner !== epoch} onClick={reload}>Tải lại</Button>}>
       {overviewError && <Alert className="my-2" type="warning" showIcon message="Chưa tải được cảnh báo tổng quan. Các nhóm công việc vẫn tải riêng." />}
       {error && summaryOwner === epoch && <Alert className="my-2" type="error" showIcon message={error}

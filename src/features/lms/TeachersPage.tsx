@@ -2,12 +2,11 @@ import { useListLocation } from '../../shared/hooks/useListLocation';
 import { paginationProps } from '../../shared/utils/pagination';
 import { useEffect, useRef, useState } from 'react';
 import {
-  Table, Tag, Button, Space, Modal, Card,
-  Form, Input, Select, message, Popconfirm, Alert
+  Table, Tag, Button, Space, Modal, Card, Dropdown,
+  Form, Input, Select, message, Alert
 } from 'antd';
 import {
-  PlusOutlined, CalendarOutlined, EditOutlined,
-  KeyOutlined, StopOutlined, CheckCircleOutlined, ReloadOutlined
+  PlusOutlined, MoreOutlined, ReloadOutlined
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { PageHeader } from '../../shared/components/PageHeader';
@@ -264,7 +263,7 @@ export function TeachersPage() {
             onClick={() => setCalendarCurrentMonth(m => m.subtract(1, 'month'))}
             className="px-3 py-1 rounded border hover:bg-gray-100 text-sm"
           >&#8249;</button>
-          <span className="text-base font-semibold w-40 text-center">
+          <span className="font-semibold w-40 text-center">
             {calendarCurrentMonth.format('MMMM YYYY')}
           </span>
           <button
@@ -292,7 +291,7 @@ export function TeachersPage() {
             const isCurrentMonth = day.month() === calendarCurrentMonth.month();
             const schedules = getSchedulesForDate(dateStr);
             const cellCls = ['border-b border-r min-h-[100px] p-1.5', !isCurrentMonth ? 'bg-gray-50/60' : 'bg-white'].join(' ');
-            const dayCls = ['text-xs w-7 h-7 flex items-center justify-center rounded-full font-medium transition-colors', isToday ? 'bg-blue-600 text-white font-bold' : isCurrentMonth ? 'text-gray-800' : 'text-gray-400'].join(' ');
+            const dayCls = ['text-xs w-7 h-7 flex items-center justify-center rounded-full font-medium transition-colors', isToday ? 'bg-blue-600 text-white font-semibold' : isCurrentMonth ? 'text-gray-800' : 'text-gray-400'].join(' ');
 
             return (
               <div key={i} className={cellCls}>
@@ -322,23 +321,18 @@ export function TeachersPage() {
 
   const columns: ColumnsType<Teacher> = [
     {
-      title: 'Tên giảng viên',
+      title: 'Giảng viên',
       dataIndex: 'full_name',
       sorter: (a, b) => String(a.full_name || '').localeCompare(String(b.full_name || '')),
-    },
-    {
-      title: 'Email',
-      dataIndex: 'email',
-    },
-    {
-      title: 'Điện thoại',
-      dataIndex: 'phone',
-      render: (phone) => phone || '-',
+      render: (_, record) => <div className="min-w-0">
+        <div className="font-medium">{record.full_name}</div>
+        <div className="truncate text-xs text-gray-500">{[record.phone, record.email].filter(Boolean).join(' · ') || '-'}</div>
+      </div>,
     },
     {
       title: 'Loại',
       dataIndex: 'type',
-      render: (type) => <Tag color="blue">{formatTeacherType(type)}</Tag>,
+      render: (type) => formatTeacherType(type),
     },
     {
       title: 'Chuyên môn',
@@ -360,38 +354,32 @@ export function TeachersPage() {
     },
     {
       title: 'Thao tác',
+      width: 150,
       render: (_, teacher) => (
-        <Space size="small">
-          <Button icon={<CalendarOutlined />} onClick={() => handleViewCalendar(teacher)} />
-
-          {canWrite && (
-            <Button icon={<EditOutlined />} onClick={() => openEditModal(teacher)} />
-          )}
-
-          {canWrite && (
-            <Popconfirm
-              title="Khôi phục mật khẩu?"
-              onConfirm={() => handleResetPassword(teacher)}
-              okText="Đồng ý"
-              cancelText="Hủy"
-            >
-              <Button icon={<KeyOutlined />} />
-            </Popconfirm>
-          )}
-
-          {canWrite && (
-            <Popconfirm
-              title={teacher.is_active ? 'Ngưng hoạt động giảng viên?' : 'Mở hoạt động giảng viên?'}
-              onConfirm={() => handleToggleActive(teacher)}
-              okText="Đồng ý"
-              cancelText="Hủy"
-            >
-              <Button
-                danger={teacher.is_active}
-                icon={teacher.is_active ? <StopOutlined /> : <CheckCircleOutlined />}
-              />
-            </Popconfirm>
-          )}
+        <Space size={0}>
+          <Button type="link" size="small" onClick={() => handleViewCalendar(teacher)}>Lịch dạy</Button>
+          {canWrite && <Dropdown trigger={['click']} menu={{
+            items: [
+              { key: 'edit', label: 'Chỉnh sửa' },
+              { key: 'password', label: 'Cấp lại mật khẩu' },
+              { type: 'divider' },
+              { key: 'active', label: teacher.is_active ? 'Ngưng hoạt động' : 'Mở hoạt động', danger: teacher.is_active },
+            ],
+            onClick: ({ key }) => {
+              if (key === 'edit') openEditModal(teacher);
+              if (key === 'password') Modal.confirm({
+                title: 'Cấp lại mật khẩu?', content: teacher.full_name, okText: 'Đồng ý', cancelText: 'Hủy',
+                onOk: () => handleResetPassword(teacher),
+              });
+              if (key === 'active') Modal.confirm({
+                title: teacher.is_active ? 'Ngưng hoạt động giảng viên?' : 'Mở hoạt động giảng viên?', content: teacher.full_name,
+                okText: 'Đồng ý', cancelText: 'Hủy', okButtonProps: { danger: teacher.is_active },
+                onOk: () => handleToggleActive(teacher),
+              });
+            },
+          }}>
+            <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`Thao tác khác với ${teacher.full_name}`} />
+          </Dropdown>}
         </Space>
       ),
     },
@@ -400,12 +388,7 @@ export function TeachersPage() {
   return (
     <div className="crm-page">
       <PageHeader
-        title="Quản lý Giảng viên"
-        breadcrumbs={[
-          { title: 'Dashboard', href: '/dashboard' },
-          { title: 'LMS' },
-          { title: 'Giảng viên' },
-        ]}
+        title="Giảng viên"
         actions={
           <><Button icon={<ReloadOutlined />} loading={loading} onClick={refresh}>Tải lại</Button>{canWrite && (
             <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>

@@ -67,7 +67,7 @@ export function RoomDetailPage() {
             <Descriptions.Item label="Tên phòng">
               <div className="flex items-center gap-2">
                 <HomeOutlined className="text-blue-500" />
-                <span className="font-semibold">{room.name}</span>
+                <span className="font-medium">{room.name}</span>
               </div>
             </Descriptions.Item>
 

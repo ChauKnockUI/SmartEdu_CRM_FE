@@ -1,9 +1,10 @@
 import { useListLocation } from '../../shared/hooks/useListLocation';
 import { paginationProps } from '../../shared/utils/pagination';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Card, Col, DatePicker, Form, Input, InputNumber, Modal, Row, Select, Space, Statistic, Table, Tag, message, Alert, Typography } from 'antd';
-import { ClockCircleOutlined, PlusOutlined, ReloadOutlined, SearchOutlined, WarningOutlined } from '@ant-design/icons';
+import { Button, Card, DatePicker, Form, Input, InputNumber, Modal, Row, Select, Space, Table, message, Alert, Typography } from 'antd';
+import { PlusOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import { SummaryCard } from '../../shared/components/SummaryCard';
 import { PageHeader } from '../../shared/components/PageHeader';
 import { financeService } from '../../services/api/finance.service';
 import { classService } from '../../services/api/class.service';
@@ -181,17 +182,8 @@ export function InvoicesPage() {
 
   const columns: ColumnsType<any> = [
     {
-      title: 'Ưu tiên',
-      width: 120,
-      render: (_, record) => {
-        if (record.view_status === 'overdue') return <Tag color="red" icon={<WarningOutlined />}>Quá hạn</Tag>;
-        if (record.view_status === 'partial') return <Tag color="blue" icon={<ClockCircleOutlined />}>Còn thiếu</Tag>;
-        return <BillingStatusTag status={record.view_status} />;
-      },
-    },
-    {
       title: 'Học viên',
-      width: 240,
+      width: 190,
       render: (_, record) => (
         <Space direction="vertical" size={0}>
           <Typography.Text strong>{record.student?.full_name}</Typography.Text>
@@ -200,8 +192,8 @@ export function InvoicesPage() {
       ),
     },
     {
-      title: 'Lớp / Khoản phải thu',
-      width: 240,
+      title: 'Lớp / Mã khoản thu',
+      width: 180,
       render: (_, record) => (
         <Space direction="vertical" size={0}>
           <Typography.Text>{record.class?.name || '-'}</Typography.Text>
@@ -209,23 +201,18 @@ export function InvoicesPage() {
         </Space>
       ),
     },
-    { title: 'Phải thu sau giảm giá', dataIndex: 'payable_amount', width: 160, className: 'crm-money-cell', align: 'right', render: money },
-    { title: 'Đã thu', dataIndex: 'paid_amount', width: 145, className: 'crm-money-cell', align: 'right', render: money },
-    { title: 'Còn lại', dataIndex: 'remaining_amount', width: 145, className: 'crm-money-cell', align: 'right', render: (value) => <Typography.Text strong>{money(value)}</Typography.Text> },
-    { title: 'Hạn thu', dataIndex: 'due_date', render: billingDate },
-    { title: 'Trạng thái', render: (_, record) => <BillingStatusTag status={record.view_status} /> },
-    { title: '', render: (_, record) => <Button type="link" onClick={() => setDetailId(record.id)}>Chi tiết</Button> },
+    { title: 'Phải thu', dataIndex: 'payable_amount', width: 120, className: 'crm-money-cell', align: 'right', render: money },
+    { title: 'Đã thu', dataIndex: 'paid_amount', width: 120, className: 'crm-money-cell', align: 'right', render: money },
+    { title: 'Còn lại', dataIndex: 'remaining_amount', width: 120, className: 'crm-money-cell', align: 'right', render: (value) => <Typography.Text strong>{money(value)}</Typography.Text> },
+    { title: 'Hạn thu', dataIndex: 'due_date', width: 110, render: billingDate },
+    { title: 'Trạng thái', width: 170, render: (_, record) => <BillingStatusTag status={record.view_status} /> },
+    { title: '', width: 80, render: (_, record) => <Button type="link" className="px-0" onClick={() => setDetailId(record.id)}>Chi tiết</Button> },
   ];
 
   return (
     <div className="crm-page">
       <PageHeader
         title="Khoản phải thu"
-        breadcrumbs={[
-          { title: 'Dashboard', href: '/dashboard' },
-          { title: 'Tài chính' },
-          { title: 'Khoản phải thu' },
-        ]}
         actions={
           <Space>
             <Button icon={<ReloadOutlined />} onClick={loadInvoices}>Tải lại</Button>
@@ -238,21 +225,13 @@ export function InvoicesPage() {
       {createResult && <Alert className="mb-4" type="warning" showIcon closable onClose={() => setCreateResult(null)}
         message={`Đã tạo ${createResult.created} khoản thu; ${createResult.skipped.length} học viên chưa được tạo`}
         description={<ul>{createResult.skipped.map((item: any) => <li key={item.student_id}>{item.student_name || `#${item.student_id}`}: {item.reason}</li>)}</ul>} />}
+      {!loadError && <Row gutter={[16, 16]}>
+        <SummaryCard title="Đang phải thu" value={summary.activeAmount} currency />
+        <SummaryCard title="Quá hạn" value={summary.overdueAmount} currency tone="danger" />
+        <SummaryCard title={statusMeta.partial.label} value={summary.partialCount} caption="Khoản thu" />
+        <SummaryCard title={statusMeta.paid.label} value={summary.paidCount} caption="Khoản thu" />
+      </Row>}
       <Card>
-        {!loadError && <Row gutter={[16, 16]} className="mb-4">
-          <Col xs={24} sm={12} lg={6}>
-            <Card size="small"><Statistic title="Đang phải thu" value={summary.activeAmount} formatter={(value) => money(Number(value))} /></Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card size="small"><Statistic title="Quá hạn" value={summary.overdueAmount} valueStyle={{ color: '#cf1322' }} formatter={(value) => money(Number(value))} /></Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card size="small"><Statistic title={statusMeta.partial.label} value={summary.partialCount} /></Card>
-          </Col>
-          <Col xs={24} sm={12} lg={6}>
-            <Card size="small"><Statistic title={statusMeta.paid.label} value={summary.paidCount} /></Card>
-          </Col>
-        </Row>}
 
         <Space className="crm-filter-controls mb-4 w-full" size={12} wrap>
           <Input
@@ -287,7 +266,7 @@ export function InvoicesPage() {
           columns={columns}
           dataSource={rows}
           locale={{ emptyText: loadError ? 'Chưa tải được khoản phải thu' : 'Không có khoản phải thu phù hợp' }}
-          scroll={{ x: 1120 }}
+          scroll={{ x: 1080 }}
           pagination={paginationProps('khoản phải thu', { current: page, pageSize, onChange: (next, size) => setPage(size === pageSize ? next : 1, size) })}
         />
       </Card>

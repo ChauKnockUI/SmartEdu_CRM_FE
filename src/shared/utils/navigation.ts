@@ -23,7 +23,7 @@ export function backTarget(historyIndex: number | undefined, pathname: string, f
 }
 
 export function classTab(value: string | null) {
-  return value && ['overview', 'students', 'sessions', 'materials'].includes(value) ? value : 'overview';
+  return value && ['overview', 'students', 'sessions', 'materials', 'grades'].includes(value) ? value : 'overview';
 }
 
 export function navigationClassId(pathname: string, context?: NavigationContext | null) {
