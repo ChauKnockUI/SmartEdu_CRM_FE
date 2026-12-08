@@ -12,8 +12,8 @@ import {
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router';
-import { leadService, type LeadSourceOption } from '@/services/api/lead.service';
-import { MarkLostModal } from './MarkLostModal';
+import type { LeadSourceOption } from '@/services/api/lead.service';
+import { MarkLostModal, updateCrmLead, type UpdatePipelineLead } from './MarkLostModal';
 import { getLeadSourceLabel } from '../leadSources';
 import { getLeadScore } from '../leadScore';
 import { leadContactBlockReason, leadTransitionBlockReason } from '../leadAssignment';
@@ -27,6 +27,8 @@ interface LeadPipelineBoardProps {
   onRefresh: () => void;
   onConvert: (lead: any) => void;
   includeLost?: boolean;
+  leadBasePath?: string;
+  onUpdateLead?: UpdatePipelineLead;
 }
 
 export type PipelineStageKey = LeadStatus;
@@ -52,6 +54,8 @@ export function LeadPipelineBoard({
   onRefresh,
   onConvert,
   includeLost = false,
+  leadBasePath = '/crm/leads',
+  onUpdateLead = updateCrmLead,
 }: LeadPipelineBoardProps) {
   const navigate = useNavigate();
 
@@ -103,7 +107,7 @@ export function LeadPipelineBoard({
 
     try {
       setMovingLeadId(leadId);
-      await leadService.update(String(leadId), { status: targetStage });
+      await onUpdateLead(leadId, { status: targetStage });
       message.success(LEAD_MESSAGES.stageUpdated);
       onRefresh();
     } catch (err: any) {
@@ -155,8 +159,8 @@ export function LeadPipelineBoard({
                     return (
                       <article key={lead.id} className="crm-lead-card" tabIndex={0} role="link"
                         aria-label={`Mở lead ${lead.full_name}`}
-                        onClick={() => navigate(`/crm/leads/${lead.id}`)}
-                        onKeyDown={event => { if (event.key === 'Enter') navigate(`/crm/leads/${lead.id}`); }}>
+                        onClick={() => navigate(`${leadBasePath}/${lead.id}`)}
+                        onKeyDown={event => { if (event.key === 'Enter') navigate(`${leadBasePath}/${lead.id}`); }}>
                         <div className="crm-lead-card-head">
                           <strong title={lead.full_name}>{lead.full_name}</strong>
                           {score !== null && <Tooltip title="Điểm chuyển đổi tham khảo"><span className="crm-lead-score">{score}%</span></Tooltip>}
@@ -200,6 +204,7 @@ export function LeadPipelineBoard({
       </div>
 
       <MarkLostModal
+        onUpdateLead={onUpdateLead}
         open={!!lostTargetLead}
         lead={lostTargetLead}
         onCancel={() => setLostTargetLead(null)}
