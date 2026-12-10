@@ -17,7 +17,7 @@ const server = await createServer({
 after(() => server.close());
 
 const { getLeadGuidance } = await server.ssrLoadModule('/src/features/crm/leadGuidance.ts');
-const { getLeadScore } = await server.ssrLoadModule('/src/features/crm/leadScore.ts');
+const { getLeadScore, getIntakeRank } = await server.ssrLoadModule('/src/features/crm/leadScore.ts');
 const { getEditableLeadSources, getLeadSourceLabel } = await server.ssrLoadModule('/src/features/crm/leadSources.ts');
 const { LeadConsultationPanel } = await server.ssrLoadModule('/src/features/crm/components/LeadConsultationPanel.tsx');
 const { LeadOverviewStats } = await server.ssrLoadModule('/src/features/crm/components/LeadOverviewStats.tsx');
@@ -87,4 +87,20 @@ test('source labels match the API catalog while historical values remain unchang
   assert.equal(getLeadSourceLabel('Unlisted historical value', sources), 'Unlisted historical value');
   assert.equal(getEditableLeadSources(sources).some(source => source.value === 'Old campaign'), false);
   assert.equal(getEditableLeadSources(sources, 'Old campaign').some(source => source.value === 'Old campaign'), true);
+});
+
+test('intake scores rank only fresh open leads and render in points with their actual inputs', () => {
+  const lead = { ...untouched, aiAssessment: { ...untouched.aiAssessment, model_version:'lead_enrollment_lr_6',
+    active_features:['crm_lead_source', 'preferred_start'], score_type:'public_dataset_model_score' } };
+  const historical = {...lead, aiAssessment:{...lead.aiAssessment, model_version:'lead_intake_lr_4', active_features:['Source_Group']}};
+  assert.equal(getIntakeRank(historical),null);
+  assert.equal(getLeadScore(historical),97.69);
+  assert.equal(getIntakeRank(lead),97.69);
+  assert.equal(getIntakeRank({...lead,status:'lost'}),null);
+  assert.equal(getIntakeRank({...lead,aiAssessment:{...lead.aiAssessment,model_status:'stale'}}),null);
+  assert.equal(getIntakeRank(untouched),null);
+  assert.equal(getLeadScore({...lead,aiAssessment:{model_status:'insufficient_profile'}}),null);
+  const html = renderToStaticMarkup(createElement(LeadConsultationPanel,{lead,activities:[],onScore:()=>{},loading:false}));
+  assert.match(html,/97.69\/100/);
+  assert.match(html,/theo nguồn lead, thời điểm muốn bắt đầu\./);
 });

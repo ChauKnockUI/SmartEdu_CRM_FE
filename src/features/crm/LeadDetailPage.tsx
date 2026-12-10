@@ -42,19 +42,7 @@ import { LeadEnrollmentModal } from './components/LeadEnrollmentModal';
 import { LeadEmailDrawer } from './components/LeadEmailDrawer';
 import { useDetailNavigation } from '../../shared/hooks/useDetailNavigation';
 
-const occupationLabels: Record<string, string> = {
-  student_y1_y2: 'Sinh viên năm 1-2',
-  student_y3_y4: 'Sinh viên năm 3-4',
-  working_professional: 'Người đi làm',
-};
-
-const studyPurposeLabels: Record<string, string> = {
-  study_abroad: 'Du học',
-  pass_exam: 'Thi chứng chỉ',
-  career_advancement: 'Thăng tiến công việc',
-  career: 'Công việc',
-  improve: 'Cải thiện tiếng Anh',
-};
+import { LeadEnrollmentFields, channelLabels, occupationLabels, startLabels, studyPurposeLabels } from './components/LeadEnrollmentFields';
 
 const engagementLabels: Record<string, string> = {
   positive_interaction: 'Có phản hồi tích cực',
@@ -233,6 +221,8 @@ export function LeadDetailPage() {
       source: lead.lead_source,
       occupation: lead.occupation,
       study_purpose: lead.study_purpose,
+      preferred_start: lead.preferred_start ?? null,
+      self_reported_channel: lead.self_reported_channel ?? null,
       course_id: lead.course_id,
       notes: lead.notes,
     });
@@ -270,7 +260,7 @@ export function LeadDetailPage() {
     try {
       setSaving(true);
       const result = await leadService.score(Number(lead.id));
-      if (result.model_status === 'unavailable') message.warning(result.message);
+      if (['unavailable', 'insufficient_profile', 'superseded'].includes(result.model_status)) message.warning(result.message);
       else message.success(result.message || 'Đã cập nhật đánh giá lead');
       fetchDetail();
     } catch (err: any) {
@@ -388,6 +378,8 @@ export function LeadDetailPage() {
         <Descriptions.Item label="Khóa quan tâm">{lead.course?.name || '-'}</Descriptions.Item>
         <Descriptions.Item label="Nghề nghiệp">{occupationLabels[lead.occupation] || lead.occupation || '-'}</Descriptions.Item>
         <Descriptions.Item label="Mục tiêu học">{studyPurposeLabels[lead.study_purpose] || lead.study_purpose || '-'}</Descriptions.Item>
+        <Descriptions.Item label="Thời điểm muốn bắt đầu">{startLabels[lead.preferred_start] || lead.preferred_start || 'Chưa ghi nhận'}</Descriptions.Item>
+        <Descriptions.Item label="Kênh khách tự khai">{channelLabels[lead.self_reported_channel] || lead.self_reported_channel || 'Chưa ghi nhận'}</Descriptions.Item>
         <Descriptions.Item label="Ngày tạo">{formatDate(lead.createdAt)}</Descriptions.Item>
         <Descriptions.Item label="Liên hệ gần nhất">{formatDate(lead.last_contacted)}</Descriptions.Item>
         <Descriptions.Item label="Ghi chú" span="filled"><span className="whitespace-pre-wrap break-words">{lead.notes || '-'}</span></Descriptions.Item>
@@ -511,6 +503,7 @@ export function LeadDetailPage() {
           <Form.Item name="occupation" label="Nghề nghiệp" rules={[{ required: true }]}>
             <Select options={occupationOptions} />
           </Form.Item>
+          <LeadEnrollmentFields />
           <Form.Item name="study_purpose" label="Mục tiêu học" rules={[{ required: true }]}>
             <Select options={studyPurposeOptions} />
           </Form.Item>

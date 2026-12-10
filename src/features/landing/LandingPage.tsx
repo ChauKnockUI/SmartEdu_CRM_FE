@@ -776,7 +776,7 @@ export function LandingPage() {
               </h2>
               <p className="text-base text-slate-300 leading-relaxed">
                 SmartEdu ứng dụng máy học để hỗ trợ đánh giá người quan tâm và nguy cơ nghỉ học.
-                Chức năng giải thích Lead Scoring sử dụng SHAP. Khối tương tác bên dưới mô phỏng cách xem điểm và yếu tố tham khảo bằng kịch bản có sẵn.
+                Hai hồ sơ minh họa bên dưới đã được chấm bằng mô hình sáu trường. Điểm giúp sắp thứ tự tư vấn.
               </p>
             </div>
 

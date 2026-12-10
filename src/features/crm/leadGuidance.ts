@@ -1,4 +1,4 @@
-import { getLeadScore } from './leadScore';
+import { getLeadScore, isIntakeModel } from './leadScore';
 
 const CONTACT_TYPES = ['call', 'email', 'sms', 'meeting'];
 const ALIASES: Record<string, string> = { high: 'positive_interaction', medium: 'interested_need_time', low: 'busy_call_back' };
@@ -13,7 +13,8 @@ export function getLeadGuidance(lead: any, activities: any[] = []) {
     ? features.Has_Contact_Activity
     : Boolean(lead?.last_contacted) || typeof features.Days_Since_Last_Activity === 'number');
   // Old or stale model scores must not drive registration advice.
-  const score = lead?.aiAssessment?.model_status === 'scored' ? getLeadScore(lead) : null;
+  const score = lead?.aiAssessment?.model_status === 'scored' && !isIntakeModel(lead.aiAssessment.model_version)
+    ? getLeadScore(lead) : null;
   const plan = (title: string, action: string, reason: string, question = '', closed = false) => ({ title, action, reason, question, closed });
 
   if (lead?.status === 'enrolled') return plan('Tiếp tục chăm sóc học viên', 'Theo dõi lịch học và hỗ trợ học viên bắt đầu khóa học.', 'Lead đã ở giai đoạn đăng ký.', '', true);
@@ -31,6 +32,10 @@ export function getLeadGuidance(lead: any, activities: any[] = []) {
   if (response === 'positive_interaction' && score !== null && score >= 80) return plan('Hỗ trợ khách đi đến đăng ký',
     'Xác nhận khóa học, học phí, lịch khai giảng và giải đáp điều còn phân vân trước khi hướng dẫn đăng ký.', 'Có phản hồi tích cực và điểm tham khảo cao.',
     'Anh/chị còn cần làm rõ điều gì để quyết định đăng ký khóa học?');
+  if (response === 'positive_interaction' && isIntakeModel(lead.aiAssessment?.model_version)) {
+    return plan('Thống nhất bước tư vấn tiếp theo', 'Xác nhận khóa phù hợp và hẹn buổi tư vấn hoặc học thử.',
+      'Khách đã có phản hồi tích cực.', 'Anh/chị muốn trao đổi về học phí hay trải nghiệm một buổi học thử trước?');
+  }
   if (lead?.status === 'trial') return plan('Theo sát bước học thử', 'Xác nhận lịch hoặc kết quả học thử, hỏi mức độ phù hợp trước khi đề nghị đăng ký.',
     'Lead đang ở giai đoạn học thử.', 'Nội dung và cách học có phù hợp với mục tiêu của anh/chị không?');
   if (score !== null && score < 50) return plan('Tìm hiểu điều còn vướng', 'Hỏi về học phí, thời gian và mục tiêu; đề xuất phương án phù hợp rồi ghi lại kết quả.',
