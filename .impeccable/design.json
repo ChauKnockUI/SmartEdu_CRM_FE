@@ -1,0 +1,553 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T16:00:00Z",
+  "title": "Design System: SmartEdu CRM — Public Landing",
+  "extensions": {
+    "scope": "Public marketing landing only (src/features/landing, scoped under .se-landing with --lp-* custom properties). The logged-in Ant Design + Tailwind app keeps its own incumbent system and must not use these tokens.",
+    "colorMeta": {
+      "indigo": {
+        "role": "primary",
+        "displayName": "Signal Indigo",
+        "canonical": "#5051D9",
+        "tonalRamp": [
+          "#1E1F66",
+          "#2A2B86",
+          "#3536A6",
+          "#4142C2",
+          "#5051D9",
+          "#8F90EA",
+          "#DFE0FB",
+          "#EFEFFD"
+        ]
+      },
+      "indigo-600": {
+        "role": "primary",
+        "displayName": "Pressed Indigo",
+        "canonical": "#4142C2"
+      },
+      "indigo-700": {
+        "role": "primary",
+        "displayName": "Deep Indigo",
+        "canonical": "#3536A6"
+      },
+      "indigo-100": {
+        "role": "primary",
+        "displayName": "Indigo Selection",
+        "canonical": "#DFE0FB"
+      },
+      "indigo-50": {
+        "role": "primary",
+        "displayName": "Indigo Wash",
+        "canonical": "#EFEFFD"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#0B0D1F",
+        "tonalRamp": [
+          "#0B0D1F",
+          "#1B1E36",
+          "#2A2E47",
+          "#4B5068",
+          "#61677F",
+          "#9AA0BD",
+          "#D3D6E2",
+          "#F5F6FA"
+        ]
+      },
+      "slate-text": {
+        "role": "neutral",
+        "displayName": "Slate Text",
+        "canonical": "#4B5068"
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "canonical": "#61677F"
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#E4E6EE"
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Firm Hairline",
+        "canonical": "#D3D6E2"
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Cool Panel",
+        "canonical": "#F5F6FA"
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White Ground",
+        "canonical": "#FFFFFF"
+      },
+      "hot": {
+        "role": "data",
+        "displayName": "Hot Coral",
+        "canonical": "#E5484D",
+        "tonalRamp": [
+          "#5C1416",
+          "#8A1E22",
+          "#B8282D",
+          "#D33A3F",
+          "#E5484D",
+          "#F08F92",
+          "#F9D3D4",
+          "#FDEEEE"
+        ]
+      },
+      "hot-ink": {
+        "role": "data",
+        "displayName": "Hot Coral Ink",
+        "canonical": "#B8282D"
+      },
+      "hot-50": {
+        "role": "data",
+        "displayName": "Hot Coral Tint",
+        "canonical": "#FDEEEE"
+      },
+      "warm": {
+        "role": "data",
+        "displayName": "Warm Amber",
+        "canonical": "#E59A1A",
+        "tonalRamp": [
+          "#4A2D00",
+          "#6E4300",
+          "#8F5600",
+          "#C07A0A",
+          "#E59A1A",
+          "#F0C070",
+          "#F9E2B8",
+          "#FDF3E2"
+        ]
+      },
+      "warm-ink": {
+        "role": "data",
+        "displayName": "Warm Amber Ink",
+        "canonical": "#8F5600"
+      },
+      "warm-50": {
+        "role": "data",
+        "displayName": "Warm Amber Tint",
+        "canonical": "#FDF3E2"
+      },
+      "cold": {
+        "role": "data",
+        "displayName": "Cold Slate",
+        "canonical": "#7A82A6",
+        "tonalRamp": [
+          "#2A2E42",
+          "#3B405A",
+          "#4F5675",
+          "#646B8E",
+          "#7A82A6",
+          "#A6ACC6",
+          "#D6D9E7",
+          "#EFF0F6"
+        ]
+      },
+      "cold-ink": {
+        "role": "data",
+        "displayName": "Cold Slate Ink",
+        "canonical": "#4F5675"
+      },
+      "cold-50": {
+        "role": "data",
+        "displayName": "Cold Slate Tint",
+        "canonical": "#EFF0F6"
+      },
+      "paid": {
+        "role": "data",
+        "displayName": "Paid Green",
+        "canonical": "#1F9D63",
+        "tonalRamp": [
+          "#0A3824",
+          "#105237",
+          "#157049",
+          "#198457",
+          "#1F9D63",
+          "#6CC79C",
+          "#C4EAD6",
+          "#E7F6EE"
+        ]
+      },
+      "paid-ink": {
+        "role": "data",
+        "displayName": "Paid Green Ink",
+        "canonical": "#157049"
+      },
+      "paid-50": {
+        "role": "data",
+        "displayName": "Paid Green Tint",
+        "canonical": "#E7F6EE"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline only; two authored lines, balanced; capped at 4.25rem, 2.1rem under 600px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "One per section at 700, two authored lines revealed line by line."
+      },
+      "headline-cta": {
+        "displayName": "Headline, closing call",
+        "purpose": "The CTA band headline only, back at 800 weight, max 18ch."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Bento tile and card titles, and the heading beside the real screenshot; balanced."
+      },
+      "lede": {
+        "displayName": "Lede",
+        "purpose": "Paragraph under a headline, max 54ch, text-wrap pretty."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text, max 62ch."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Disclaimers, plan descriptions, footer."
+      },
+      "ui-sm": {
+        "displayName": "UI small",
+        "purpose": "Row text inside product vignettes and the simulator."
+      },
+      "ui-xs": {
+        "displayName": "UI extra-small",
+        "purpose": "Compact controls and captions inside product UI."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Table headers, field labels, the Minh họa flag and nav tag; sentence case."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Prices and scores, tabular numerals; simulator score is fluid 3rem to 4rem."
+      }
+    },
+    "fonts": [
+      {
+        "family": "Be Vietnam Pro",
+        "weights": [
+          400,
+          500,
+          600,
+          700,
+          800
+        ],
+        "subsets": [
+          "vietnamese",
+          "latin-ext",
+          "latin"
+        ],
+        "source": "self-hosted public/fonts/be-vietnam-pro/, declared in src/features/landing/fonts.css",
+        "license": "SIL OFL"
+      }
+    ],
+    "shadows": [
+      {
+        "name": "hairline-lift",
+        "value": "0 1px 2px rgb(11 13 31 / 6%)",
+        "purpose": "Resting tiles, the secondary button, the pressed simulator segment."
+      },
+      {
+        "name": "card-lift",
+        "value": "0 1px 2px rgb(11 13 31 / 6%), 0 18px 40px -18px rgb(11 13 31 / 28%)",
+        "purpose": "The simulator panel at rest, hovered bento tiles, the featured plan."
+      },
+      {
+        "name": "product-float",
+        "value": "0 2px 4px rgb(11 13 31 / 6%), 0 40px 80px -32px rgb(20 18 80 / 45%)",
+        "purpose": "Product imagery only: the hero product window and the real screenshot frame."
+      },
+      {
+        "name": "primary-press",
+        "value": "0 1px 2px rgb(20 18 80 / 30%), inset 0 1px 0 rgb(255 255 255 / 14%)",
+        "purpose": "Primary buttons."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The single easing for every transition and entrance; no bounce."
+      },
+      {
+        "name": "state-transition",
+        "value": "160ms",
+        "purpose": "Button and segment colour, border and shadow changes."
+      },
+      {
+        "name": "line-reveal",
+        "value": "0.9s per line, 0.09s stagger, y 108% to 0, mask padded 0.14em",
+        "purpose": "Headline reveals; padding protects Vietnamese stacked diacritics."
+      },
+      {
+        "name": "rise",
+        "value": "0.8s, y 18px, blur 6px to 0",
+        "purpose": "Hero copy sequence only."
+      },
+      {
+        "name": "list-stagger",
+        "value": "0.75s, y 28px, blur 6px, 0.09s step",
+        "purpose": "Real lists only (bento tiles, plans)."
+      },
+      {
+        "name": "sim-meter",
+        "value": "width 600ms, background-color 300ms",
+        "purpose": "Simulator meter fill follows score and tier."
+      },
+      {
+        "name": "hero-tilt",
+        "value": "rotateX 16deg to 0, scale 0.95 to 1 over scrollY 0-560px, perspective 1800",
+        "purpose": "Product window stands up to face the reader."
+      },
+      {
+        "name": "re-rank",
+        "value": "layout animation, new sample lead every 3.8s",
+        "purpose": "Hero call list; paused offscreen, static under reduced motion."
+      },
+      {
+        "name": "collapse",
+        "value": "height 0.42s open / 0.3s close",
+        "purpose": "FAQ disclosure; icon rotates 45deg in 260ms."
+      },
+      {
+        "name": "smooth-scroll",
+        "value": "Lenis lerp 0.09, wheelMultiplier 0.9, anchor offset -84px",
+        "purpose": "Page scroll; off for reduced motion, paused while a modal is open."
+      },
+      {
+        "name": "static-path",
+        "value": "prefers-reduced-motion or ?motion=off",
+        "purpose": "Every entrance renders in its final state and the hero re-rank stops."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "bento-2col",
+        "value": "1000px"
+      },
+      {
+        "name": "nav-drawer",
+        "value": "960px"
+      },
+      {
+        "name": "product-compact / real-stack / pricing-1col / faq-stack",
+        "value": "900px"
+      },
+      {
+        "name": "sim-stack",
+        "value": "860px"
+      },
+      {
+        "name": "footer-2col",
+        "value": "800px"
+      },
+      {
+        "name": "bento-1col",
+        "value": "640px"
+      },
+      {
+        "name": "hero-mobile",
+        "value": "600px"
+      }
+    ],
+    "radiusExceptions": [
+      {
+        "value": "2px",
+        "where": "selected-row outline"
+      },
+      {
+        "value": "3px / 4px / 13px",
+        "where": "half-height rounding of 6px bars, 8px meters and the 26px switch track (rule, not steps)"
+      },
+      {
+        "value": "5px",
+        "where": "attendance dots"
+      },
+      {
+        "value": "9px",
+        "where": "small button (component token)"
+      },
+      {
+        "value": "11px",
+        "where": "segmented-control track"
+      },
+      {
+        "value": "14px",
+        "where": "real screenshot frame (component token)"
+      }
+    ],
+    "textSizeExceptions": [
+      "0.74rem",
+      "0.75rem",
+      "0.76rem",
+      "0.78rem",
+      "0.82rem",
+      "0.84rem",
+      "0.85rem",
+      "0.88rem",
+      "0.9rem",
+      "0.92rem",
+      "0.94rem",
+      "0.95rem"
+    ],
+    "imagery": {
+      "rasters": [
+        {
+          "path": "public/landing/demo-dropout-risk.webp",
+          "size": "2240x1400",
+          "provenance": "public/landing/demo-dropout-risk.webp.json",
+          "origin": "real capture of /demo/ai/predictions with sample data"
+        }
+      ],
+      "rule": "Marketing screenshots are real captures of the running demo, provenance recorded beside the file; never mockups passed off as real."
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action (Mở bản Demo): indigo fill, arrow nudges on hover.",
+      "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\">Mở bản Demo <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 10px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 1rem; font-weight: 600; letter-spacing: -0.005em; text-decoration: none; white-space: nowrap; border: 0; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1), border-color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-btn svg { transition: transform 200ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:hover svg { transform: translateX(3px); } .ds-btn-primary { background: #5051D9; color: #fff; box-shadow: 0 1px 2px rgb(20 18 80 / 30%), inset 0 1px 0 rgb(255 255 255 / 14%); } .ds-btn-primary:hover { background: #4142C2; } .ds-btn-primary:active { background: #3536A6; } .ds-btn:focus-visible { outline: 2px solid #5051D9; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary action (Dùng thử 14 ngày): white with a firm hairline.",
+      "html": "<button class=\"ds-btn2\">Dùng thử 14 ngày</button>",
+      "css": ".ds-btn2 { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 10px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 1rem; font-weight: 600; background: #fff; color: #0B0D1F; border: 1px solid #D3D6E2; box-shadow: 0 1px 2px rgb(11 13 31 / 6%); cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1), border-color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-btn2:hover { border-color: #B9BDD0; background: #FBFBFD; } .ds-btn2:focus-visible { outline: 2px solid #5051D9; outline-offset: 3px; }"
+    },
+    {
+      "name": "Light Button on Indigo",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "White action used on the indigo CTA band, paired with a ghost outline.",
+      "html": "<div class=\"ds-indigo\"><button class=\"ds-btn-light\">Mở bản Demo</button> <button class=\"ds-btn-ghost\">Đăng ký dùng thử</button></div>",
+      "css": ".ds-indigo { background: #5051D9; padding: 24px; display: flex; gap: 12px; } .ds-btn-light, .ds-btn-ghost { height: 48px; padding: 0 22px; border-radius: 10px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1), border-color 160ms; } .ds-btn-light { background: #fff; color: #3536A6; border: 0; } .ds-btn-light:hover { background: #EFEFFD; } .ds-btn-ghost { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / 35%); } .ds-btn-ghost:hover { background: rgb(255 255 255 / 10%); border-color: rgb(255 255 255 / 60%); } .ds-btn-light:focus-visible, .ds-btn-ghost:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav",
+      "description": "Sticky translucent white bar; hairline appears after scroll.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-brand\"><span class=\"ds-mark\">S</span>SmartEdu CRM</span><span class=\"ds-links\"><a href=\"#\">Tính năng</a><a href=\"#\">Bảng giá</a><a href=\"#\">Hỏi đáp</a></span><button class=\"ds-nav-cta\">Mở bản Demo</button></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 32px; height: 68px; padding: 0 24px; background: rgb(255 255 255 / 88%); backdrop-filter: saturate(1.6) blur(14px); border-bottom: 1px solid #E4E6EE; font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.06rem; letter-spacing: -0.02em; color: #0B0D1F; } .ds-mark { width: 32px; height: 32px; border-radius: 8px; background: #5051D9; color: #fff; display: grid; place-items: center; font-weight: 800; } .ds-links { display: flex; gap: 26px; font-size: 0.94rem; font-weight: 500; } .ds-links a { color: #4B5068; text-decoration: none; } .ds-links a:hover { color: #0B0D1F; } .ds-nav-cta { margin-left: auto; height: 38px; padding: 0 14px; border-radius: 9px; border: 0; background: #5051D9; color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; } .ds-nav-cta:hover { background: #4142C2; }"
+    },
+    {
+      "name": "Chips and Tier Scores",
+      "kind": "chip",
+      "refersTo": "score-hot",
+      "description": "Filter chips and the tier score pills; data colour only for tiers.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-chip\" data-active=\"true\">Theo điểm</span><span class=\"ds-chip\">Của tôi</span><span class=\"ds-score\" data-tier=\"hot\">89</span><span class=\"ds-score\" data-tier=\"warm\">68</span><span class=\"ds-score\" data-tier=\"cold\">41</span></div>",
+      "css": ".ds-row { display: flex; gap: 8px; align-items: center; font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 7px; border: 1px solid #E4E6EE; background: #fff; font-size: 0.78rem; font-weight: 500; color: #4B5068; } .ds-chip[data-active='true'] { background: #0B0D1F; border-color: #0B0D1F; color: #fff; } .ds-score { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; font-variant-numeric: tabular-nums; } .ds-score::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; } .ds-score[data-tier='hot'] { background: #FDEEEE; color: #B8282D; } .ds-score[data-tier='warm'] { background: #FDF3E2; color: #8F5600; } .ds-score[data-tier='cold'] { background: #EFF0F6; color: #4F5675; }"
+    },
+    {
+      "name": "Bento Tile",
+      "kind": "card",
+      "refersTo": "tile",
+      "description": "Feature tile: text on top, product vignette centred vertically on an edge-bleeding panel tint below (no card in card).",
+      "html": "<article class=\"ds-tile\"><div class=\"ds-tile-text\"><h3>Học phí và công nợ</h3><p>Biết ngay ai còn nợ và khoản nào sắp đến hạn.</p></div><div class=\"ds-tile-art\"><div class=\"ds-ledger\"><span>Đã thu</span><b>4.500.000 đ</b></div><div class=\"ds-bar\"><span></span></div></div></article>",
+      "css": ".ds-tile { --pad: 28px; display: flex; flex-direction: column; gap: 20px; max-width: 420px; padding: var(--pad); background: #fff; border: 1px solid #E4E6EE; border-radius: 18px; box-shadow: 0 1px 2px rgb(11 13 31 / 6%); overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; transition: border-color 200ms cubic-bezier(0.16,1,0.3,1), box-shadow 240ms cubic-bezier(0.16,1,0.3,1); } .ds-tile:hover { border-color: #D3D6E2; box-shadow: 0 1px 2px rgb(11 13 31 / 6%), 0 18px 40px -18px rgb(11 13 31 / 28%); } .ds-tile h3 { margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.015em; color: #0B0D1F; text-wrap: balance; } .ds-tile p { margin: 0; color: #4B5068; font-size: 0.95rem; line-height: 1.6; } .ds-tile-art { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; margin: 4px calc(var(--pad) * -1) calc(var(--pad) * -1); padding: 24px var(--pad) var(--pad); background: #F5F6FA; border-top: 1px solid #E4E6EE; gap: 12px; font-size: 0.86rem; } .ds-ledger { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; } .ds-bar { height: 8px; border-radius: 4px; background: #E4E6EE; overflow: hidden; } .ds-bar span { display: block; width: 50%; height: 100%; background: #1F9D63; }"
+    },
+    {
+      "name": "Pricing Plan",
+      "kind": "card",
+      "refersTo": "plan",
+      "description": "Plan card; the featured plan takes a 2px indigo border and card lift.",
+      "html": "<div class=\"ds-plan\" data-featured=\"true\"><div class=\"ds-plan-name\">Pro <span class=\"ds-badge\">Phổ biến</span></div><div class=\"ds-price\"><strong>790.000</strong><span>đ / tháng</span></div><button class=\"ds-plan-btn\">Dùng thử 14 ngày</button></div>",
+      "css": ".ds-plan { display: flex; flex-direction: column; gap: 24px; max-width: 340px; padding: 32px; border-radius: 18px; border: 1px solid #E4E6EE; background: #fff; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #0B0D1F; } .ds-plan[data-featured='true'] { border: 2px solid #5051D9; box-shadow: 0 1px 2px rgb(11 13 31 / 6%), 0 18px 40px -18px rgb(11 13 31 / 28%); } .ds-plan-name { display: flex; justify-content: space-between; align-items: center; font-size: 1.2rem; font-weight: 700; } .ds-badge { font-size: 0.75rem; font-weight: 600; color: #3536A6; background: #EFEFFD; padding: 3px 9px; border-radius: 6px; } .ds-price { display: flex; align-items: baseline; gap: 6px; } .ds-price strong { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; } .ds-price span { color: #61677F; font-size: 0.9rem; } .ds-plan-btn { height: 48px; border-radius: 10px; border: 0; background: #5051D9; color: #fff; font: inherit; font-weight: 600; cursor: pointer; } .ds-plan-btn:hover { background: #4142C2; } .ds-plan-btn:focus-visible { outline: 2px solid #5051D9; outline-offset: 3px; }"
+    },
+    {
+      "name": "Scoring Simulator (light panel)",
+      "kind": "custom",
+      "refersTo": "simulator",
+      "description": "White panel on the light indigo band: segmented picker, tier pill, switch, factor rows and the indigo-50 suggestion well.",
+      "html": "<div class=\"ds-band\"><div class=\"ds-sim\"><div class=\"ds-sim-top\"><div class=\"ds-seg\"><button aria-pressed=\"true\">Khách nóng</button><button aria-pressed=\"false\">Khách ấm</button><button aria-pressed=\"false\">Khách lạnh</button></div><span class=\"ds-tier\">Ưu tiên cao</span></div><div class=\"ds-sim-body\"><div class=\"ds-factor\" data-sign=\"pos\">Đã làm bài test <em>+12</em></div><div class=\"ds-factor\" data-sign=\"neg\">Chưa phản hồi 5 ngày <em>-8</em></div><div class=\"ds-action\"><span>Gợi ý tiếp theo</span><p>Gọi lại trong hôm nay để chốt lịch học thử.</p><button class=\"ds-task\">Tạo nhiệm vụ</button></div><button class=\"ds-switch\" role=\"switch\" aria-checked=\"true\" aria-label=\"Đã làm bài test\"></button></div></div></div>",
+      "css": ".ds-band { background: #EFEFFD; padding: 24px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-sim { background: #fff; border: 1px solid #E4E6EE; border-radius: 18px; overflow: hidden; color: #0B0D1F; font-size: 0.9rem; box-shadow: 0 1px 2px rgb(11 13 31 / 6%), 0 18px 40px -18px rgb(11 13 31 / 28%); } .ds-sim-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 20px; border-bottom: 1px solid #E4E6EE; } .ds-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 11px; background: #F5F6FA; } .ds-seg button { height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4B5068; font: inherit; font-size: 0.86rem; font-weight: 500; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1), color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-seg button:hover { color: #0B0D1F; } .ds-seg button[aria-pressed='true'] { background: #fff; color: #0B0D1F; font-weight: 600; box-shadow: 0 1px 2px rgb(11 13 31 / 6%), 0 0 0 1px #E4E6EE; } .ds-tier { font-size: 0.8rem; font-weight: 600; padding: 4px 10px; border-radius: 7px; background: #FDEEEE; color: #B8282D; } .ds-sim-body { padding: 24px; display: grid; gap: 16px; } .ds-factor { display: flex; gap: 10px; padding: 12px 2px; border-bottom: 1px solid #E4E6EE; font-size: 0.88rem; } .ds-factor em { margin-left: auto; font-style: normal; font-size: 0.76rem; font-weight: 600; } .ds-factor[data-sign='pos'] em { color: #157049; } .ds-factor[data-sign='neg'] em { color: #B8282D; } .ds-action { border-radius: 12px; padding: 16px; background: #EFEFFD; display: grid; gap: 12px; } .ds-action span { font-size: 0.8rem; font-weight: 600; color: #3536A6; } .ds-action p { margin: 0; font-size: 0.9rem; line-height: 1.6; } .ds-task { justify-self: start; height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: #5051D9; color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgb(20 18 80 / 30%), inset 0 1px 0 rgb(255 255 255 / 14%); } .ds-task:hover { background: #4142C2; } .ds-switch { position: relative; width: 44px; height: 26px; border: 0; border-radius: 13px; background: #D3D6E2; cursor: pointer; transition: background-color 200ms cubic-bezier(0.16,1,0.3,1); } .ds-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(11 13 31 / 25%); transition: transform 240ms cubic-bezier(0.16,1,0.3,1); } .ds-switch[aria-checked='true'] { background: #1F9D63; } .ds-switch[aria-checked='true']::after { transform: translateX(18px); } .ds-seg button:focus-visible, .ds-switch:focus-visible, .ds-task:focus-visible { outline: 2px solid #5051D9; outline-offset: 3px; }"
+    },
+    {
+      "name": "Real Screenshot Frame",
+      "kind": "custom",
+      "refersTo": "screenshot-frame",
+      "description": "The page's only raster: a real demo capture in a 14px frame with a thin browser bar naming the route.",
+      "html": "<figure class=\"ds-shot\"><div class=\"ds-shot-bar\"><span class=\"ds-shot-url\">smartedu.vn/demo/ai/predictions</span></div><div class=\"ds-shot-img\">Real capture of the demo screen</div></figure>",
+      "css": ".ds-shot { margin: 0; max-width: 560px; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid #D3D6E2; box-shadow: 0 2px 4px rgb(11 13 31 / 6%), 0 40px 80px -32px rgb(20 18 80 / 45%); font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-shot-bar { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid #E4E6EE; background: #F5F6FA; font-size: 0.76rem; color: #61677F; } .ds-shot-url { flex: 1; min-width: 0; padding: 4px 10px; border-radius: 6px; background: #fff; border: 1px solid #E4E6EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-shot-img { aspect-ratio: 16 / 10; display: grid; place-items: center; color: #61677F; font-size: 0.86rem; background: #fff; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Working Product, Shown Large",
+    "overview": "The category-standard SaaS landing played straight at Stripe and Attio finish. One product, shown working, at large scale: the hero is not an illustration or a gradient field but a ranked call list (\"Hôm nay cần gọi\") rendered as authored product UI, re-ranking live as sample leads arrive. Every other section repeats the move at a smaller size: the scoring simulator as a white panel on a light indigo band, followed by one real screenshot of the demo, bento tiles whose lower half is a slice of the real screen, a pricing grid, a plain FAQ.\n\nThe ground is white with a cool panel tint; the brand indigo is committed at page scale rather than sprinkled (primary actions, the full-bleed field the hero panel lands on, the closing CTA band), with one flat light-indigo band carrying the AI section. There is no dark band: the page moves between white, cool panel, light indigo and full indigo only. Saturated colour beyond indigo is reserved for data: hot, warm, cold and paid each mean exactly one thing. Type is a single family, Be Vietnam Pro, heavy and tightly tracked for the hero and the closing call, a step lighter (700) for section heads, and plain for reading. Depth is hairline borders plus soft, offset-down shadows; nothing glows.\n\nThe world explicitly refuses the template's AI tells: gradient text, violet glow fields, pill kickers over headings, emoji, and numbered equal-card rows. Every authored product vignette is labelled as an illustration and every name and number in it is sample data; the one raster on the page is a real capture of the demo, never a mockup.",
+    "keyCharacteristics": [
+      "White ground, cool panel #F5F6FA bands, one light indigo band and full indigo bands for emphasis; no dark band.",
+      "One brand hue (indigo) at page scale; four data hues used only for data.",
+      "Be Vietnam Pro 800 display at negative tracking (capped near 68px), 700 section heads (capped near 44px), tabular numerals for every figure.",
+      "Authored product UI as the imagery, plus exactly one real demo screenshot; no photography, no stock, no generated art.",
+      "Hairline 1px borders, 12–18px radii, soft offset shadows.",
+      "Motion that explains (re-rank, tilt-to-flat, line reveals), always with a static path."
+    ],
+    "rules": [
+      {
+        "name": "The Data-Only Colour Rule",
+        "body": "Hot, warm, cold and paid never decorate. If a colour other than indigo, ink or neutrals appears, it must encode a tier or a money/attendance state.",
+        "section": "colors"
+      },
+      {
+        "name": "The Committed Indigo Rule",
+        "body": "Indigo appears at full strength at full-bleed scale (hero field, CTA band) or on actions. Its only wash is the flat indigo-50 band that carries the AI section; never a gradient, never a tint fading behind content.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figure Rule",
+        "body": "Every score, price, count, time and grade uses tabular numerals so live changes never jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two-Line Headline Rule",
+        "body": "Section headlines are authored as two explicit lines and revealed line by line; they are statements, not kickers plus titles.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Until Touched Rule",
+        "body": "Tiles rest at hairline lift and gain card lift only on hover; the border firms at the same time.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No Card In Card Rule",
+        "body": "A vignette inside a tile is not a second bordered card: it sits on the panel tint, bleeding to the tile's bottom and side edges, separated by a single top hairline.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep all landing styles inside `.se-landing` as plain, unlayered CSS using the `--lp-*` properties, so production builds render them regardless of the app's Tailwind and Ant Design layer order.",
+      "Do show the product itself as the imagery: authored UI vignettes, labelled \"Minh họa\", populated with sample data.",
+      "Do make every marketing screenshot a real capture of the running demo with sample data, its origin recorded in a `.json` beside the file, and link it to the screen it shows.",
+      "Do reserve hot, warm, cold and paid for lead tiers and money or attendance states.",
+      "Do use tabular numerals for every number that can change.",
+      "Do give every motion a final static state under reduced motion and `?motion=off`.",
+      "Do set bento vignettes on the panel tint bleeding to the tile's bottom and side edges, centred vertically in the space it fills.",
+      "Do snap new product-UI text to a recorded step (0.72, 0.8, 0.86 or 0.875rem). Existing per-element values outside the ramp are recorded exceptions, not steps: 0.74/0.75/0.76/0.78rem (fact labels, slots, avatars, reasons, badges, risk tag, roles, chips, meta, shot bar), 0.82/0.84/0.85/0.88rem (app subtitle, done tag, toggle and import rows, rank and score, factor rows, URL bar, footer), 0.9/0.92/0.94/0.95rem (small button, hero note, plan list, tile link, nav links, tile text, sources label).",
+      "Do treat these radii as recorded exceptions, not steps: 2px (selected-row outline), 5px (attendance dots), 11px (segmented track), 14px (screenshot frame)."
+    ],
+    "donts": [
+      "Don't apply these tokens, fonts, bands or components to the logged-in Ant Design + Tailwind app; it has its own system.",
+      "Don't pass off a mockup, composite or generated image as a screenshot of the product.",
+      "Don't use gradient text, violet glow fields, or coloured halo shadows.",
+      "Don't put pill kickers or eyebrows above headlines; the headline stands alone.",
+      "Don't use emoji, or rows of numbered equal cards.",
+      "Don't nest a bordered card inside a tile.",
+      "Don't invent customers, testimonials, partner logos, results metrics or model accuracy anywhere in the world's imagery."
+    ]
+  }
+}
