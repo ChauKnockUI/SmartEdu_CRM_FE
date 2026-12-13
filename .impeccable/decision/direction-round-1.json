@@ -1,0 +1,45 @@
+{
+  "title": "Chọn thế giới hình ảnh cho trang landing SmartEdu",
+  "question": "Lần tung chọn hướng \"Phiếu điểm in bảo mật\". Giữ hướng này, chọn hướng khác, hoặc tung lại.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Phiếu điểm in bảo mật",
+      "kicker": "THE ROLL",
+      "lineage": "Phiếu báo điểm, chứng chỉ và giấy tờ in hoa văn bảo mật (guilloche) mà trung tâm ngoại ngữ cầm hằng ngày",
+      "thesis": "Mỗi khách hàng tiềm năng được cấp một phiếu điểm: điểm tổng, điểm từng yếu tố và con dấu \"Gọi trước\".",
+      "palette": ["#F3F5F7", "#B3122E", "#0F6E77", "#121826"],
+      "materials": ["hoa văn guilloche chạy WebGL", "ô điểm kẻ khung", "con dấu mực đỏ", "tem foil ánh kim theo con trỏ", "số sê-ri"],
+      "viewport": "Cả màn hình là một phiếu điểm lớn của lead mẫu: điểm 89 trong ô lớn, 4 ô điểm yếu tố, con dấu đóng xuống khi tải, nút Mở bản Demo là ô xác nhận của phiếu.",
+      "risk": "Có thể đọc thành giấy tờ hành chính khô cứng nếu hoa văn và con dấu làm rụt rè; tuyệt đối không mượn logo hay mẫu của IELTS/British Council.",
+      "raised": []
+    },
+    {
+      "id": "model-pick",
+      "kind": "pick",
+      "label": "Bảng gọi số thứ tự",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Bảng LED gọi số ở ngân hàng, bệnh viện và quầy dịch vụ công",
+      "thesis": "\"Mời khách hàng số 0089\": trang mở ra như bảng gọi số, xếp ai cần gọi trước.",
+      "palette": ["#0B0B0C", "#FF3B30", "#FFB000", "#FFFFFF"],
+      "materials": ["chữ LED điểm ảnh", "phiếu số giấy nhiệt", "tiếng chuông gọi số (tắt mặc định)"],
+      "viewport": "Bảng LED đỏ chạy số lead ưu tiên, bên dưới là phiếu số in ra kèm lý do, nút Mở bản Demo là nút lấy số.",
+      "risk": "Nền đen với một màu LED dễ rơi vào kiểu giao diện AI \"tối + neon\"; khái niệm xếp hàng có thể gợi cảm giác chờ đợi.",
+      "raised": []
+    }
+  ],
+  "reroll": { "registers": ["safer", "bolder"] },
+  "buildPath": { "value": "code", "toggle": false },
+  "canon": true,
+  "canonCard": {
+    "kind": "canon",
+    "label": "Landing SaaS tiêu chuẩn",
+    "thesis": "Kiểu trang mà mọi phần mềm CRM đều làm, nhưng làm thật chỉn chu.",
+    "palette": ["#FFFFFF", "#111827", "#2563EB"],
+    "materials": ["lưới sạch", "ảnh chụp sản phẩm"],
+    "viewport": "Tiêu đề, mô tả, nút, ảnh dashboard lớn bên dưới.",
+    "risk": "Giống đối thủ theo đúng thiết kế, chính là cảm giác \"AI\" bạn muốn bỏ."
+  },
+  "steer": true
+}
