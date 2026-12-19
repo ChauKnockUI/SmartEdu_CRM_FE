@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Button,
@@ -6,17 +6,16 @@ import {
   Input,
   Grid,
   message,
-  Select,
+  Radio,
+  Segmented,
   Space,
   Table,
   Tag,
   Tabs,
+  Typography,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  CloseCircleOutlined,
   ReloadOutlined,
   SaveOutlined,
   BellOutlined,
@@ -34,6 +33,7 @@ import dayjs from 'dayjs';
 import { SessionStatusTag } from './sessionStatus';
 import { SessionScheduleActions } from './SessionScheduleActions';
 import { MaterialPanel } from './MaterialPanel';
+import { SessionGradebook } from './GradebookPanel';
 import { summarizeAttendance, isAttendanceAttention } from '../../shared/utils/attendance';
 
 type AttendanceStatus = 'present' | 'absent' | 'late' | 'excused';
@@ -53,6 +53,7 @@ interface SessionData {
   date: Date;
   startTime: Date | null;
   endTime: Date | null;
+  classId?: number | null;
   className: string;
   teacherName: string;
   roomName?: string;
@@ -74,21 +75,20 @@ interface SessionData {
   }[];
 }
 
-const statusConfig: Record<
-  AttendanceStatus,
-  { color: string; icon: React.ReactNode; label: string }
-> = {
-  present: { color: 'success', icon: <CheckCircleOutlined />, label: 'Có mặt' },
-  absent: { color: 'error', icon: <CloseCircleOutlined />, label: 'Vắng' },
-  late: { color: 'warning', icon: <ClockCircleOutlined />, label: 'Muộn' },
-  excused: { color: 'blue', icon: <CheckCircleOutlined />, label: 'Vắng có phép' },
+const statusConfig: Record<AttendanceStatus, { color: string; label: string; short: string }> = {
+  present: { color: 'success', label: 'Có mặt', short: 'Có mặt' },
+  late: { color: 'warning', label: 'Muộn', short: 'Muộn' },
+  absent: { color: 'error', label: 'Vắng', short: 'Vắng' },
+  excused: { color: 'blue', label: 'Vắng có phép', short: 'Có phép' },
 };
+const statusOrder = Object.keys(statusConfig) as AttendanceStatus[];
+const weekdays = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 
 export function SessionDetailPage() {
   const { id: scheduleId } = useParams();
   const { openDetail, goBack, navigationState } = useDetailNavigation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const role = user?.role;
   const permissions = usePermissions();
   const screens = Grid.useBreakpoint();
@@ -118,11 +118,17 @@ export function SessionDetailPage() {
   const canEditAttendance = permissions.canTakeAttendance && role === 'teacher' && !!access?.canMark;
   const canViewFullAttendance = role === 'teacher' || role === 'admin' || role === 'sale';
   const canViewMaterials = ['admin', 'teacher', 'student'].includes(role || '');
+  const canViewGrades = role === 'admin' || role === 'teacher';
   const requestedTab = searchParams.get('tab') || (canViewMaterials && (role === 'student' || searchParams.has('material_scope')) ? 'materials' : 'overview');
-  const activeTab = ['overview', 'schedule', ...(canViewMaterials ? ['materials'] : [])].includes(requestedTab) ? requestedTab : 'overview';
+  const activeTab = ['overview', 'schedule', ...(canViewMaterials ? ['materials'] : []), ...(canViewGrades ? ['grades'] : [])]
+    .includes(requestedTab) ? requestedTab : 'overview';
+  const showAttendanceTools = activeTab !== 'grades';
   const changeTab = (tab: string) => setSearchParams(previous => { const next = new URLSearchParams(previous); next.set('tab', tab); return next; }, { replace: true, state: navigationState });
   const filter = searchParams.get('attendance') || 'all';
-  const attendanceFilter = ['all','unmarked','attention','present','absent','late','excused'].includes(filter) ? filter : 'all';
+  const attendanceFilter = ['all', 'unmarked', 'attention'].includes(filter) ? filter : 'all';
+  const setAttendanceFilter = (value: string) => setSearchParams(previous => {
+    const next = new URLSearchParams(previous); if (value === 'all') next.delete('attendance'); else next.set('attendance', value); return next;
+  }, { replace: true, state: navigationState });
 
   const handleRemindTeacher = async () => {
     try {
@@ -299,182 +305,79 @@ export function SessionDetailPage() {
   };
 
   const visibleAttendance = access?.cancelled ? attendance : attendance.filter(item => attendanceFilter === 'all'
-    || (attendanceFilter === 'unmarked' ? !item.status : attendanceFilter === 'attention' ? isAttendanceAttention(item.status) : item.status === attendanceFilter));
+    || (attendanceFilter === 'unmarked' ? !item.status : isAttendanceAttention(item.status)));
+  const editing = canEditAttendance && editMode;
 
   const summary = useMemo(() => summarizeAttendance(attendance), [attendance]);
 
   const renderStatusTag = (status: AttendanceStatus | null) => {
-    if (access?.cancelled) return <Tag>Không áp dụng điểm danh</Tag>;
-    if (!status) return <Tag>Chưa điểm danh</Tag>;
-    const config = statusConfig[status];
-
-    return (
-      <Tag icon={config.icon} color={config.color}>
-        {config.label}
-      </Tag>
-    );
+    if (access?.cancelled) return <Tag>Không áp dụng</Tag>;
+    if (!status) return <Typography.Text type="secondary">Chưa điểm danh</Typography.Text>;
+    return <Tag color={statusConfig[status].color} className="m-0">{statusConfig[status].label}</Tag>;
   };
+  const nameCell = (record: AttendanceRecord) => role !== 'student'
+    ? <Typography.Link onClick={() => openDetail(`/lms/students/${record.student_id}`)}>{record.studentName}</Typography.Link>
+    : record.studentName;
+  const statusPicker = (record: AttendanceRecord) => <Radio.Group className="crm-att-picker" optionType="button" size="small"
+    disabled={saving} value={record.status ?? undefined} aria-label={`Trạng thái của ${record.studentName}`}
+    onChange={event => handleAttendanceChange(record.student_id, event.target.value)}
+    options={statusOrder.map(value => ({ value, label: statusConfig[value].short, className: `is-${value}` }))} />;
+  const noteInput = (record: AttendanceRecord) => <Input size="small" disabled={saving} maxLength={1000} value={record.notes}
+    placeholder="Ghi chú (nếu có)" aria-label={`Ghi chú cho ${record.studentName}`}
+    onChange={event => handleNotesChange(record.student_id, event.target.value)} />;
 
-  const attendanceColumns: ColumnsType<AttendanceRecord> = [
-    {
-      title: 'Học viên',
-      dataIndex: 'studentName',
-      key: 'studentName',
-      width: screens.md ? 220 : 135,
-      render: (name: string, record) =>
-        role !== 'student' ? (
-          <Button type="link" className="max-w-full h-auto p-0 whitespace-normal text-left" onClick={() => openDetail(`/lms/students/${record.student_id}`)}>
-            {name}
-          </Button>
-        ) : (
-          name
-        ),
-    },
-    {
-      title: 'Email',
-      dataIndex: 'email',
-      key: 'email',
-      width: 220,
-      responsive: ['lg'],
-      render: (email?: string) => email || '-',
-    },
-    {
-      title: 'Trạng thái',
-      dataIndex: 'status',
-      key: 'status',
-      width: screens.md ? 170 : 165,
-      render: (status: AttendanceStatus | null, record) => {
-        if (canEditAttendance && editMode) {
-          return (
-            <Select
-              value={status || undefined}
-              placeholder="Chưa điểm danh"
-              disabled={saving}
-              style={{ width: '100%' }}
-              onChange={(value) => handleAttendanceChange(record.student_id, value)}
-              options={[
-                { label: 'Có mặt', value: 'present' },
-                { label: 'Vắng', value: 'absent' },
-                { label: 'Muộn', value: 'late' },
-                { label: 'Vắng có phép', value: 'excused' },
-              ]}
-            />
-          );
-        }
-
-        return renderStatusTag(status);
-      },
-    },
-    {
-      title: 'Ghi chú',
-      dataIndex: 'notes',
-      key: 'notes',
-      render: (notes: string, record) => {
-        if (canEditAttendance && editMode) {
-          return (
-            <Input
-              disabled={saving}
-              maxLength={1000}
-              value={notes}
-              placeholder="Nhập ghi chú..."
-              onChange={(e) => handleNotesChange(record.student_id, e.target.value)}
-            />
-          );
-        }
-
-        return notes || '-';
-      },
-    },
+  const attendanceColumns: ColumnsType<AttendanceRecord> = screens.md ? [
+    { title: 'Học viên', key: 'studentName', width: 220, render: (_, record) => nameCell(record) },
+    { title: 'Trạng thái', key: 'status', width: editing ? 290 : 150,
+      render: (_, record) => editing ? statusPicker(record) : renderStatusTag(record.status) },
+    { title: 'Ghi chú', key: 'notes', render: (_, record) => editing ? noteInput(record)
+      : record.notes || <Typography.Text type="secondary">—</Typography.Text> },
+  ] : [
+    { title: 'Học viên', key: 'studentName', render: (_, record) => <div className="flex flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">{nameCell(record)}{!editing && renderStatusTag(record.status)}</div>
+      {editing && <>{statusPicker(record)}{noteInput(record)}</>}
+      {!editing && record.notes && <Typography.Text type="secondary" className="text-xs">{record.notes}</Typography.Text>}
+    </div> },
   ];
 
   const buildActions = () => {
     if (!sessionData || access?.cancelled || access?.notStarted) return null;
-    // Dành cho Admin
     if (role === 'admin') {
       const isAttended = sessionData.enrolledStudents.some(s => !!s.attendance);
-      return (
-        <Space>
-          {/* Nút Mở / Khóa quyền điểm danh */}
-          {sessionData?.is_attendance_unlocked ? (
-            <Button
-              danger
-              loading={togglingUnlock}
-              disabled={scheduleActionActive}
-              onClick={() => handleToggleUnlock(false)}
-            >
-              Khóa lại điểm danh
-            </Button>
-          ) : isLockedByTime ? (
-            <Button
-              type="primary"
-              style={{ backgroundColor: '#52c41a' }}
-              loading={togglingUnlock}
-              disabled={scheduleActionActive}
-              onClick={() => handleToggleUnlock(true)}
-            >
-              Mở quyền điểm danh cho GV
-            </Button>
-          ) : null}
-
-          {!isAttended && sessionData.enrolledStudents.length > 0 && (
-            <Button
-              danger
-              icon={<BellOutlined />}
-              loading={reminding}
-              disabled={scheduleActionActive}
-              onClick={handleRemindTeacher}
-            >
-              Nhắc GV điểm danh
-            </Button>
-          )}
-        </Space>
-      );
-    }
-
-    // Dành cho Giáo viên
-    if (role === 'teacher' && access?.canRequestUnlock) {
-      return (
-        <Button
-          type="primary"
-          danger
-          icon={<BellOutlined />}
-          loading={requestingUnlock}
-          disabled={unlockRequested || scheduleActionActive}
-          onClick={handleRequestUnlock}
-        >
-          {unlockRequested ? 'Đã gửi yêu cầu mở khóa' : 'Yêu cầu Admin mở khóa'}
-        </Button>
-      );
+      return !isAttended && sessionData.enrolledStudents.length > 0 ? <Button icon={<BellOutlined />} loading={reminding}
+        disabled={scheduleActionActive} onClick={handleRemindTeacher}>Nhắc giáo viên điểm danh</Button> : null;
     }
     if (!canEditAttendance) return null;
-
-    if (!editMode) {
-      return (
-        <Button
-          type="primary"
-          icon={<CheckCircleOutlined />}
-          disabled={!attendance.length || scheduleActionActive}
-          onClick={() => { changeTab('overview'); setEditMode(true); }}
-        >
-          {sessionData.enrolledStudents.some(s => !!s.attendance) ? 'Chỉnh sửa điểm danh' : 'Bắt đầu điểm danh'}
-        </Button>
-      );
-    }
-
-    return (
-      <Space>
-        <Button
-          type="primary"
-          icon={<SaveOutlined />}
-          onClick={handleSaveAttendance}
-          loading={saving}
-        >
-          Lưu điểm danh
-        </Button>
-        <Button disabled={saving} onClick={handleCancelEdit}>Hủy</Button>
-      </Space>
-    );
+    if (!editMode) return <Button type="primary" disabled={!attendance.length || scheduleActionActive}
+      onClick={() => { changeTab('overview'); setEditMode(true); }}>
+      {sessionData.enrolledStudents.some(s => !!s.attendance) ? 'Sửa điểm danh' : 'Bắt đầu điểm danh'}
+    </Button>;
+    return <Space>
+      <Button disabled={saving} onClick={handleCancelEdit}>Hủy</Button>
+      <Button type="primary" icon={<SaveOutlined />} onClick={handleSaveAttendance} loading={saving}>Lưu điểm danh</Button>
+    </Space>;
   };
+
+  // One short notice at most; the action that resolves it sits inside the notice.
+  const notice = (() => {
+    if (!sessionData || !showAttendanceTools) return null;
+    if (access?.cancelled) return <Alert showIcon type="warning" message={sessionData.scheduleChange?.pendingMakeup
+      ? 'Buổi học đã nghỉ, đang chờ xếp học bù. Không điểm danh buổi này.' : 'Buổi học hoặc lớp học đã hủy. Không điểm danh buổi này.'} />;
+    if (access?.notStarted) return <Alert showIcon type="info" message="Chưa đến giờ học. Khi đến giờ, bấm Tải lại để bắt đầu điểm danh." />;
+    if (sessionData.is_attendance_unlocked) return <Alert showIcon type="success" message="Admin đã mở quyền điểm danh cho buổi này."
+      action={role === 'admin' ? <Button size="small" loading={togglingUnlock} disabled={scheduleActionActive}
+        onClick={() => handleToggleUnlock(false)}>Khóa lại</Button> : undefined} />;
+    if (role === 'admin' && isLockedByTime) return <Alert showIcon type="info"
+      message="Đã quá 48 giờ nên giáo viên không còn điểm danh được buổi này."
+      action={<Button size="small" type="primary" loading={togglingUnlock} disabled={scheduleActionActive}
+        onClick={() => handleToggleUnlock(true)}>Mở quyền điểm danh</Button>} />;
+    if (role === 'teacher' && access?.canRequestUnlock) return <Alert showIcon type="warning"
+      message={unlockRequested ? 'Đã gửi yêu cầu mở khóa. Khi Admin mở, bấm Tải lại để điểm danh.' : 'Đã quá 48 giờ nên buổi học bị khóa điểm danh.'}
+      action={!unlockRequested ? <Button size="small" loading={requestingUnlock} disabled={scheduleActionActive}
+        onClick={handleRequestUnlock}>Yêu cầu Admin mở khóa</Button> : undefined} />;
+    if (role === 'teacher' && !access?.canMark) return <Alert showIcon type="info" message={access?.blockReason || 'Bạn không phụ trách điểm danh buổi học này.'} />;
+    return null;
+  })();
 
   if (loading) {
     return <PageState loading title="Đang tải buổi học..." />;
@@ -488,69 +391,23 @@ export function SessionDetailPage() {
   return (
     <div className="crm-page">
       <PageHeader
-        title="Buổi học"
-        breadcrumbs={[
-          { title: 'Dashboard', href: '/dashboard' },
-          { title: 'LMS' },
+        title={`Buổi học ${dayjs(sessionData.date).format('DD/MM/YYYY')}`}
+        breadcrumbs={role === 'student' ? undefined : [
           { title: 'Lớp học', href: '/lms/classes' },
-          { title: 'Chi tiết lớp' },
-          { title: 'Buổi học' },
+          ...(sessionData.className ? [{ title: sessionData.className, href: sessionData.classId ? `/lms/classes/${sessionData.classId}` : undefined }] : []),
+          { title: `Buổi ${dayjs(sessionData.date).format('DD/MM')}` },
         ]}
-        actions={<Space wrap><Button icon={<ReloadOutlined />} disabled={editMode || saving || scheduleActionActive} onClick={fetchSessionAttendance}>Tải lại</Button>{buildActions()}</Space>}
-      />
-
-      {access?.cancelled && <Alert className="mb-4" showIcon type="warning" message={sessionData.scheduleChange?.pendingMakeup ? 'Buổi học đã nghỉ, đang chờ xếp học bù' : 'Buổi học hoặc lớp học đã hủy'}
-        description="Không thể điểm danh hoặc yêu cầu mở khóa. Kết quả cũ (nếu có) chỉ dùng để tra cứu." />}
-      {access?.notStarted && !access.cancelled && <Alert className="mb-4" showIcon type="info" message="Chưa đến giờ bắt đầu buổi học"
-        description="Bạn có thể xem thông tin. Khi đến giờ học, bấm Tải lại để bắt đầu điểm danh." />}
-      {role === 'teacher' && !access?.canMark && !access?.canRequestUnlock && !access?.cancelled && !access?.notStarted
-        && <Alert className="mb-4" showIcon type="info" message={access?.blockReason || 'Bạn không phụ trách điểm danh buổi học này.'} />}
-
-      {/* Cảnh báo dành riêng cho Giáo viên khi bị khóa */}
-      {role === 'teacher' && access?.canRequestUnlock && (
-        <Alert
-          message="Buổi học đã bị khóa điểm danh"
-          description={unlockRequested ? 'Đã gửi yêu cầu tới Admin. Sau khi được mở khóa, bấm Tải lại để cập nhật.' : 'Đã quá 48 giờ từ lúc bắt đầu buổi học. Bạn có thể bấm Yêu cầu Admin mở khóa ở góc trên.'}
-          type="warning"
-          showIcon
-          className="mb-4"
-        />
-      )}
-
-      {/* Thông báo cho Admin biết ca này đang khóa và GV không thể điểm danh nếu Admin chưa bấm mở */}
-      {role === 'admin' && isLockedByTime && !access?.cancelled && !sessionData?.is_attendance_unlocked && (
-        <Alert
-          message="Ca học đang khóa quyền điểm danh của Giáo viên (quá 48h)"
-          description="Giáo viên hiện không thể điểm danh ca này. Bạn có thể bấm nút 'Mở quyền điểm danh cho GV' ở góc trên nếu cần cho phép giáo viên cập nhật."
-          type="info"
-          showIcon
-          className="mb-4"
-        />
-      )}
-
-      {/* Thông báo khi đã được mở khóa */}
-      {sessionData?.is_attendance_unlocked && !access?.cancelled && !access?.notStarted && (
-        <Alert
-          message="Quyền điểm danh đang được mở bởi Admin"
-          description="Buổi học đã được Quản trị viên mở khóa. Giáo viên có thể tiến hành điểm danh và lưu dữ liệu bình thường."
-          type="success"
-          showIcon
-          className="mb-4"
-        />
-      )}
-
-      <Card size="small">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <strong>{sessionData.className}</strong>
+        meta={<>
           <SessionStatusTag status={access?.cancelled ? 'cancelled' : sessionData.status} scheduleChange={sessionData.scheduleChange} />
-        </div>
-        <div className="crm-dashboard-meta mt-2">
-          <span>{dayjs(sessionData.date).format('DD/MM/YYYY')}</span>
-          <span>{formatTime(sessionData.startTime)} – {formatTime(sessionData.endTime)}</span>
+          {role === 'student' && <span>{sessionData.className}</span>}
+          <span>{weekdays[dayjs(sessionData.date).day()]} · {formatTime(sessionData.startTime)}–{formatTime(sessionData.endTime)}</span>
           <span>Phòng: {sessionData.roomName || 'Chưa phân công'}</span>
           <span>Giảng viên: {sessionData.teacherName}</span>
-        </div>
-      </Card>
+        </>}
+        actions={<Space wrap><Button icon={<ReloadOutlined />} disabled={editMode || saving || scheduleActionActive} onClick={fetchSessionAttendance}>Tải lại</Button>{showAttendanceTools && buildActions()}</Space>}
+      />
+
+      {notice}
 
       <Tabs activeKey={activeTab} onChange={changeTab} items={[
         { key: 'overview', label: role === 'student' ? 'Buổi học' : 'Điểm danh',
@@ -567,32 +424,45 @@ export function SessionDetailPage() {
                 autoSize={{ minRows: 2, maxRows: 6 }} maxLength={2000} showCount />
                 : <div className="whitespace-pre-line break-words">{lessonContent || 'Chưa có nội dung buổi học.'}</div>}
             </Card>
-            {canViewFullAttendance && <Card size="small" title={editMode ? 'Điểm danh · Bản nháp chưa lưu' : 'Danh sách điểm danh'}
-              extra={canEditAttendance && editMode && summary.unmarked > 0 ? <Button size="small" disabled={saving}
+            {canViewFullAttendance && <Card size="small" className="crm-attendance-card"
+              title={editing ? <Space size={8}>Điểm danh<Tag color="orange" className="m-0">Chưa lưu</Tag></Space> : 'Danh sách điểm danh'}
+              extra={editing && summary.unmarked > 0 ? <Button size="small" disabled={saving}
                 onClick={() => setAttendance(previous => previous.map(item => item.status ? item : { ...item, status: 'present' }))}>
-                Có mặt cho học viên chưa chọn</Button> : undefined}>
+                Đánh dấu {summary.unmarked} học viên còn lại có mặt</Button> : undefined}>
               {access?.cancelled ? <div className="mb-3 text-gray-500">Buổi nghỉ/hủy: không áp dụng thống kê điểm danh.</div>
-                : <Space wrap className="mb-3" size={[4, 8]}>
-                  <span>Tổng: <strong>{summary.total}</strong></span>
-                  <Tag color="success">{summary.present} Có mặt</Tag><Tag color="error">{summary.absent} Vắng</Tag>
-                  <Tag color="warning">{summary.late} Muộn</Tag><Tag color="blue">{summary.excused} Vắng có phép</Tag>
-                  <Tag>{summary.unmarked} Chưa điểm danh</Tag>
-                  <span className="inline-flex items-center gap-1">Tham gia: {summary.rate === null ? '—' : `${summary.rate}%`}
-                    <InfoHint label="Tỷ lệ tham gia">(Có mặt + Muộn) / số đã điểm danh, gồm vắng có phép. Chỉ tính riêng buổi này.</InfoHint>
-                  </span>
-                </Space>}
-              <Select aria-label="Lọc điểm danh" className="crm-filter-select mb-3" value={attendanceFilter}
-                disabled={access?.cancelled} onChange={attendance => setSearchParams(previous => {
-                  const next = new URLSearchParams(previous); if (attendance === 'all') next.delete('attendance'); else next.set('attendance', attendance); return next;
-                }, { replace: true, state: navigationState })}
-                options={[{ value: 'all', label: 'Tất cả học viên' }, { value: 'unmarked', label: 'Chưa điểm danh' },
-                  { value: 'attention', label: 'Vắng / muộn / có phép' }, ...Object.entries(statusConfig).map(([value, item]) => ({ value, label: item.label }))]} />
+                : <div className="crm-attendance-toolbar">
+                  <div className="crm-attendance-summary">
+                    <span><strong>{summary.total}</strong> học viên</span>
+                    <span>Có mặt <strong>{summary.present}</strong></span>
+                    <span>Muộn <strong>{summary.late}</strong></span>
+                    <span className={summary.absent ? 'text-red-600' : undefined}>Vắng <strong>{summary.absent}</strong></span>
+                    <span>Có phép <strong>{summary.excused}</strong></span>
+                    {summary.unmarked > 0 && <span className="text-orange-600">Chưa điểm danh <strong>{summary.unmarked}</strong></span>}
+                    <span className="inline-flex items-center gap-1">Tham gia <strong>{summary.rate === null ? '—' : `${summary.rate}%`}</strong>
+                      <InfoHint label="Tỷ lệ tham gia">(Có mặt + Muộn) / số đã điểm danh, gồm vắng có phép. Chỉ tính riêng buổi này.</InfoHint>
+                    </span>
+                  </div>
+                  {(summary.unmarked > 0 || summary.absent + summary.late + summary.excused > 0) && summary.unmarked < summary.total
+                    && <Segmented size="small" aria-label="Lọc điểm danh" value={attendanceFilter} onChange={value => setAttendanceFilter(String(value))}
+                      options={[{ value: 'all', label: 'Tất cả' },
+                        ...(summary.unmarked ? [{ value: 'unmarked', label: `Chưa điểm danh (${summary.unmarked})` }] : []),
+                        ...(summary.absent + summary.late + summary.excused ? [{ value: 'attention', label: `Vắng / muộn (${summary.absent + summary.late + summary.excused})` }] : [])]} />}
+                </div>}
               <Table dataSource={visibleAttendance} rowKey="student_id" columns={attendanceColumns} pagination={false}
-                scroll={{ x: screens.md ? 800 : 560 }} locale={{ emptyText: 'Không có học viên phù hợp bộ lọc.' }} />
+                scroll={screens.md ? { x: 640 } : undefined} locale={{ emptyText: attendance.length ? 'Không có học viên phù hợp bộ lọc.' : 'Lớp chưa có học viên.' }} />
+              {editing && <div className="crm-attendance-savebar">
+                <Typography.Text type="secondary">Đã chọn {summary.marked}/{summary.total} học viên</Typography.Text>
+                <Space>
+                  <Button disabled={saving} onClick={handleCancelEdit}>Hủy</Button>
+                  <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={handleSaveAttendance}>Lưu điểm danh</Button>
+                </Space>
+              </div>}
             </Card>}
           </div> },
         ...(canViewMaterials ? [{ key: 'materials', label: 'Tài liệu', disabled: editMode || saving || scheduleActionActive,
           children: <MaterialPanel scheduleId={sessionData.scheduleId} /> }] : []),
+        ...(canViewGrades ? [{ key: 'grades', label: 'Điểm bài tập', disabled: editMode || saving || scheduleActionActive,
+          children: <SessionGradebook key={`${token}:${sessionData.scheduleId}`} id={sessionData.scheduleId} enabled={activeTab === 'grades'} /> }] : []),
         { key: 'schedule', label: 'Nghỉ / học bù', disabled: activeTab !== 'schedule' && (editMode || saving || scheduleActionActive),
           children: <SessionScheduleActions key={scope} scheduleId={sessionData.scheduleId} role={role}
             scheduleChange={sessionData.scheduleChange} startTime={sessionData.startTime} endTime={sessionData.endTime}

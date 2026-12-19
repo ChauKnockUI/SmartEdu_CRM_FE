@@ -1,24 +1,18 @@
-import { Card, Col, Row, Statistic } from 'antd';
+import { Row } from 'antd';
+import { SummaryCard } from '../../../shared/components/SummaryCard';
 
-export function LeadOverviewStats({ data, loading = false, manager = false }: { data: any; loading?: boolean; manager?: boolean }) {
+export function LeadOverviewStats({ data, manager = false }: { data: any; loading?: boolean; manager?: boolean }) {
   const summary = data?.summary || {};
+  const value = (n: unknown) => data ? Number(n) || 0 : null;
   const rate = summary.totalLeads ? Math.round(summary.enrolledCount / summary.totalLeads * 1000) / 10 : 0;
-  const cards = [
-    { title: 'Đang chăm sóc', value: summary.activePipelineCount, color: '#1677ff', note: manager ? `${summary.unassignedCount || 0} lead chưa phân công` : 'Lead chưa đăng ký hoặc kết thúc' },
-    { title: 'Cần chăm sóc', value: summary.staleLeadsCount, color: '#d48806', note: 'Chưa liên hệ hoặc đã quá 3 ngày' },
-    { title: 'Đã đăng ký', value: summary.enrolledCount, color: '#389e0d', note: 'Theo giai đoạn CRM đã ghi nhận' },
-    { title: 'Tỷ lệ đăng ký', value: rate, color: '#262626', note: 'Đã đăng ký / tổng lead theo bộ lọc', suffix: '%' },
-  ];
   return (
-    <Row gutter={[12, 12]}>
-      {cards.map(card => (
-        <Col xs={12} lg={6} key={card.title}>
-          <Card size="small" loading={loading} styles={{ body: { padding: 16 } }}>
-            <Statistic title={card.title} value={data ? card.value || 0 : '—'} suffix={data ? card.suffix : undefined} styles={{ content: { fontSize: 24, color: card.color } }} />
-            <div className="mt-1 text-xs text-gray-500">{card.note}</div>
-          </Card>
-        </Col>
-      ))}
+    <Row gutter={[16, 16]} className="crm-summary-row">
+      <SummaryCard title="Đang chăm sóc" value={value(summary.activePipelineCount)}
+        caption={manager ? `${summary.unassignedCount || 0} lead chưa phân công` : 'Chưa đăng ký hoặc kết thúc'} />
+      <SummaryCard title="Cần liên hệ" value={value(summary.staleLeadsCount)} tone="warning"
+        caption="Chưa liên hệ hoặc quá 3 ngày" />
+      <SummaryCard title="Đã đăng ký" value={value(summary.enrolledCount)} caption="Theo giai đoạn đã ghi nhận" />
+      <SummaryCard title="Tỷ lệ đăng ký" value={data ? rate : null} suffix="%" caption="Trên tổng lead theo bộ lọc" />
     </Row>
   );
 }

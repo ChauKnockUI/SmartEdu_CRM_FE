@@ -104,7 +104,7 @@ export function CourseDetailPage() {
       dataIndex: 'id',
       key: 'id',
       width: 150,
-      render: (id: number) => <span className="font-semibold text-blue-600">#{id}</span>,
+      render: (id: number) => <span className="text-gray-500">#{id}</span>,
     },
     {
       title: 'Tên lớp',
@@ -200,7 +200,7 @@ export function CourseDetailPage() {
         <Card title="Thông tin khóa học">
           <Descriptions {...detailDescriptions}>
             <Descriptions.Item label="Mã khóa học">
-              <span className="font-semibold">{course.id}</span>
+              <span>{course.id}</span>
             </Descriptions.Item>
             <Descriptions.Item label="Trạng thái">
               <Tag color={course.is_active ? 'green' : 'default'}>
@@ -214,9 +214,7 @@ export function CourseDetailPage() {
               {course.total_sessions ?? 'Chưa có'}
             </Descriptions.Item>
             <Descriptions.Item label="Học phí">
-              <span className="font-semibold text-green-600">
-                {Number(course.fee || 0).toLocaleString('vi-VN')}
-              </span>
+              {Number(course.fee || 0).toLocaleString('vi-VN')} đ
             </Descriptions.Item>
             <Descriptions.Item label="Ngày tạo">
               {course.createdAt && new Date(course.createdAt).toLocaleDateString('vi-VN')}

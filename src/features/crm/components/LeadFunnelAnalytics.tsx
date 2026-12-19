@@ -1,5 +1,6 @@
 import { paginationProps } from '../../../shared/utils/pagination';
-import { Alert, Card, Col, Empty, Progress, Row, Table } from 'antd';
+import { Alert, Card, Col, Row, Table } from 'antd';
+import { LeadStageChart } from '../../dashboard/DashboardCharts';
 import type { LeadSourceOption } from '@/services/api/lead.service';
 import { getLeadSourceLabel } from '../leadSources';
 
@@ -28,16 +29,7 @@ export function LeadFunnelAnalytics({ sourceOptions, data, loading, userRole }: 
         <Col xs={24} xl={12}>
           <Card title="Lead đang ở giai đoạn nào?" loading={loading}>
             <p className="mb-4 text-xs text-gray-500">Phân bố hiện tại theo trạng thái CRM, không phải lịch sử đi qua từng bước.</p>
-            {stages.length ? <div className="space-y-4">{stages.map((stage: any) => (
-              <div key={stage.stage}>
-                <div className="mb-1 flex items-center justify-between gap-3 text-sm">
-                  <span>{stage.label}</span>
-                  <span className="shrink-0 font-medium">{stage.count} <span className="font-normal text-gray-400">({stage.percentage}%)</span></span>
-                </div>
-                <Progress percent={stage.percentage} showInfo={false} strokeColor={stage.color} size="small" />
-                {stage.staleCount > 0 && <div className="text-xs text-amber-700">{stage.staleCount} lead cần liên hệ lại</div>}
-              </div>
-            ))}</div> : <Empty description="Chưa có dữ liệu" />}
+            <LeadStageChart stages={stages} showNeedsCare />
           </Card>
         </Col>
         <Col xs={24} xl={12}>

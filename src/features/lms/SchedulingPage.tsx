@@ -12,7 +12,6 @@ import {
   Tag,
   Alert,
   message,
-  Divider,
   Modal,
   Popconfirm,
   Progress,
@@ -433,11 +432,6 @@ export function SchedulingPage() {
     <div className="crm-page">
       <PageHeader
         title="Xếp lớp"
-        breadcrumbs={[
-          { title: 'Dashboard', href: '/dashboard' },
-          { title: 'LMS' },
-          { title: 'Xếp lớp' },
-        ]}
         actions={
           <Space>
             <Button
@@ -456,22 +450,17 @@ export function SchedulingPage() {
                 }
               }}
             >
-              Làm mới
+              Tải lại
             </Button>
           </Space>
         }
       />
 
       {/* ================= PHẦN 1: XẾP GIẢNG VIÊN VÀ PHÒNG HỌC ================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* ================= FORM XẾP LỚP ================= */}
         <Card
-          title={
-            <div className="flex items-center gap-2">
-              <CalendarOutlined className="text-blue-500" />
-              <span>Phân công Giảng viên & Phòng học</span>
-            </div>
-          }
+          title="Phân công giảng viên và phòng học"
         >
           <Form form={form} layout="vertical">
             <Alert className="mb-4" type="info" showIcon message="Phân công mới chỉ áp dụng cho các buổi chưa bắt đầu và chưa có điểm danh."
@@ -483,7 +472,7 @@ export function SchedulingPage() {
               <span className="text-sm font-medium">
                 Chọn lớp học <span className="text-red-500">*</span>
               </span>
-              <label className="text-xs text-blue-600 cursor-pointer flex items-center gap-1 select-none">
+              <label className="text-xs text-gray-600 cursor-pointer flex items-center gap-1 select-none">
                 <input
                   type="checkbox"
                   checked={onlyUnassigned}
@@ -585,7 +574,7 @@ export function SchedulingPage() {
         <Card
           title={
             <div className="flex items-center gap-2">
-              <UserOutlined className="text-emerald-500" />
+              <UserOutlined className="text-gray-400" />
               <span>Thông tin lớp & Tình trạng tài nguyên</span>
             </div>
           }
@@ -595,7 +584,7 @@ export function SchedulingPage() {
               <Alert
                 type="info"
                 showIcon
-                message={<span className="font-semibold text-base">{selectedClass.name}</span>}
+                message={<span className="font-semibold">{selectedClass.name}</span>}
                 description={
                   <div className="grid grid-cols-2 gap-2 mt-2 text-xs text-gray-700">
                     <div>
@@ -692,16 +681,9 @@ export function SchedulingPage() {
         </Card>
       </div>
 
-      <Divider />
-
       {/* ================= PHẦN 2: XẾP HỌC VIÊN VÀO LỚP ================= */}
       <Card
-        title={
-          <div className="flex items-center gap-2">
-            <TeamOutlined className="text-purple-600" />
-            <span>Xếp học viên vào lớp (Student Scheduling & Enrollment)</span>
-          </div>
-        }
+        title="Xếp học viên vào lớp"
         extra={
           <Space>
             {selectedClass && (
@@ -736,16 +718,16 @@ export function SchedulingPage() {
             {detailsError && <Alert type="error" showIcon message={detailsError}
               action={<Button onClick={() => fetchClassDetails(selectedClass.id)}>Thử lại</Button>} />}
             {/* THỐNG KÊ SĨ SỐ */}
-            <div className="bg-purple-50 border border-purple-100 rounded-lg p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="bg-gray-50 border border-gray-200 rounded-md p-4 flex flex-col md:flex-row justify-between items-center gap-4">
               <div className="space-y-1">
                 <div className="text-sm font-semibold text-gray-800 flex items-center gap-2">
                   <span>Lớp: {selectedClassDetails?.name || selectedClass.name}</span>
-                  <Tag color="purple">
+                  <Tag>
                     {detailsLoading || detailsError ? 'Chưa tải được sĩ số' : `${currentCount} / ${maxStudents || '∞'} đang học`}
                   </Tag>
                 </div>
                 <div className="text-xs text-gray-500">
-                  Số chỗ còn trống: <b className="text-purple-700">{detailsLoading || detailsError ? '—' : remainingSlots}</b>
+                  Số chỗ còn trống: <b className="text-gray-800">{detailsLoading || detailsError ? '—' : remainingSlots}</b>
                   <span className="ml-2">Đã nghỉ: {enrolledList.filter((item: any) => item.status === 'dropped').length} · Hoàn thành: {enrolledList.filter((item: any) => item.status === 'completed').length}</span>
                   {maxStudents > 0 && currentCount >= maxStudents && (
                     <span className="text-red-500 ml-2 font-medium">(Lớp đã đầy sĩ số)</span>
@@ -871,12 +853,7 @@ export function SchedulingPage() {
 
       {/* ================= MODAL THÊM HỌC VIÊN ================= */}
       <Modal
-        title={
-          <div className="flex items-center gap-2">
-            <UsergroupAddOutlined className="text-purple-600" />
-            <span>Thêm học viên vào lớp: {selectedClassDetails?.name || selectedClass?.name}</span>
-          </div>
-        }
+        title={`Thêm học viên vào lớp ${selectedClassDetails?.name || selectedClass?.name || ''}`}
         open={enrollModalOpen}
         onCancel={() => {
           if (enrollLoading) return;
@@ -963,7 +940,7 @@ export function SchedulingPage() {
           )}
 
           {selectedStudentIds.length > 0 && (
-            <div className="text-xs text-purple-700 bg-purple-50 p-2.5 rounded border border-purple-100 flex justify-between items-center">
+            <div className="text-xs text-gray-700 bg-gray-50 p-2.5 rounded border border-gray-200 flex justify-between items-center">
               <span>Đã chọn: <b>{selectedStudentIds.length}</b> học viên</span>
               {maxStudents > 0 && (
                 <span>

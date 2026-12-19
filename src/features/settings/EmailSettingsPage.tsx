@@ -55,7 +55,7 @@ function SettingsForm() {
   };
 
   return <div className="crm-page crm-center-settings-page">
-    <PageHeader title="Cài đặt trung tâm" breadcrumbs={[{ title: 'Tổng quan', href: '/dashboard' }, { title: 'Cài đặt trung tâm' }]}
+    <PageHeader title="Cài đặt" breadcrumbs={[{ title: 'Tổng quan', href: '/dashboard' }, { title: 'Cài đặt trung tâm' }]}
       actions={<Button icon={<ReloadOutlined />} disabled={saving || loading}
         onClick={() => confirmDiscardChanges(dirty, load)}>Tải lại</Button>} />
     {loading ? <PageState loading title="Đang tải cấu hình email..." /> : !settings

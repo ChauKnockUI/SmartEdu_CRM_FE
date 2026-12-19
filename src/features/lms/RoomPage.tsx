@@ -194,7 +194,7 @@ export function RoomsPage() {
             render: (name: string, record) => (
                 <div className="flex gap-2">
                     <HomeOutlined />
-                    <span className="font-semibold">{name}</span>
+                    <span className="font-medium">{name}</span>
                     {!record.is_active && <Tag color="red">Tạm dừng</Tag>}
                 </div>
             ),
@@ -249,7 +249,7 @@ export function RoomsPage() {
     return (
         <div className="crm-page">
       <PageHeader
-                title="Quản lý Phòng học"
+                title="Phòng học"
                 actions={
                     <><Button icon={<ReloadOutlined />} loading={loading} onClick={refresh}>Tải lại</Button>{canCreate && (
                         <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>

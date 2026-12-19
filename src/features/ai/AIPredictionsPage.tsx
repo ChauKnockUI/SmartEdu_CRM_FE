@@ -95,8 +95,8 @@ export function AIPredictionsPage() {
     { title: 'Cập nhật', key: 'updated', width: 180, render: (_, row) => <span className="text-gray-500">{riskTime(row.evaluated_at)}</span> },
   ];
   return <div>
-    <PageHeader title="Cảnh báo bỏ học" breadcrumbs={[{ title: 'Dashboard', href: '/dashboard' }, { title: 'AI & Insights' }, { title: 'Cảnh báo bỏ học' }]}
-      actions={<Button icon={<ReloadOutlined />} onClick={() => setRevision(value => value + 1)} disabled={scoring} loading={loading}>Làm mới</Button>} />
+    <PageHeader title="Cảnh báo bỏ học" 
+      actions={<Button icon={<ReloadOutlined />} onClick={() => setRevision(value => value + 1)} disabled={scoring} loading={loading}>Tải lại</Button>} />
     <div className="bg-white p-6 rounded-lg shadow-sm">
       {loadError && <Alert className="mb-4" type="error" showIcon message={loadError}
         action={<Button size="small" onClick={() => setRevision(value => value + 1)}>Thử lại</Button>} />}
@@ -113,7 +113,6 @@ export function AIPredictionsPage() {
           options={[{ value: 'attention', label: 'Cần liên hệ hoặc theo dõi' }, ...Object.entries(supportLevels).map(([value, item]) => ({ value, label: item.label })),
             { value: 'pending', label: 'Chưa đánh giá / chưa đủ dữ liệu' }]} />
       </div>
-      <div className="mb-3 text-xs text-gray-500">Mỗi dòng là một học viên trong một lớp đang học; học viên học nhiều lớp có thể xuất hiện nhiều lần.</div>
       <Table columns={columns} dataSource={data} rowKey={row => `${row.class_id}:${row.student_id}`} loading={loading} scroll={{ x: 960 }}
         locale={{ emptyText: loadError ? 'Chưa tải được cảnh báo' : 'Không có học viên phù hợp trong các lớp được theo dõi' }}
         pagination={paginationProps('trường hợp theo lớp', { current: page, pageSize: view.pageSize, pageSizeOptions: dropoutPageSizes,

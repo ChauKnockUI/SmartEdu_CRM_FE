@@ -1,41 +1,27 @@
 import { paginationProps } from '../../shared/utils/pagination';
 import { useEffect, useState } from 'react';
-import { Alert, Button, Card, DatePicker, Select, Space, Table, Typography } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import { Alert, Button, Card, DatePicker, Select, Space, Table } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import 'dayjs/locale/vi';
 import { studentService, type StudentSchedule } from '../../services/api/student.service';
 import { useAuth } from '../../shared/contexts/AuthContext';
 import { useDetailNavigation } from '../../shared/hooks/useDetailNavigation';
-import { SessionAttendanceTag, SessionStatusTag } from './sessionStatus';
+import { isToday, scheduleColumns, toScheduleSession, type ScheduleSession } from './scheduleViews';
 
 const currentMonth = (): [Dayjs, Dayjs] => {
   const today = dayjs(new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10));
   return [today.startOf('month'), today.endOf('month')];
 };
-const time = (value: string | null) => value?.match(/(?:^|T)(\d{2}:\d{2})/)?.[1] || '--:--';
 
 export function StudentScheduleTable({ rows, loading, total, page, onPage, onOpen }: {
   rows: StudentSchedule[]; loading: boolean; total: number; page: number;
   onPage: (page: number) => void; onOpen: (id: number) => void;
 }) {
-  const columns: ColumnsType<StudentSchedule> = [
-    { title: 'Ngày / Giờ', width: 190, render: (_, row) => <>
-      <div>{dayjs(row.date.slice(0, 10)).locale('vi').format('ddd, DD/MM/YYYY')}</div>
-      <Typography.Text type="secondary">{time(row.start_time)} – {time(row.end_time)}</Typography.Text>
-    </> },
-    { title: 'Lớp học', render: (_, row) => row.class?.name || 'Chưa có lớp' },
-    { title: 'Giáo viên', render: (_, row) => row.teacher?.full_name || 'Chưa phân công' },
-    { title: 'Phòng', render: (_, row) => row.room?.name || 'Chưa phân công' },
-    { title: 'Trạng thái', width: 210, render: (_, row) => <Space direction="vertical" size={2}>
-      <SessionStatusTag status={row.class?.status === 'cancelled' ? 'cancelled' : row.status} scheduleChange={row.scheduleChange} />
-      {row.scheduleChange.pendingMakeup && <Typography.Text type="secondary">{row.scheduleChange.history[row.scheduleChange.history.length - 1]?.reason}</Typography.Text>}
-    </Space> },
-    { title: 'Điểm danh học viên', width: 170, render: (_, row) => <SessionAttendanceTag
-      status={row.class?.status === 'cancelled' ? 'cancelled' : row.status} attendances={row.attendances} personal /> },
-    { title: 'Thao tác', width: 125, render: (_, row) => <Button type="link" size="small" onClick={() => onOpen(row.id)}>Xem buổi học</Button> },
-  ];
-  return <Table<StudentSchedule> rowKey="id" columns={columns} dataSource={rows} loading={loading} scroll={{ x: 1050 }}
+  // Same columns as the schedule pages, from the student's point of view.
+  const columns = scheduleColumns({ showTeacher: true, personal: true,
+    action: session => <Button type="link" size="small" onClick={() => onOpen(session.id)}>Mở buổi học</Button> });
+  return <Table<ScheduleSession> rowKey="id" columns={columns} dataSource={rows.map(toScheduleSession)} loading={loading} scroll={{ x: 900 }}
+    rowClassName={session => isToday(session) ? 'crm-row-today' : ''}
     locale={{ emptyText: loading ? 'Đang tải lịch học…' : 'Không có buổi học trong khoảng ngày và lớp đã chọn' }}
     pagination={paginationProps('buổi học', { current: page, pageSize: 10, total, showSizeChanger: false,
       onChange: onPage, hideOnSinglePage: true })} />;
@@ -69,7 +55,7 @@ export function StudentScheduleTab({ studentId, enrollments, enabled, revision }
   }, [key, enabled]);
   const visible = owner === key ? result : null;
   const busy = loading || owner !== key;
-  return <Card title="Lịch học theo từng buổi" extra={<Button loading={busy} onClick={() => setReload(value => value + 1)}>Tải lại lịch</Button>}>
+  return <Card title="Lịch học" extra={<Button size="small" loading={busy} onClick={() => setReload(value => value + 1)}>Tải lại</Button>}>
     <Space wrap className="mb-3">
       <Select aria-label="Lọc lịch theo lớp" placeholder="Tất cả lớp đang ghi danh" allowClear showSearch optionFilterProp="label"
         style={{ width: 250 }} value={classId} options={enrollments.filter(item => item.status === 'active')
@@ -79,8 +65,6 @@ export function StudentScheduleTab({ studentId, enrollments, enabled, revision }
         onChange={value => { if (value?.[0] && value[1]) { setRange([value[0], value[1]]); setPage(1); } }} />
       <Button onClick={() => { setRange(currentMonth()); setClassId(undefined); setPage(1); }}>Đặt lại</Button>
     </Space>
-    <p className="mb-3 text-xs text-gray-500">Lịch thực tế theo các lớp đang ghi danh, gồm cả buổi nghỉ và học bù; không gồm lớp đã nghỉ.
-      Mặc định xem tháng hiện tại, mỗi lần lọc tối đa 1 năm.</p>
     {error && owner === key ? <Alert type="error" showIcon message="Không tải được lịch học" description={error}
       action={<Button onClick={() => setReload(value => value + 1)}>Thử lại</Button>} />
       : <StudentScheduleTable rows={visible?.data || []} loading={busy} total={visible?.pagination.total || 0}

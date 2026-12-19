@@ -1,10 +1,10 @@
 import { paginationProps } from '../../shared/utils/pagination';
 import { useEffect, useRef, useState } from 'react';
 import {
-    Alert, Card, Table, Button, Tag, Space,
-    Input, Select, Modal, Form, InputNumber, message, Popconfirm,
+    Alert, Card, Table, Button, Tag, Space, Dropdown,
+    Input, Select, Modal, Form, InputNumber, message,
 } from 'antd';
-import { EditOutlined, EyeOutlined, ReloadOutlined } from '@ant-design/icons';
+import { MoreOutlined, ReloadOutlined } from '@ant-design/icons';
 import { useDetailNavigation } from '../../shared/hooks/useDetailNavigation';
 import { useListLocation } from '../../shared/hooks/useListLocation';
 import type { ColumnsType } from 'antd/es/table';
@@ -251,29 +251,27 @@ export function CoursesPage() {
         },
         {
             title: 'Thao tác',
+            width: 140,
             render: (_, record) => (
-                <Space>
-                    <Button onClick={() => openDetail(`/lms/courses/${record.id}`)}>
-                        <EyeOutlined />
-                    </Button>
-                    {canEdit && (
-                        <Button onClick={() => handleEdit(record)}>
-                            <EditOutlined />
-                        </Button>
-                    )}
-                    {canEdit && record.is_active && (
-                        <Popconfirm
-                            title="Tạm dừng khóa học?"
-                            description="Khóa học sẽ chuyển sang trạng thái tạm dừng"
-                            onConfirm={() => handleDelete(record.id)}
-                            okText="Tạm dừng"
-                            cancelText="Hủy"
-                        >
-                            <Button danger loading={deletingId === record.id} disabled={deletingId !== null && deletingId !== record.id}>
-                                Tạm dừng
-                            </Button>
-                        </Popconfirm>
-                    )}
+                <Space size={0}>
+                    <Button type="link" size="small" onClick={() => openDetail(`/lms/courses/${record.id}`)}>Chi tiết</Button>
+                    {canEdit && <Dropdown trigger={['click']} disabled={deletingId !== null} menu={{
+                        items: [
+                            { key: 'edit', label: 'Chỉnh sửa' },
+                            ...(record.is_active ? [{ type: 'divider' as const }, { key: 'pause', label: 'Tạm dừng khóa học', danger: true }] : []),
+                        ],
+                        onClick: ({ key }) => {
+                            if (key === 'edit') handleEdit(record);
+                            if (key === 'pause') Modal.confirm({
+                                title: 'Tạm dừng khóa học?', content: `${record.name} sẽ chuyển sang trạng thái tạm dừng.`,
+                                okText: 'Tạm dừng', cancelText: 'Hủy', okButtonProps: { danger: true },
+                                onOk: () => handleDelete(record.id),
+                            });
+                        },
+                    }}>
+                        <Button type="text" size="small" icon={<MoreOutlined />} loading={deletingId === record.id}
+                            aria-label={`Thao tác khác với ${record.name}`} />
+                    </Dropdown>}
                 </Space>
             ),
         },
@@ -282,8 +280,7 @@ export function CoursesPage() {
     return (
         <div className="crm-page">
       <PageHeader
-                title="Quản lý Khóa học"
-                description="Danh sách các khóa học"
+                title="Khóa học"
                 actions={<><Button icon={<ReloadOutlined />} loading={loading} onClick={refresh}>Tải lại</Button>
                     {canCreate && <Button type="primary" onClick={handleCreate}>Tạo khóa học</Button>}</>}
             />

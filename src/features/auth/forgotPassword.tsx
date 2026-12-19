@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Form, Input, Button, Card, Alert, Result } from 'antd';
-import { MailOutlined, ArrowLeftOutlined } from '@ant-design/icons';
+import { BookOutlined, MailOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router';
 
 export function ForgotPasswordPage() {
@@ -21,9 +21,9 @@ export function ForgotPasswordPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#f5f6f8] p-4">
         <div className="w-full max-w-md">
-          <Card className="shadow-xl">
+          <Card>
             <Result
               status="success"
               title="Email đã được gửi!"
@@ -41,14 +41,12 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#f5f6f8] p-4">
       <div className="w-full max-w-md">
         {/* Logo & Title */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-2xl mb-4">
-            <span className="text-white text-2xl font-bold">EDU</span>
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+        <div className="text-center mb-6">
+          <div className="crm-brand-mark is-large mb-4"><BookOutlined /></div>
+          <h1 className="text-2xl font-semibold text-gray-900 mb-1">
             Quên mật khẩu?
           </h1>
           <p className="text-gray-600">
@@ -57,7 +55,7 @@ export function ForgotPasswordPage() {
         </div>
 
         {/* Form Card */}
-        <Card className="shadow-xl">
+        <Card>
           <Form
             form={form}
             name="forgot-password"

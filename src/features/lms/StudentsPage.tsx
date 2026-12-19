@@ -211,35 +211,24 @@ export function StudentsPage() {
   };
 
   // ================= TABLE =================
-  const columns: ColumnsType<Student> = [
+  const allColumns: ColumnsType<Student> = [
     {
-      title: 'Tên học viên',
+      title: 'Học viên',
       dataIndex: 'full_name',
       key: 'full_name',
+      width: 260,
       render: (_, record) => (
-        <a
-          onClick={() => openDetail(`/lms/students/${record.id}`)}
-          className="font-medium"
-        >
-          {record.full_name}
-        </a>
+        <div className="min-w-0">
+          <Typography.Link strong onClick={() => openDetail(`/lms/students/${record.id}`)}>{record.full_name}</Typography.Link>
+          <div className="truncate text-xs text-gray-500">{[record.phone, record.email].filter(Boolean).join(' · ') || '-'}</div>
+        </div>
       ),
-    },
-    {
-      title: 'Điện thoại',
-      dataIndex: 'phone',
-      key: 'phone',
-      render: (phone) => phone || '-',
-    },
-    {
-      title: 'Email',
-      dataIndex: 'email',
-      key: 'email',
     },
     {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
+      width: 130,
       render: (status: string) => (
         <Tag color={STATUS_COLORS[status] || 'default'}>
           {STATUS_LABELS[status] || 'Chưa xác định'}
@@ -249,46 +238,25 @@ export function StudentsPage() {
     {
       title: 'Lớp học',
       key: 'classes',
-      width: 220,
       render: (_, record) => {
         const enrollments = record.classEnrollments || [];
         return enrollments.length ? <Space wrap size={[4, 4]}>
           {enrollments.slice(0, 2).map((item: any) => <Button key={item.class_id} type="link" size="small" className="p-0"
             onClick={() => openDetail(`/lms/classes/${item.class_id}`)}>{studentClassLabel(item)}</Button>)}
           {enrollments.length > 2 && <Tooltip title={enrollments.slice(2).map(studentClassLabel).join('; ')}><Tag>+{enrollments.length - 2}</Tag></Tooltip>}
-        </Space> : 'Không có lớp trong phạm vi xem';
+        </Space> : <span className="text-gray-400">Chưa có lớp</span>;
       },
     },
     {
       title: 'Công nợ',
       key: 'debt',
+      width: 170,
       render: (_, record) => <Button type="link" className="p-0" onClick={() => openDetail(`/lms/students/${record.id}?tab=finance`)}>
         <BillingStatusTag status={record.financial_summary?.status} remaining={record.financial_summary?.remaining_amount} />
       </Button>,
     },
-    {
-      title: 'Cảnh báo bỏ học',
-      key: 'dropout_risk',
-      width: 150,
-      render: (_, record) => <Button type="link" style={{ padding: 0 }}
-        onClick={() => openDetail(`/lms/students/${record.id}?tab=classes${view.classId ? `&risk_class=${view.classId}` : ''}`)}>Xem theo lớp</Button>,
-    },
-    {
-      title: 'Hành động',
-      key: 'actions',
-      render: (_, record) => (
-        <Space size="small">
-          <Button
-            type="link"
-            size="small"
-            onClick={() => openDetail(`/lms/students/${record.id}`)}
-          >
-            Chi tiết
-          </Button>
-        </Space>
-      ),
-    },
-  ].filter(column => column.key !== 'debt' || viewFinance);
+  ];
+  const columns = allColumns.filter(column => column.key !== 'debt' || viewFinance);
 
   const scopedClasses = optionsIdentity === identity ? classes : [];
   const classOptions = scopedClasses.map(item => ({ value: item.id, label: item.name }));
@@ -300,7 +268,7 @@ export function StudentsPage() {
   return (
     <div className="crm-page">
       <PageHeader
-        title={user?.role === 'sale' ? 'Học viên phụ trách' : user?.role === 'teacher' ? 'Học viên trong lớp phụ trách' : 'Quản lý Học viên'}
+        title={user?.role === 'sale' ? 'Học viên phụ trách' : user?.role === 'teacher' ? 'Học viên trong lớp' : 'Học viên'}
         actions={<Space wrap>
           <Button icon={<ReloadOutlined />} loading={listLoading} onClick={() => { clearListCache(); fetchStudents(); fetchOptions(); }}>Tải lại</Button>
           {canExport && <Button icon={<ExportOutlined />} loading={exporting} disabled={listLoading || !!loadError || visibleTotal === 0}
@@ -352,10 +320,10 @@ export function StudentsPage() {
           }}>Xóa bộ lọc</Button>}
         </Space>
 
-        <div className="mb-4 text-sm text-gray-500">
-          {user?.role === 'teacher' ? 'Chỉ hiển thị học viên đang ghi danh trong các lớp bạn phụ trách.'
-            : user?.role === 'sale' ? 'Chỉ hiển thị học viên gắn với Lead hiện được phân công cho bạn.' : 'Hiển thị học viên trong trung tâm.'}
-        </div>
+        {(user?.role === 'teacher' || user?.role === 'sale') && <div className="mb-3 text-xs text-gray-500">
+          {user.role === 'teacher' ? 'Chỉ hiển thị học viên đang ghi danh trong các lớp bạn phụ trách.'
+            : 'Chỉ hiển thị học viên gắn với lead đang được phân công cho bạn.'}
+        </div>}
         {optionsError && <Alert className="mb-4" type="warning" showIcon message={optionsError}
           action={<Button onClick={fetchOptions}>Thử lại bộ lọc</Button>} />}
         {loadError && <Alert className="mb-4" type="error" showIcon message={loadError}
@@ -367,7 +335,7 @@ export function StudentsPage() {
           dataSource={visibleStudents}
           rowKey="id"
           loading={listLoading}
-          scroll={{ x: viewFinance ? 1200 : 1050 }}
+          scroll={{ x: viewFinance ? 860 : 700 }}
           locale={{ emptyText: loadError ? 'Không tải được dữ liệu học viên' : hasFilters ? 'Không có học viên phù hợp bộ lọc' : 'Chưa có học viên trong phạm vi được xem' }}
           pagination={paginationProps('học viên', {
             current: view.page,

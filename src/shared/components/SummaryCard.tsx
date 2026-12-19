@@ -1,21 +1,34 @@
 import type { ReactNode } from 'react';
-import { Card, Col, Statistic } from 'antd';
+import { Card, Col } from 'antd';
 import { Link } from 'react-router';
 import { InfoHint } from './InfoHint';
 
-export function SummaryCard({ title, value, prefix, suffix, currency, to, note, caption }: {
-  title: string; value: number | null; prefix: ReactNode; suffix?: ReactNode;
-  currency?: boolean; to?: string; note?: ReactNode; caption?: string;
+/** Colour is only applied when the value is above zero, so an empty "overdue" figure never looks alarming. */
+export type SummaryTone = 'default' | 'warning' | 'danger' | 'success';
+
+const money = (value: number) => `${value.toLocaleString('vi-VN', { maximumFractionDigits: 0 })} đ`;
+
+/**
+ * The one KPI tile used across the app: a label, a number and an optional caption.
+ * `prefix` is accepted for older callers but no longer drawn; icons on every tile added noise.
+ */
+export function SummaryCard({ title, value, suffix, currency, to, note, caption, attention, tone = 'default', span = 6 }: {
+  title: string; value: number | null; prefix?: ReactNode; suffix?: ReactNode;
+  currency?: boolean; to?: string; note?: ReactNode; caption?: ReactNode; attention?: boolean;
+  tone?: SummaryTone; span?: 6 | 8 | 12;
 }) {
-  const statistic = <Statistic value={value ?? 0} prefix={caption ? undefined : prefix}
-    suffix={currency || value === null ? undefined : suffix}
-    formatter={value === null ? () => 'Chưa có dữ liệu' : currency ? current => `${Number(current).toLocaleString('vi-VN', { maximumFractionDigits: 0 })} đ` : undefined}
-    valueStyle={{ color: '#262626', fontSize: value === null ? 16 : currency ? 22 : caption ? 30 : 24, lineHeight: 1.2 }} />;
-  return <Col xs={24} sm={12} lg={6}><Card className="crm-kpi" styles={{ body: { padding: 16 } }}>
-    <div className="crm-kpi-label"><span className="crm-kpi-heading">{caption && prefix}{title}</span>
+  const effectiveTone = attention ? 'warning' : tone;
+  const coloured = effectiveTone !== 'default' && value !== null && value > 0;
+  const display = value === null ? <span className="crm-kpi-empty">Chưa có dữ liệu</span> : <>
+    {currency ? money(value) : value.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}
+    {!currency && suffix && <span className="crm-kpi-suffix">{suffix}</span>}
+  </>;
+  const number = <div className={`crm-kpi-value${coloured ? ` is-${effectiveTone}` : ''}`}>{display}</div>;
+  return <Col xs={currency ? 24 : 12} sm={12} lg={span}><Card size="small" className={`crm-kpi${to ? ' is-link' : ''}`}>
+    <div className="crm-kpi-label"><span className="crm-kpi-heading">{title}</span>
       {note && <InfoHint label={`Thông tin ${title}`}>{note}</InfoHint>}
     </div>
-    {to ? <Link to={to} className="block" aria-label={`Xem ${title}`}>{statistic}</Link> : statistic}
+    {to ? <Link to={to} className="block" aria-label={`Xem ${title}`}>{number}</Link> : number}
     {caption && <div className="crm-kpi-caption">{caption}</div>}
   </Card></Col>;
 }

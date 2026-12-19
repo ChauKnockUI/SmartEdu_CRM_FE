@@ -14,16 +14,12 @@ import {
   Select,
   message,
   Typography,
-  Row,
-  Col,
-  Statistic,
   Alert,
 } from 'antd';
 import {
   EditOutlined,
   KeyOutlined,
   CopyOutlined,
-  TeamOutlined,
   MailOutlined,
   PhoneOutlined,
   ReloadOutlined,
@@ -43,6 +39,7 @@ import { InvoiceDetailDrawer } from '../finance/InvoiceDetailDrawer';
 import { studentStatusColors as STATUS_COLORS, studentStatusLabels as STATUS_LABELS } from './studentFilters';
 import { getClassStatus } from './classFilters';
 import { StudentScheduleTab } from './StudentScheduleTab';
+import { StudentGradebook } from './GradebookPanel';
 import { PageState } from '../../shared/components/PageState';
 
 type Student = any;
@@ -73,12 +70,14 @@ export function StudentDetailPage() {
   const riskAbort = useRef<AbortController | null>(null);
   const [enrollOpen, setEnrollOpen] = useState(false);
   const canReview = ['admin', 'sale', 'teacher'].includes(user?.role || '');
+  // Students see their own results; the admin and teachers see results of the classes they can access.
+  const canViewGrades = isOwnProfile || ['admin', 'teacher'].includes(user?.role || '');
   const [classRisks, setClassRisks] = useState<Record<number, DropoutRiskView>>({});
   const [riskFetching, setRiskFetching] = useState(false);
   const [riskError, setRiskError] = useState('');
   const selectedClassId = canReview ? Number(searchParams.get('risk_class')) || null : null;
   const requestedTab = searchParams.get('tab');
-  const activeTab = requestedTab && ['overview', 'classes', 'schedule', ...(viewFinance ? ['finance'] : [])].includes(requestedTab)
+  const activeTab = requestedTab && ['overview', 'classes', 'schedule', ...(viewFinance ? ['finance'] : []), ...(canViewGrades ? ['grades'] : [])].includes(requestedTab)
     ? requestedTab : contextClassId || selectedClassId ? 'classes' : 'overview';
 
   const [profile, setProfile] = useState<Student | null>(null);
@@ -340,11 +339,8 @@ export function StudentDetailPage() {
   return (
     <div className="crm-page">
       <PageHeader
-        breadcrumbs={[
-          { title: 'Dashboard', href: '/dashboard' },
-          { title: 'LMS' },
-          ...(isStudent ? [{ title: 'Hồ sơ của tôi' }] : [{ title: 'Học viên', href: '/lms/students' }, { title: student.full_name }]),
-        ]}
+        title={isStudent ? 'Hồ sơ của tôi' : student.full_name}
+        description={isStudent ? student.full_name : undefined}
         actions={<Space wrap>
           <Button icon={<ReloadOutlined />} loading={loading} onClick={refreshAll}>Tải lại</Button>
           {canManageStudent && <>
@@ -385,35 +381,6 @@ export function StudentDetailPage() {
             label: 'Tổng quan',
             children: (
               <>
-                <Row gutter={[16, 16]} className="mb-4">
-                  <Col xs={24} sm={canViewLead ? 8 : 12}>
-                    <Card>
-                      <Statistic
-                        title="Số lớp đang tham gia"
-                        value={activeClasses.length}
-                        prefix={<TeamOutlined />}
-                      />
-                    </Card>
-                  </Col>
-
-                  <Col xs={24} sm={canViewLead ? 8 : 12}>
-                    <Card>
-                      <Statistic
-                        title="Trạng thái"
-                        value={STATUS_LABELS[student.status]}
-                      />
-                    </Card>
-                  </Col>
-
-                  {canViewLead && <Col xs={24} sm={8}>
-                    <Card>
-                      <Statistic
-                        title="Nguồn"
-                        value={student.lead_id ? 'Từ Lead' : 'Đăng ký trực tiếp'}
-                      />
-                    </Card>
-                  </Col>}
-                </Row>
 
                 <Card loading={loading}>
                   <Descriptions {...detailDescriptions}>
@@ -425,6 +392,10 @@ export function StudentDetailPage() {
                       <Tag color={STATUS_COLORS[student.status]}>
                         {STATUS_LABELS[student.status]}
                       </Tag>
+                    </Descriptions.Item>
+
+                    <Descriptions.Item label="Lớp đang học">
+                      {activeClasses.length ? `${activeClasses.length} lớp` : 'Chưa có'}
                     </Descriptions.Item>
 
                     <Descriptions.Item label="Email">
@@ -497,6 +468,12 @@ export function StudentDetailPage() {
                 enabled={activeTab === 'schedule'} revision={scheduleRevision} />
             ),
           },
+          ...(canViewGrades ? [{
+            key: 'grades', label: 'Kết quả học tập',
+            children: <StudentGradebook key={scope} enabled={activeTab === 'grades'} studentId={isOwnProfile ? undefined : student.id}
+              classes={enrolledClasses.filter((item: any) => item.class && ['active', 'completed'].includes(item.status))
+                .map((item: any) => ({ value: item.class_id, label: item.class.name }))} />,
+          }] : []),
           {
             key: 'finance',
             label: 'Học phí',
