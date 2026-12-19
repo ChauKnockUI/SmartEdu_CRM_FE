@@ -165,9 +165,9 @@ export function StaggerItem({
 }: {
   children: ReactNode;
   className?: string;
-  as?: 'div' | 'article';
+  as?: 'div' | 'article' | 'li';
 } & Record<`data-${string}`, string | undefined>) {
-  const Comp = as === 'article' ? motion.article : motion.div;
+  const Comp = as === 'article' ? motion.article : as === 'li' ? motion.li : motion.div;
   return (
     <Comp className={className} variants={itemVariants} {...rest}>
       {children}

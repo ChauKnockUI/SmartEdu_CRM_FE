@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Form, Input, Button, Card, Alert, Result } from 'antd';
-import { BookOutlined, MailOutlined, ArrowLeftOutlined } from '@ant-design/icons';
+import { MailOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router';
+import { BrandMark } from '@/shared/components/BrandMark';
 
 export function ForgotPasswordPage() {
   const [form] = Form.useForm();
@@ -45,7 +46,7 @@ export function ForgotPasswordPage() {
       <div className="w-full max-w-md">
         {/* Logo & Title */}
         <div className="text-center mb-6">
-          <div className="crm-brand-mark is-large mb-4"><BookOutlined /></div>
+          <div className="flex justify-center mb-4"><BrandMark size={48} title="SmartEdu" /></div>
           <h1 className="text-2xl font-semibold text-gray-900 mb-1">
             Quên mật khẩu?
           </h1>

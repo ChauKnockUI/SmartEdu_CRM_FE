@@ -2,58 +2,87 @@
 name: SmartEdu CRM — Public Landing
 description: The public marketing landing world (Persuade mode), scoped to .se-landing. Not the logged-in app's system.
 colors:
-  indigo: "#5051D9"
-  indigo-600: "#4142C2"
-  indigo-700: "#3536A6"
-  indigo-100: "#DFE0FB"
-  indigo-50: "#EFEFFD"
-  ink: "#0B0D1F"
-  slate-text: "#4B5068"
-  muted: "#61677F"
-  line: "#E4E6EE"
-  line-strong: "#D3D6E2"
-  panel: "#F5F6FA"
-  white: "#FFFFFF"
-  hot: "#E5484D"
-  hot-ink: "#B8282D"
-  hot-50: "#FDEEEE"
-  warm: "#E59A1A"
-  warm-ink: "#8F5600"
-  warm-50: "#FDF3E2"
-  cold: "#7A82A6"
-  cold-ink: "#4F5675"
-  cold-50: "#EFF0F6"
-  paid: "#1F9D63"
-  paid-ink: "#157049"
-  paid-50: "#E7F6EE"
+  wall: "#cdd3ce"
+  wall-ink: "#2f353a"
+  board: "#eef1f2"
+  paper: "#ffffff"
+  panel: "#f1f3f2"
+  ink: "#16191d"
+  ink-2: "#22272c"
+  text: "#3d434a"
+  muted: "#5b636b"
+  line: "#e1e5e3"
+  line-strong: "#cbd1ce"
+  blue: "#1f4fd1"
+  blue-600: "#1a43b5"
+  blue-700: "#163a9c"
+  blue-100: "#d7e1fa"
+  blue-50: "#ecf1fd"
+  red: "#d93025"
+  hot: "#d93025"
+  hot-ink: "#b3261e"
+  hot-50: "#fcebea"
+  warm: "#e8890c"
+  warm-ink: "#8f5200"
+  warm-50: "#fdf1df"
+  cold: "#7c8794"
+  cold-ink: "#4d5662"
+  cold-50: "#eef0f2"
+  paid: "#138a4b"
+  paid-ink: "#0f6e3c"
+  paid-50: "#e4f4ea"
+  alu-hi: "#eef0f2"
+  alu: "#bcc2c8"
+  alu-lo: "#8e959c"
+  magnet-yellow: "#f2c230"
+  magnet-black: "#2a2e33"
 typography:
   display:
-    fontFamily: "Be Vietnam Pro, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "clamp(2.4rem, 1.3rem + 3.6vw, 4.25rem)"
+    fontFamily: "Bricolage Grotesque, Be Vietnam Pro, system-ui, sans-serif"
+    fontSize: "clamp(2.5rem, 1.25rem + 3.6vw, 4.4rem)"
     fontWeight: 800
-    lineHeight: 1.08
-    letterSpacing: "-0.032em"
+    lineHeight: 1.02
+    letterSpacing: "-0.022em"
   headline:
-    fontFamily: "Be Vietnam Pro, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "clamp(1.75rem, 1.2rem + 1.9vw, 2.75rem)"
-    fontWeight: 700
-    lineHeight: 1.14
-    letterSpacing: "-0.025em"
-  headline-cta:
-    fontFamily: "Be Vietnam Pro, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "clamp(2.1rem, 1.2rem + 2.8vw, 3.5rem)"
+    fontFamily: "Bricolage Grotesque, Be Vietnam Pro, system-ui, sans-serif"
+    fontSize: "clamp(2rem, 1.3rem + 2.2vw, 3.25rem)"
     fontWeight: 800
-    lineHeight: 1.14
-    letterSpacing: "-0.025em"
+    lineHeight: 1.06
+    letterSpacing: "-0.02em"
+  headline-cta:
+    fontFamily: "Bricolage Grotesque, Be Vietnam Pro, system-ui, sans-serif"
+    fontSize: "clamp(2.3rem, 1.3rem + 3vw, 4rem)"
+    fontWeight: 800
+    lineHeight: 1.06
+    letterSpacing: "-0.02em"
   title:
-    fontFamily: "Be Vietnam Pro, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "1.25rem"
+    fontFamily: "Bricolage Grotesque, Be Vietnam Pro, system-ui, sans-serif"
+    fontSize: "1.3rem"
     fontWeight: 700
-    lineHeight: 1.3
+    lineHeight: 1.25
     letterSpacing: "-0.015em"
+  figure:
+    fontFamily: "Bricolage Grotesque, Be Vietnam Pro, system-ui, sans-serif"
+    fontSize: "2.7rem"
+    fontWeight: 800
+    lineHeight: 1
+    letterSpacing: "-0.04em"
+    fontFeature: "tnum"
+  hand-title:
+    fontFamily: "Pangolin, Be Vietnam Pro, cursive"
+    fontSize: "clamp(1.6rem, 1.2rem + 1vw, 2.1rem)"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "0em"
+  hand:
+    fontFamily: "Pangolin, Be Vietnam Pro, cursive"
+    fontSize: "1.28rem"
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: "0em"
   lede:
     fontFamily: "Be Vietnam Pro, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "clamp(1.06rem, 1rem + 0.35vw, 1.25rem)"
+    fontSize: "clamp(1.06rem, 1rem + 0.35vw, 1.22rem)"
     fontWeight: 400
     lineHeight: 1.6
   body:
@@ -74,308 +103,315 @@ typography:
     fontFamily: "Be Vietnam Pro, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "0.8rem"
     fontWeight: 600
-  label:
+  meta:
     fontFamily: "Be Vietnam Pro, system-ui, -apple-system, Segoe UI, sans-serif"
     fontSize: "0.72rem"
-    fontWeight: 600
-    letterSpacing: "0.02em"
-  figure:
-    fontFamily: "Be Vietnam Pro, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "2.6rem"
-    fontWeight: 800
-    lineHeight: 1
-    letterSpacing: "-0.04em"
-    fontFeature: "tnum"
+    fontWeight: 500
 rounded:
-  xs: "6px"
-  chip: "7px"
+  sheet: "1px"
+  xs: "4px"
+  board: "6px"
   sm: "8px"
-  btn: "10px"
-  md: "12px"
-  lg: "18px"
+  btn: "9px"
+  md: "10px"
+  lg: "12px"
   full: "50%"
 spacing:
-  gutter: "clamp(20px, 4vw, 40px)"
-  wrap: "1200px"
-  grid-gap: "16px"
-  tile-pad: "28px"
-  plan-pad: "32px"
-  section-y: "clamp(80px, 10vw, 136px)"
+  frame: "13px"
+  gutter: "clamp(20px, 4vw, 48px)"
+  wrap: "1240px"
+  section-y: "clamp(80px, 9vw, 128px)"
   head-gap: "18px"
-  head-bottom: "clamp(40px, 5vw, 64px)"
+  sheet-pad: "24px"
+  slip-gap: "14px"
 components:
   button-primary:
-    backgroundColor: "{colors.indigo}"
-    textColor: "{colors.white}"
+    backgroundColor: "{colors.blue}"
+    textColor: "{colors.paper}"
     rounded: "{rounded.btn}"
-    height: "48px"
-    padding: "0 22px"
-    typography: "{typography.body}"
+    height: "50px"
+    padding: "0 24px"
   button-primary-hover:
-    backgroundColor: "{colors.indigo-600}"
+    backgroundColor: "{colors.blue-600}"
   button-primary-active:
-    backgroundColor: "{colors.indigo-700}"
+    backgroundColor: "{colors.blue-700}"
   button-secondary:
-    backgroundColor: "{colors.white}"
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     rounded: "{rounded.btn}"
-    height: "48px"
-    padding: "0 22px"
-  button-light:
-    backgroundColor: "{colors.white}"
-    textColor: "{colors.indigo-700}"
-    rounded: "{rounded.btn}"
-    height: "48px"
-    padding: "0 22px"
-  button-light-hover:
-    backgroundColor: "{colors.indigo-50}"
+    height: "50px"
+    padding: "0 24px"
+  button-secondary-hover:
+    backgroundColor: "{colors.blue-50}"
+    textColor: "{colors.blue-700}"
   button-sm:
-    rounded: "9px"
-    height: "38px"
-    padding: "0 14px"
-  chip:
-    backgroundColor: "{colors.white}"
-    textColor: "{colors.slate-text}"
-    rounded: "{rounded.chip}"
-    height: "26px"
-    padding: "0 10px"
-  chip-active:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.white}"
-  score-hot:
+    rounded: "{rounded.sm}"
+    height: "40px"
+    padding: "0 15px"
+  nav:
+    backgroundColor: "{colors.board}"
+    textColor: "{colors.text}"
+    height: "72px"
+  slip:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sheet}"
+    padding: "14px 18px 14px 16px"
+  sheet:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.sheet}"
+    padding: "{spacing.sheet-pad}"
+  price-sheet:
+    backgroundColor: "{colors.paper}"
+    rounded: "{rounded.sheet}"
+    padding: "32px clamp(20px, 2.6vw, 36px) 40px"
+  source-chip:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sheet}"
+    height: "40px"
+    padding: "0 16px 0 13px"
+  step-chip:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink-2}"
+    rounded: "{rounded.sheet}"
+    height: "36px"
+    padding: "0 12px"
+  magnet:
+    backgroundColor: "{colors.red}"
+    rounded: "{rounded.full}"
+    size: "22px"
+  reason-tag:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.xs}"
+    padding: "2px 8px"
+  tier-pill-hot:
     backgroundColor: "{colors.hot-50}"
     textColor: "{colors.hot-ink}"
-    rounded: "{rounded.sm}"
-    height: "28px"
-    padding: "0 10px"
-  score-warm:
+    rounded: "7px"
+    padding: "4px 10px"
+  tier-pill-warm:
     backgroundColor: "{colors.warm-50}"
     textColor: "{colors.warm-ink}"
-    rounded: "{rounded.sm}"
-    height: "28px"
-    padding: "0 10px"
-  score-cold:
+    rounded: "7px"
+    padding: "4px 10px"
+  tier-pill-cold:
     backgroundColor: "{colors.cold-50}"
     textColor: "{colors.cold-ink}"
-    rounded: "{rounded.sm}"
-    height: "28px"
-    padding: "0 10px"
-  tile:
-    backgroundColor: "{colors.white}"
-    rounded: "{rounded.lg}"
-    padding: "{spacing.tile-pad}"
-  tile-art:
-    backgroundColor: "{colors.panel}"
-  plan:
-    backgroundColor: "{colors.white}"
-    rounded: "{rounded.lg}"
-    padding: "{spacing.plan-pad}"
-  app-window:
-    backgroundColor: "{colors.white}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-  simulator:
-    backgroundColor: "{colors.white}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-  simulator-action:
-    backgroundColor: "{colors.indigo-50}"
+    rounded: "7px"
+    padding: "4px 10px"
+  input:
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
     rounded: "{rounded.md}"
-    padding: "16px"
-  screenshot-frame:
-    backgroundColor: "{colors.white}"
-    rounded: "14px"
-  nav:
-    height: "68px"
-  badge:
-    backgroundColor: "{colors.indigo-50}"
-    textColor: "{colors.indigo-700}"
+    height: "46px"
+    padding: "0 14px"
+  modal:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.xs}"
-    padding: "3px 9px"
+    padding: "28px"
+  plan-option-pressed:
+    backgroundColor: "{colors.blue-50}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "12px 14px"
 ---
 
 # Design System: SmartEdu CRM — Public Landing
 
-> **Scope.** This system governs only the public marketing landing page on the main domain (`src/features/landing/`), written as plain, unlayered CSS scoped under `.se-landing` with `--lp-*` custom properties. The logged-in application (Ant Design v6 + Tailwind: lead boards, LMS, finance, platform admin) keeps its own incumbent look and was **not** redesigned by this build. Do not apply these tokens, the Be Vietnam Pro display ramp, the indigo bands or the bento pattern to app screens. The registration and login modals opened from the landing (`RegisterCenterModal`, `CenterLoginModal`) are part of this record and use its `.lp-modal*` and form classes.
+> **Scope.** This system governs only the public marketing landing page on the main domain (`src/features/landing/`), written as plain, unlayered CSS scoped under `.se-landing` with `--lp-*` custom properties. The logged-in application (Ant Design v6 + Tailwind: lead boards, LMS, finance, platform admin) keeps its own incumbent look and was **not** redesigned by this build. Do not apply these tokens, the whiteboard frame, the marker strokes, magnets, Bricolage Grotesque or Pangolin to app screens. The registration and login modals opened from the landing (`RegisterCenterModal`, `CenterLoginModal`) are part of this record and use its `.lp-modal*` and form classes.
+>
+> This world (2026-12-17) replaced the earlier white-and-indigo SaaS landing. None of that world's indigo bands, product window, bento panel tints or soft card system remain in force.
 
 ## Overview
 
-**Creative North Star: "The Working Product, Shown Large"**
+**Creative North Star: "Bảng trắng phòng tư vấn" (the consulting-room whiteboard)**
 
-The category-standard SaaS landing played straight at Stripe and Attio finish. One product, shown working, at large scale: the hero is not an illustration or a gradient field but a ranked call list ("Hôm nay cần gọi") rendered as authored product UI, re-ranking live as sample leads arrive. Every other section repeats the move at a smaller size: the scoring simulator as a white panel on a light indigo band, followed by one real screenshot of the demo, bento tiles whose lower half is a slice of the real screen, a pricing grid, a plain FAQ.
+The page is one object: the whiteboard in a language centre's consulting room at the 8 a.m. briefing, where the day's calls get written up, except SmartEdu has already written the list. A grey wall holds an enamel board in a brushed aluminium frame; the nav runs along the board's top edge, a marker tray with three pens and an eraser closes its bottom edge, and the footer sits on the wall beneath. Faint erased-marker ghosting and soft erased streaks between zones are the only texture on the enamel.
 
-The ground is white with a cool panel tint; the brand indigo is committed at page scale rather than sprinkled (primary actions, the full-bleed field the hero panel lands on, the closing CTA band), with one flat light-indigo band carrying the AI section. There is no dark band: the page moves between white, cool panel, light indigo and full indigo only. Saturated colour beyond indigo is reserved for data: hot, warm, cold and paid each mean exactly one thing. Type is a single family, Be Vietnam Pro, heavy and tightly tracked for the hero and the closing call, a step lighter (700) for section heads, and plain for reading. Depth is hairline borders plus soft, offset-down shadows; nothing glows.
+Product content is printed: white paper slips and sheets, held up by round coloured magnets, each tilted by about a degree as a hand would pin it. Marker strokes, drawn as SVG paths that write themselves on, annotate the print: a red circle round the top lead, a red underline under one phrase, a green tick on a finished row, a blue ring round each step number. Pangolin marker writing appears only where a person would write on a board: the "Hôm nay cần gọi" heading, a note, ranks, step numbers, a "Đề xuất" tag, the lost-week story. Headlines are Bricolage Grotesque, set heavy like printed title cards; everything else reads in Be Vietnam Pro.
 
-The world explicitly refuses the template's AI tells: gradient text, violet glow fields, pill kickers over headings, emoji, and numbered equal-card rows. Every authored product vignette is labelled as an illustration and every name and number in it is sample data; the one raster on the page is a real capture of the demo, never a mockup.
+Colour comes from markers. Blue is for actions and emphasis, red for priority circles and losses, green for done and booked, black for ink. The lead-tier and money vocabulary (hot, warm, cold, paid) still encodes data on the printed sheets; hot shares the red marker's hue and paid shares the green marker's, so a tier and its marker mean the same thing. The world refuses the white-SaaS template it replaced (indigo bands, soft cards, a product window on a gradient field) and its predictable opposites (dark neon AI, cream editorial).
 
 **Key Characteristics:**
-- White ground, cool panel #F5F6FA bands, one light indigo band and full indigo bands for emphasis; no dark band.
-- One brand hue (indigo) at page scale; four data hues used only for data.
-- Be Vietnam Pro 800 display at negative tracking (capped near 68px), 700 section heads (capped near 44px), tabular numerals for every figure.
-- Authored product UI as the imagery, plus exactly one real demo screenshot; no photography, no stock, no generated art.
-- Hairline 1px borders, 12–18px radii, soft offset shadows.
-- Motion that explains (re-rank, tilt-to-flat, line reveals), always with a static path.
+- One board: grey wall #cdd3ce, enamel #eef1f2, a 13px aluminium frame drawn with stacked rings and held by three wall clips, soft window light that stays with the viewer as the board scrolls, a marker tray at the foot; footer on the wall.
+- Printed paper (1px corners, paper shadows, ±1.2° tilt) held by 22px magnets carries all product content.
+- Self-drawing SVG marker strokes (circle, underline, arrow, tick) annotate sparingly; Pangolin only for marker writing.
+- Bricolage Grotesque 800 headlines, Be Vietnam Pro body and UI, tabular numerals for every figure.
+- Marker colour does the colour work: blue acts, red flags, green confirms; tier colours encode data only.
+- Motion that writes and pins (stroke draw-on, live re-rank of the slips, line reveals), always with a static path.
 
 ## Colors
 
-A cool, near-monochrome white-and-ink field with one committed indigo and a strict four-colour data vocabulary.
+A cool grey room, a near-white enamel board and white paper, with four marker inks doing every job colour does.
 
 ### Primary
-- **Signal Indigo** (indigo): the brand hue from `public/smartedu-mark.svg`. Primary buttons (including the simulator's task button), the full-bleed hero field and closing CTA band, selected-row outline, factor bars, checkmarks, focus rings, caret.
-- **Pressed Indigo** (indigo-600 / indigo-700): hover and active states of primary actions; text links use indigo-600; indigo-700 is text on indigo-50 tints (badges, avatars, schedule slots, the simulator's suggestion label).
-- **Indigo Wash** (indigo-50 / indigo-100): the light band behind the scoring section, badge and avatar fills, the simulator's suggestion well, FAQ open icon, text selection (indigo-100).
+- **Marker Blue** (blue): primary buttons, text links, the marked phrase in the hero and closing headlines, step-number rings, the route arrows between stops and steps, the "after" column label, source and step-chip icons, focus rings, caret.
+- **Pressed Blue** (blue-600 / blue-700): hover and active fills of primary buttons; blue-700 is text on blue-50 (secondary-button hover, schedule slots, the simulator's suggestion label, timeline stage icons); blue-600 for text links inside modals.
+- **Blue Wash** (blue-50 / blue-100): secondary-button hover, the simulator's suggestion well, the pressed plan option, "after"-column icon wells; blue-100 for text selection and icon-well borders.
+
+### Secondary
+- **Marker Red** (red): priority circles (top call slip, annotated vignette rows, the featured price), red underlines under the marked headline phrase and under the lost outcome, the "Hôm nay cần gọi" heading, the nav brand tag, nav-link hover underline.
+- **Marker Green** (paid): the green marker's work is done and booked: ticks on finished import rows, the callboard note and its arrow, the hero note's dot, plan check marks, the switch's on state.
 
 ### Data (used only to encode lead tier or money state)
-- **Hot Coral** (hot / hot-ink / hot-50): hot leads, negative score factors, timetable clash, missed attendance, dropout risk.
-- **Warm Amber** (warm / warm-ink / warm-50): warm leads, overdue-contact warnings, outstanding tuition, duplicate rows on import.
-- **Cold Slate** (cold / cold-ink / cold-50): cold leads.
-- **Paid Green** (paid / paid-ink / paid-50): paid tuition, present attendance, new incoming leads, positive simulator factors, enabled switches, the "no account needed" dot.
+- **Hot** (hot / hot-ink / hot-50): hot leads, negative score factors, the lost-lead outcome, timetable clash, missed attendance, dropout risk, form errors.
+- **Warm** (warm / warm-ink / warm-50): warm leads, overdue-contact reasons, outstanding tuition, duplicate rows on import, the plan-loading warning.
+- **Cold** (cold / cold-ink / cold-50): cold leads.
+- **Paid** (paid / paid-ink / paid-50): paid tuition, present attendance, new incoming leads, positive factors, the booked-trial outcome, valid form hints, the registration success mark.
 
-Each data hue has three steps: the saturated mark (meters, dots, bars), a darker `-ink` for text and icons, and a `-50` tint for pill and chip backgrounds. Every surface the data hues sit on is light, so there is one set of values; no lifted on-dark variants exist.
+Each data hue has three steps: the saturated mark (meters, dots, bars, strokes), a darker `-ink` for text, and a `-50` tint for pill and row backgrounds.
 
 ### Neutral
-- **Night Ink** (ink): headings, primary text, active chip fill.
-- **Slate Text** (slate-text): body copy, ledes, nav links.
-- **Muted Slate** (muted): small print, table headers, metadata, the screenshot's address bar.
-- **Hairline** (line) and **Firm Hairline** (line-strong): every border and divider; line-strong for secondary-button borders, unchecked controls, the switch's off track and the screenshot frame.
-- **Cool Panel** (panel): alternating section bands, bento vignette ground, segmented-control track, reason chips, factor-bar and meter tracks, icon wells, the screenshot's browser bar.
+- **Board Ink** (ink) and **Soft Ink** (ink-2): headings and primary text; ink-2 for the problem columns and step chips.
+- **Board Text** (text): body copy, ledes, nav links. **Faded Marker** (muted): small print, metadata, ranks, the sample-data flags.
+- **Hairline** (line) and **Firm Hairline** (line-strong): rules inside printed sheets; line-strong for the dashed rule above a sheet's vignette, the secondary input border, the nav's scrolled edge.
+- **Enamel** (board), **Paper** (paper), **Print Grey** (panel): the board surface, every printed sheet, and the grey fills printed on paper (reason tags, segmented track, meter tracks, URL bar, input affix).
+- **Wall** (wall) and **Wall Ink** (wall-ink): the room behind the board and the footer text written on it.
+- **Aluminium** (alu-hi / alu / alu-lo): the frame rings, the marker tray and the scrollbar thumb.
+- **Magnet Yellow** and **Magnet Black** (magnet-yellow / magnet-black): magnet colours only, alongside red, blue and green.
 
 ### Named Rules
-**The Data-Only Colour Rule.** Hot, warm, cold and paid never decorate. If a colour other than indigo, ink or neutrals appears, it must encode a tier or a money/attendance state.
+**The Marker Meaning Rule.** Blue acts or emphasises, red flags a priority or a loss, green confirms something done or booked, black is plain ink. A marker colour used for anything else is wrong.
 
-**The Committed Indigo Rule.** Indigo appears at full strength at full-bleed scale (hero field, CTA band) or on actions. Its only wash is the flat indigo-50 band that carries the AI section; never a gradient, never a tint fading behind content.
+**The Data-Only Tier Rule.** Hot, warm, cold and paid never decorate. On printed sheets a non-neutral colour other than marker blue must encode a tier, a money state, attendance or a form state.
+
+**The Magnet Exception.** Magnets come in red, blue, green, yellow and black and carry no meaning, except on the hero call slips, where a slip's magnet follows its tier (hot red, warm yellow, cold blue).
 
 ## Typography
 
-**Display Font:** Be Vietnam Pro (with system-ui, -apple-system, Segoe UI, sans-serif)
-**Body Font:** Be Vietnam Pro (same stack)
+**Display Font:** Bricolage Grotesque (with Be Vietnam Pro, system-ui, sans-serif); variable, weights 600–800.
+**Body Font:** Be Vietnam Pro (with system-ui, -apple-system, Segoe UI, sans-serif); weights 400–800.
+**Marker Font:** Pangolin (with Be Vietnam Pro, cursive); 400 only.
 
-Self-hosted in `public/fonts/be-vietnam-pro/` at weights 400, 500, 600, 700, 800 with the vietnamese, latin-ext and latin subsets (SIL OFL), declared in `src/features/landing/fonts.css`.
+All three are self-hosted under `public/fonts/` (bricolage-grotesque, be-vietnam-pro, pangolin) with vietnamese, latin-ext and latin subsets (SIL OFL), declared in `src/features/landing/fonts.css`.
 
-**Character:** One family doing two jobs: heavy, tightly tracked and balanced for headlines; calm 400 at generous leading for reading. Vietnamese stacked diacritics are treated as first-class (line masks are padded so they never clip).
+**Character:** Bricolage's heavy, slightly quirky grotesque reads as printed title cards pinned to the board; Be Vietnam Pro carries every sentence and every piece of product UI calmly; Pangolin is the hand that writes on the board. Vietnamese stacked diacritics are first-class: line masks are padded so they never clip.
 
 ### Hierarchy
-- **Display** (800, fluid to 4.25rem, 1.08): the hero headline only, two authored lines, `text-wrap: balance`. Drops to 2.1rem under 600px.
-- **Headline** (700, fluid to 2.75rem, 1.14): one per section, two authored lines, balanced.
-- **Headline, closing call** (800, fluid to 3.5rem, max 18ch): the CTA band's headline only; the one place a section head returns to display weight.
-- **Title** (700, 1.25rem, 1.3): bento tile and card titles, and the heading beside the real screenshot; balanced.
-- **Lede** (400, fluid ~1.06–1.25rem, 1.6, max 54ch, `text-wrap: pretty`): the paragraph under a headline.
-- **Body** (400, 1rem, 1.65, max 62ch): running text; FAQ answers run at 1.7 and 64ch.
+- **Display** (Bricolage 800, fluid to 4.4rem, 1.02, -0.022em): the hero headline only, three authored lines, the last one a marked phrase. 2.4rem under 600px.
+- **Headline** (Bricolage 800, fluid to 3.25rem, 1.06): one per section, two authored lines, balanced.
+- **Headline, closing call** (Bricolage 800, fluid to 4rem, max 24ch): the closing call only, its second line marked.
+- **Title** (Bricolage 700, 1.3rem, 1.25): sheet, step and plan titles. The heading beside the real screenshot steps up to fluid 1.6–2.2rem at 800; the plan name runs at 1.35rem 800; problem-column labels at 1.15rem 700.
+- **Figure** (Bricolage 800, 2.7rem, -0.04em, tabular): plan prices; slip scores at 2rem / -0.03em.
+- **Marker statement** (`LossHeadline.tsx`): the problem headline only. Real felt-tip handwriting traced to SVG outlines, up to 1080px wide, ink for the first clause and hot-ink with a red underline for the loss; it wipes on left to right as if written. The plain sentence stays in the heading for screen readers. Not a font: never set other copy to imitate it.
+- **Marker title** (Pangolin, fluid 1.6–2.1rem, uppercase, red): the "Hôm nay cần gọi" heading over the call slips.
+- **Marker writing** (Pangolin, 1–1.9rem): the lost-week column (1.28rem, 1.4; its label 1.5rem, its outcome 1.45rem), the callboard note (1.2rem), slip ranks (1.4rem), step numbers (1.9rem), the board drawing's table, notes and tallies (1–1.6rem), the "Đề xuất" tag (1.4rem; 1rem in the plan picker), the nav brand tag (1rem).
+- **Lede** (400, fluid 1.06–1.22rem, 1.6, max 52ch, `text-wrap: pretty`): the paragraph under a headline.
+- **Body** (400, 1rem, 1.65, max 62ch): running text; FAQ answers at 1.7 and 64ch.
 - **Small** (400, 0.875rem, 1.55): disclaimers, plan descriptions, footer.
-- **UI small** (500, 0.86rem): row text inside product vignettes and the simulator (ledger, roll call, roles, segment labels, fact values).
-- **UI extra-small** (600, 0.8rem): compact controls and captions inside product UI (call button, factor rows, tier pill, simulator section labels, clash message).
-- **Label** (600, 0.72rem, +0.02em): table headers, field labels, the "Minh họa" flag and the nav tag. Sentence case, never uppercase.
-- **Figure** (800, 2.6rem, -0.04em, tabular): prices and the "why" score; the simulator score is fluid from 3rem to 4rem at -0.045em.
-
-Inside authored product UI, text is set densely to read as the real app, and the code tunes sizes per element between 0.72rem and 0.95rem. The three steps above (0.72, 0.8, 0.86) are the reused ones; the rest are recorded as exceptions under Do's and Don'ts, and new vignette text snaps to a recorded step.
+- **UI small** (500, 0.86rem), **UI extra-small** (600, 0.8rem), **Meta** (500, 0.72rem): text inside printed product UI (ledger, roll call, roles, factor rows, tier pill, pipeline cards, timeline times).
 
 ### Named Rules
+**The Marker Writing Rule.** Pangolin is reserved for what a person would write on the board with a marker: headings over pinned lists, notes, ranks, step numbers, tags, the lost-week story. It never sets body copy, buttons, form fields or printed product UI.
+
 **The Tabular Figure Rule.** Every score, price, count, time and grade uses tabular numerals so live changes never jitter.
 
-**The Two-Line Headline Rule.** Section headlines are authored as two explicit lines and revealed line by line; they are statements, not kickers plus titles.
+**The Two-Line Headline Rule.** Section headlines are authored as explicit lines and revealed line by line; they stand alone, with no kicker above them.
 
 ## Layout
 
-A 1200px max-width wrap with a fluid gutter (20–40px). Sections breathe at 80–136px vertical padding and alternate white, cool panel, light indigo and full indigo bands; band colour, not dividers, separates chapters. A section head is a left-aligned stack (18px gap, max 760px) with 40–64px below it.
+The board is inset from the viewport by the frame plus 10px (frame 13px; 10px frame and 6px inset under 600px), corner radius 6px, and holds everything except the footer. Inside it, a 1240px wrap with a fluid gutter (20–48px). Zones of the board do not share one rhythm: vertical padding runs from 64px to 150px by zone, and they are separated by a soft erased-marker streak (a blurred, slightly rotated grey smear) rather than by bands or dividers. **The Uneven Rhythm Rule.** No two neighbouring zones share a heading template: the problem is one huge handwritten sentence with no description; scoring puts its words in the right 7 of 12 with a green "bấm thử một người" note on the left; the centre has a one-line headline with a handwritten note beside it; the steps have no description and climb from the headline to the top right; pricing carries its headline inside the printed sheet; FAQ has a bare headline.
 
-The hero is left-aligned copy over a product window that sits inside the wrap (max 1180px), starting in 3D perspective and landing flat on a full-bleed indigo field that begins 42% down the stage and continues under the sources row. The panel never bleeds past the right edge, so the "why" column stays readable.
+The hero is a 1.12 : 0.88 split: headline, lede, actions and note on the left; the "Hôm nay cần gọi" call slips on the right (14px gap). A wrapping row of source chips follows. The hero stacks under 900px (slips capped at 560px).
 
-Grids: bento is 6 columns with tiles spanning 4/2 and 3/3 (16px gap), collapsing to 2 columns under 1000px and 1 under 640px. Pricing is 3 equal columns, 1 under 900px. The simulator and FAQ use a 5:7 split, stacking under 860px / 900px. The real-screenshot row is a 4:8 split (text left, figure right, vertically centred, 28–56px gap, 56–96px above it), stacking under 900px. The footer is 2fr + three 1fr columns.
+The centre is one board drawing on 12 columns, not a card grid: lead table full width, care log 8–12, timetable 1–7, receipt 1–5, roll call 7–12, warning 5–12, then import, roles and labels along the foot. Under 1000px it becomes one column joined by short arrows; under 700px the lead table turns on its side. Pricing is one sheet with 3 ruled columns (1 : 1.16 : 1), stacked under 900px. The problem pair is 2 equal columns (stacks under 800px). The simulator is a 5:7 split (stacks under 860px); FAQ 5:7 with a sticky side (stacks under 900px). The real-screenshot row is 4:8 (stacks under 900px). Steps are 3 climbing columns joined by blue marker arrows, an indented vertical list under 1000px. The footer is 2fr + three 1fr on the wall (2 columns under 800px).
 
-Breakpoints observed: 1000, 960 (nav collapses to a drawer), 900 (product window drops its side column and shows each lead's first reason under the name; screenshot row, pricing and FAQ stack), 860, 800, 640, 600 (hero actions become a two-up grid).
+Breakpoints observed: 1000 (nav drawer, 2-column sheets), 900, 860, 800, 640, 600 (frame narrows, hero actions become a two-up grid, tray loses the green pen and eraser).
 
 ## Elevation & Depth
 
-A hybrid: hairline borders define every surface, and soft shadows that fall downward and spread negatively add lift only where something is meant to feel like a real object (the product window, the screenshot, the simulator, the featured plan, hovered tiles). Bands of tone (panel, light indigo, indigo) carry the large-scale depth. No glows, no coloured halos, no hard offset shadows.
+Physical depth only. The enamel sits in its frame (inset enamel shadow, five stacked aluminium rings, a long drop onto the wall); paper floats a few millimetres off the board on soft, downward paper shadows; magnets are glossy domes; the tray, pens and eraser are solid objects. Gradients appear only to model these materials (erased ghosting on the enamel, brushed aluminium, pen bodies, magnet gloss); never as fields behind content or on text. There are no hairline-bordered cards: a printed sheet is defined by its paper shadow, not by a border.
 
 ### Shadow Vocabulary
-- **Hairline lift** (`box-shadow: 0 1px 2px rgb(11 13 31 / 6%)`): resting tiles, the secondary button, the pressed simulator segment (paired with a 1px line ring).
-- **Card lift** (`box-shadow: 0 1px 2px rgb(11 13 31 / 6%), 0 18px 40px -18px rgb(11 13 31 / 28%)`): the simulator panel at rest, hovered bento tiles, the featured plan.
-- **Product float** (`box-shadow: 0 2px 4px rgb(11 13 31 / 6%), 0 40px 80px -32px rgb(20 18 80 / 45%)`): product imagery only: the hero product window and the real screenshot frame.
-- **Primary press** (`box-shadow: 0 1px 2px rgb(20 18 80 / 30%), inset 0 1px 0 rgb(255 255 255 / 14%)`): primary buttons.
+- **Paper** (`box-shadow: 0 1px 1px rgb(20 24 28 / 9%), 0 14px 24px -14px rgb(20 24 28 / 34%)`): call slips and printed sheets at rest.
+- **Paper lifted** (`box-shadow: 0 2px 2px rgb(20 24 28 / 9%), 0 22px 34px -16px rgb(20 24 28 / 38%)`): the simulator sheet, the screenshot print, the "after" column, the price sheet.
+- **Small paper** (`box-shadow: 0 1px 1px rgb(20 24 28 / 9%), 0 6px 12px -8px rgb(20 24 28 / 30%)`): source chips and step chips.
+- **Magnet** (`box-shadow: 0 2px 3px rgb(20 24 28 / 38%), inset 0 -2px 3px rgb(0 0 0 / 22%)`): every magnet.
+- **Marker button** (`box-shadow: 0 1px 1px rgb(20 24 28 / 20%), 0 8px 16px -10px rgb(22 58 156 / 70%)`): primary buttons.
+- **Modal** (`box-shadow: 0 2px 4px rgb(20 24 28 / 8%), 0 40px 80px -32px rgb(20 24 28 / 45%)`): login and register sheets.
 
 ### Named Rules
-**The Flat Until Touched Rule.** Tiles rest at hairline lift and gain card lift only on hover; the border firms at the same time.
+**The Hand-Pinned Rule.** Every printed sheet tilts between -1.2° and +1.2° (with a few px of offset) by an nth-child pattern, as if pinned by hand. Never more, and never on text written straight on the board.
 
-**The No Card In Card Rule.** A vignette inside a tile is not a second bordered card: it sits on the panel tint, bleeding to the tile's bottom and side edges, separated by a single top hairline.
+**The Lift Not Border Rule.** A sheet is separated from the board by paper shadow, never by a border. Hover lifts a sheet to the lifted paper shadow; nothing glows.
 
 ## Shapes
 
-Gently rounded, never pill-shaped for structure. Large containers (product window, tiles, plans, simulator) use 18px; the screenshot frame 14px; inner vignettes and wells (week grid, simulator suggestion) 12px; buttons 10px (9px small); scores, segments, call buttons and icon wells 8px; chips, schedule slots and the tier pill 7px; badges, tags, reason chips and the URL field 6px. Thin bars and tracks round to half their height (6px factor bars at 3px, 8px meters at 4px, the 26px switch at 13px). Avatars, status dots and the switch thumb are circles. Borders are always 1px hairlines; 1.5px is reserved for state marks (selected row outline, clash and missed-attendance dashes, unchecked roll-call box); 2px only for the featured plan's indigo border. The "Minh họa" flag uses a 1px dashed border to mark illustration content.
+Paper is nearly square-cornered (1px). The board, nav top edge and tray foot round at 6px and 10px. Printed product UI keeps small, practical radii: 4px reason tags and modal sheets, 7px schedule slots and tier pills, 8px small buttons, pipeline cards, URL bar and the "after" outcome, 9px buttons, 10px inputs and alerts, 11px segmented track, 12px week grid, plan options and suggestion well. Magnets, avatars, timeline and problem icon wells, the FAQ icon and the switch thumb are circles; bars and meters round to half their height. Marker strokes are open, round-capped paths (4–6px wide) with deliberately uneven curves: a circle that overshoots its start, an underline that rises to the right, an arrow with a separate head. The vignette inside a sheet is set off by a 1px dashed line-strong rule, not a box.
 
 ## Components
 
 ### Buttons
-Confident and quiet: solid fills, no gradients, an arrow that nudges 3px on hover.
-- **Shape:** gently rounded (10px), 48px tall, 600 weight.
-- **Primary:** indigo fill, white text, primary-press shadow; hover indigo-600, active indigo-700.
-- **Secondary:** white with a firm hairline border and hairline lift; hover firms the border to #B9BDD0.
-- **On indigo:** a white "light" button with indigo-700 text, and a ghost-light outline (white 35% border).
-- **Small:** 38px, 14px padding, 9px radius; used in the nav and for the simulator's task button.
-- **Focus:** 2px indigo outline at 3px offset (white on the indigo band).
-
-### Chips, Scores and Reasons
-- **Chip:** 26px, 7px radius, hairline border on white; active chip fills ink with white text.
-- **Score pill:** 28px, 8px radius, tier tint with tier-ink text and a leading 7px dot in currentColor.
-- **Tier pill (simulator):** 7px radius, tier -50 tint with tier-ink text.
-- **Reason tag:** 6px radius on panel; warn uses warm tint, new uses paid tint.
-- **Badge:** indigo-50 tint, indigo-700 text, 6px radius (e.g. featured plan label).
-
-### Cards / Containers
-- **Bento tile:** white, 18px radius, hairline border, hairline lift, 28px padding (22px under 640px); text block on top, vignette below on an edge-bleeding panel tint that grows to fill the tile and centres its content vertically.
-- **Lead pipeline vignette (first bento tile):** five stage columns named exactly as the app's lead stages (Mới tiếp nhận, Đã liên hệ, Quan tâm, Học thử, Đã đăng ký), each headed by a 2px rule (indigo for the first stage, paid green for the last, line-strong between) and a count that always equals the cards shown. Cards are white, 8px radius, hairline border, with name, course and owner (16px indigo-50 initial disc; unassigned shows a dashed indigo disc and "Chưa giao"). Under 640px it shows three columns (new, interested, enrolled) and lets names wrap.
-- **Care timeline vignette:** one lead's history as a vertical list joined by a 1px line-strong rail: 26px round icon wells (white with hairline; the stage-change well is indigo-50), a bold interaction type with its detail beneath, and a muted tabular time on the right. Interaction names follow the app (Ghi chú, Gọi điện, Email, Cập nhật giai đoạn).
-- **Modal (login, register):** white, 18px radius, hairline border, product-float shadow, over a 52% ink scrim with a 3px blur; 440px wide (600px for register), 28–32px padding (22/18px under 600px). Title 1.5rem 700, sub in slate. Closes on Esc and the 38px close button (the login modal also on a scrim click). No eyebrow line or decorative icon above the title.
-- **Form fields:** 46px inputs, 10px radius, line-strong border, indigo border plus a 3px 18% indigo ring on focus, hot border when invalid; a panel-coloured affix for `.smartedu.vn`; 0.86rem 600 labels with a hot-ink asterisk; live hints in muted, paid-ink (ok) or hot-ink (bad). Register groups fields under floated legends (Trung tâm, Tài khoản quản trị, Gói dùng thử) split by a hairline. Alerts are hot-50/hot-ink for errors and warm-50/warm-ink for a plan-loading failure.
-- **Plan picker:** three bordered options (name 700, tabular price with a muted "/tháng"), the pressed one indigo-bordered on indigo-50 with an inset indigo ring, "Đề xuất" as a small solid indigo tag; disabled options at 55% opacity. Stacks into full-width rows under 600px.
-- **Plan:** white, 18px radius, 32px padding; the featured plan gets a 2px indigo border and card lift. Check bullets in indigo.
-- **Product window:** white, 18px radius, product-float shadow, app bar with the brand mark, a ranked list and a "why" column on #FCFCFE.
-
-### Inputs / Controls
-- **Segmented control:** cool panel track (4px inset, 11px radius), 36px segments at 8px radius in slate text; the pressed segment is white with ink text, hairline lift and a 1px line ring.
-- **Switch:** 44×26 track on line-strong, white thumb; on state is paid green.
+Marker-blue and firm: solid fills, 700 weight, an arrow that nudges 3px on hover.
+- **Shape:** 9px radius, 50px tall (40px small with 8px radius).
+- **Primary:** marker-blue fill, white text, marker-button shadow; hover blue-600, active blue-700 with a 1px press.
+- **Secondary:** white paper with a 2px ink border (1.5px when small); hover fills blue-50 and turns border and text blue-700.
+- **Text link:** marker blue, 700, underline at 2px on hover.
+- **Focus:** 2.5px marker-blue outline at 3px offset.
 
 ### Navigation
-Sticky, 68px, white at 88% with a saturate-and-blur backdrop; a bottom hairline appears only once the page has scrolled. Links 500 weight in slate text, ink on hover. Under 960px the links collapse into a toggle and a full-width drawer with hairline-divided rows and stacked block buttons.
+Set along the board's top edge: enamel at 90% with a blur backdrop, 72px tall, top corners 6px. Brand in Bricolage 800 with a red Pangolin tag tilted -4°. Links 600 in board text; on hover ink with a 2.5px red underline. A 1.5px line-strong edge and soft shadow appear once scrolled. Under 1000px the links collapse into a toggle and an enamel drawer with hairline-divided rows and stacked block buttons.
 
-### Ranked Call List (signature)
-The hero product window: rows of rank, avatar, name and course, reason tags, tier score and a call button. The list re-ranks live: a new sample lead arrives every few seconds, takes the paid-green "fresh" tint and slides into its rank with a layout animation. It pauses offscreen and is static under reduced motion or `?motion=off`. The selected row carries a 1.5px indigo outline; the side column explains the score with indigo (positive) and hot (negative) factor bars.
+### Call Slips (signature)
+The hero list: a red Pangolin "Hôm nay cần gọi" heading, a green marker note with a self-drawing arrow, then five printed slips (paper shadow, 1px corners, alternating tilt) each held by an 18px magnet coloured by tier. A slip holds a Pangolin rank, name and course, one reason tag (panel; warm tint for overdue, paid tint for new), and a large Bricolage score in its tier ink with the tier word beneath. The top slip is circled in red marker. A new sample lead is pinned up every 3.8s and the slips re-rank with a layout animation; paused offscreen, static under reduced motion or `?motion=off`. The list closes with a muted "Minh họa · dữ liệu mẫu" flag.
 
-### Scoring Simulator (signature)
-A white panel on the light indigo band: hairline border, 18px radius, card lift. A top bar holds the segmented scenario picker and a muted sample note; below, a 5:7 split divided by a hairline. The left column shows the lead's facts, a large tabular score, a panel-track meter whose fill animates width and tier colour, a tier pill and the switch. The right column lists factors as hairline-divided rows with up marks in paid-ink and down marks in hot-ink, then the suggested action in an indigo-50 well (12px radius) with an indigo-700 label and a small primary task button. All colour comes from the `--lp-*` tokens.
+### Printed Sheets
+- **Board drawing (the centre):** `FeatureBoard.tsx`. Follows one sample enquiry (Nguyễn Mai Anh) along marker arrows: lead table, care log, timetable, tuition, roll call, early warning. Explanations (title, body, link) are written on the board beside the object; only things that would be printed sit on paper, and each has its own form: a pinned log, a timetable, a torn receipt, a class list, a CSV printout, label-maker tape for subdomains. The lead table, the attendance tally and the role list are marker on enamel. An arrow lives inside the stop it leaves from.
+- **Price sheet:** one lifted paper sheet under two magnets, headline and trial note in its head over a 2px ink rule, three columns split by hairlines. The featured plan is marked by hand only: a tilted red "Đề xuất" and a red ring round its price. Prices in Bricolage figures, green check marks, block buttons (primary on the featured plan, secondary otherwise).
+- **Source and step chips:** small paper slips (40px / 36px), small paper shadow, blue icon; source chips tilt in a 3-step pattern.
+- **Screenshot print:** the page's only raster, `public/landing/demo-dropout-risk.webp` (2240×1400, provenance in the adjacent `.json`), printed with a 10px paper margin and a thin panel URL bar naming the demo route, tilted 0.9° under two magnets, beside a title, body and a text link into the same screen.
 
-### Real Screenshot (signature)
-The page's only raster: a capture of the demo's Dropout Risk screen (`public/landing/demo-dropout-risk.webp`, 2240×1400, provenance in the adjacent `.json`). It sits in a figure with a 14px radius, firm-hairline border and product-float shadow, under a thin browser bar (cool panel, hairline bottom border) holding a white URL field that names the demo route. It shares a row with a title, a body paragraph and a text link into the same demo screen.
+### Problem Pair
+The lost week is written straight on the board in Pangolin: short black dash bullets, muted times, ending in hot-ink writing underlined in red marker. The SmartEdu week is a printed sheet (lifted paper, two magnets, 0.35° tilt): blue label, 32px blue-50 icon wells on a line-strong rail, ending in a paid-50 outcome bar.
+
+### Three Steps
+Pangolin numbers in marker blue, each circled by a self-drawing blue ring (staggered 0.15s), joined by self-drawing blue arrows; a Bricolage title, body (max 38ch) and a step chip. Numbers are used because the order is the information.
+
+### Scoring Simulator
+Printed on a sheet held by two magnets (lifted paper, -0.45° tilt). Inside, printed product UI: a segmented scenario picker on a panel track (pressed segment white with a hairline ring), facts, a large tabular score, a meter on a panel track, a tier pill, a switch (paid when on), factor rows with paid-ink up and hot-ink down marks, and a blue-50 suggestion well with a blue-700 label and a small primary task button.
+
+### Inputs / Fields
+46px inputs, 10px radius, line-strong border; focus turns the border marker blue with a 3px 20% blue ring; invalid uses the hot border. A panel affix for `.smartedu.vn`; 0.86rem 600 labels with a hot-ink asterisk; hints in muted, paid-ink (ok) or hot-ink (bad). Alerts are hot-50/hot-ink or warm-50/warm-ink.
+
+### Modals
+Login and register open as a white sheet (4px corners, modal shadow), 440px (600px for register), 28–32px padding (22/18px under 600px), over a dimmed, 3px-blurred scrim. Title in Bricolage 800 at 1.6rem. The plan picker's options are 12px bordered boxes; the pressed one is blue-50 with an inset blue ring and a red Pangolin tag. The login modal's demo invitation is a dashed-bordered enamel card.
+
+### Marker Tray
+Closes the board above the footer: a 22px brushed-aluminium ledge with blue, red and green pens and a black eraser resting on it. Decorative and `aria-hidden`.
 
 ### Motion Grammar
-- **Easing:** one exponential ease-out, `cubic-bezier(0.16, 1, 0.3, 1)`, for everything; no bounce.
+- **Easing:** one exponential ease-out, `cubic-bezier(0.16, 1, 0.3, 1)`; no bounce.
+- **Stroke draw-on:** each marker stroke writes itself once (0.7s; arrowheads 0.25s after 0.65s) when 12% into view, or on load in the hero.
 - **Line reveals:** headlines rise out of per-line masks (0.9s, 0.09s stagger), masks padded 0.14em for diacritics.
-- **Hero stage:** the product window enters from below and tilts from 16° back to flat (scale 0.95 to 1) over the first 560px of scroll.
-- **Staggers:** only for real lists (bento tiles, plans): 28px rise with a 6px blur clearing, 0.09s step. The screenshot row enters with a single rise.
-- **Sources row (static, no loop):** the lead sources sit as a wrapping row of pill chips aligned to the content wrap (40px, 0.95rem 600 white on 10% white with a 22% white hairline; 36px / 0.88rem under 600px), each led by a generic channel icon, never a brand mark; every chip has the same brightness. The earlier scrolling marquee was removed at the user's request: seven sources read better at rest.
-- **Disclosure:** FAQ answers animate height (0.42s open, 0.3s close); the plus icon rotates 45°.
+- **Hero sequence:** copy and slips rise in with a 6px blur clearing, 0.3–0.55s apart.
+- **Staggers:** only for real lists (problem pair, steps): 28px rise, 0.09s step.
+- **Re-rank:** live slip re-ranking, layout 0.7s, tilt transitions 600ms.
+- **Disclosure:** FAQ answers animate height (0.42s open, 0.3s close); the circled plus rotates 45°.
 - **Smooth scroll:** Lenis (lerp 0.09), anchor offset for the sticky nav, paused while a modal is open.
-- **Static paths:** `prefers-reduced-motion` and `?motion=off` render every entrance in its final state, and stop the hero list's live re-rank.
+- **Static paths:** `prefers-reduced-motion` and `?motion=off` render every stroke drawn and every entrance in its final state, and stop the re-rank.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** keep all landing styles inside `.se-landing` as plain, unlayered CSS using the `--lp-*` properties, so production builds render them regardless of the app's Tailwind and Ant Design layer order.
-- **Do** show the product itself as the imagery: authored UI vignettes, labelled "Minh họa", populated with sample data.
+- **Do** put product content on printed paper held by magnets, tilted within ±1.2°, and write on the board only what a person would write with a marker.
+- **Do** keep marker strokes sparing: one marked phrase per headline (hero and closing call only), one red circle per list or vignette, ticks only on finished rows.
+- **Do** use marker blue for actions and emphasis, red for priority circles and losses, green for done and booked.
+- **Do** reserve hot, warm, cold and paid for lead tiers and money, attendance or form states.
+- **Do** label sample content as sample: the call list's "Minh họa · dữ liệu mẫu", the simulator's sample note, the AI and pricing fine print.
 - **Do** make every marketing screenshot a real capture of the running demo with sample data, its origin recorded in a `.json` beside the file, and link it to the screen it shows.
-- **Do** reserve hot, warm, cold and paid for lead tiers and money or attendance states.
 - **Do** use tabular numerals for every number that can change.
-- **Do** give every motion a final static state under reduced motion and `?motion=off`.
-- **Do** set bento vignettes on the panel tint bleeding to the tile's bottom and side edges, centred vertically in the space it fills.
-- **Do** snap new product-UI text to a recorded step (0.72, 0.8, 0.86 or 0.875rem). Existing per-element values outside the ramp are recorded exceptions, not steps: 0.74/0.75/0.76/0.78rem (fact labels, slots, avatars, reasons, badges, risk tag, roles, chips, meta, shot bar), 0.82/0.84/0.85/0.88rem (app subtitle, done tag, toggle and import rows, rank and score, factor rows, URL bar, footer), 0.9/0.92/0.94/0.95rem (small button, hero note, plan list, tile link, nav links, tile text, sources label).
-- **Do** treat these radii as recorded exceptions, not steps: 2px (selected-row outline), 5px (attendance dots), 11px (segmented track), 14px (screenshot frame).
+- **Do** give every stroke and entrance a final static state under reduced motion and `?motion=off`.
 
 ### Don't:
-- **Don't** apply these tokens, fonts, bands or components to the logged-in Ant Design + Tailwind app; it has its own system.
+- **Don't** apply these tokens, fonts, the frame, magnets or marker strokes to the logged-in Ant Design + Tailwind app; it has its own system.
+- **Don't** set Pangolin on body copy, buttons, form fields or printed product UI.
 - **Don't** pass off a mockup, composite or generated image as a screenshot of the product.
-- **Don't** use gradient text, violet glow fields, or coloured halo shadows.
-- **Don't** put pill kickers or eyebrows above headlines; the headline stands alone.
-- **Don't** use emoji, or rows of numbered equal cards.
-- **Don't** nest a bordered card inside a tile.
 - **Don't** invent customers, testimonials, partner logos, results metrics or model accuracy anywhere in the world's imagery.
+- **Don't** use gradient text or gradient fields behind content; gradients only model the board's physical materials.
+- **Don't** bring back the replaced world's indigo bands, soft bordered cards or a product window on a coloured field.
+- **Don't** put kickers or eyebrows above headlines; the headline stands alone.
+- **Don't** use emoji, or rows of numbered equal cards outside the three ordered steps.

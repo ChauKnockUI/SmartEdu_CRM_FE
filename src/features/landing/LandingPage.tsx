@@ -1,22 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   ArrowRight,
-  ArrowRightLeft,
   ArrowUpRight,
   Check,
+  CircleCheck,
   ClipboardList,
   FileSpreadsheet,
+  Gauge,
   Globe,
-  Mail,
+  Inbox,
   MapPin,
   Menu,
   MessageCircle,
   MessagesSquare,
-  Phone,
+  PhoneCall,
+  PhoneOff,
   Plus,
-  StickyNote,
-  TriangleAlert,
-  Upload,
   Users,
   X,
 } from 'lucide-react';
@@ -26,10 +25,11 @@ import { RegisterCenterModal } from './RegisterCenterModal';
 import { CenterLoginModal } from './CenterLoginModal';
 import { LiveLeadScoringDemo } from './LiveLeadScoringDemo';
 import { HeroCallList } from './HeroCallList';
+import { FeatureBoard } from './FeatureBoard';
+import { LossHeadline } from './LossHeadline';
 import { pricingPlans, faqs, type PlanCode } from './landingContent';
 import {
   Collapse,
-  HeroStage,
   MOTION_OFF,
   RevealText,
   Rise,
@@ -37,6 +37,7 @@ import {
   StaggerItem,
   useSmoothScroll,
 } from './landingMotion';
+import { Magnet, MarkerStroke } from './Marker';
 import './landing.css';
 
 const NAV = [
@@ -44,16 +45,6 @@ const NAV = [
   { href: '#trung-tam', label: 'Tính năng' },
   { href: '#bang-gia', label: 'Bảng giá' },
   { href: '#hoi-dap', label: 'Hỏi đáp' },
-];
-
-/* Sample pipeline for the bento illustration; stage names match the app (leadStatus.ts). */
-type BoardCard = { name: string; course: string; owner?: string };
-const BOARD: { stage: string; tone: 'new' | 'mid' | 'won'; hideSm?: boolean; cards: BoardCard[] }[] = [
-  { stage: 'Mới tiếp nhận', tone: 'new', cards: [{ name: 'Võ Gia Bảo', course: 'TOEIC 650' }, { name: 'Bùi Ngọc Hân', course: 'Thiếu nhi A1' }] },
-  { stage: 'Đã liên hệ', tone: 'mid', hideSm: true, cards: [{ name: 'Lê Ngọc Linh', course: 'Giao tiếp B2', owner: 'Thu' }, { name: 'Trần Minh Quân', course: 'TOEIC 650', owner: 'Đức' }] },
-  { stage: 'Quan tâm', tone: 'mid', cards: [{ name: 'Nguyễn Mai Anh', course: 'IELTS 6.5', owner: 'Thu' }, { name: 'Phạm Hà My', course: 'IELTS Foundation', owner: 'Đức' }] },
-  { stage: 'Học thử', tone: 'mid', hideSm: true, cards: [{ name: 'Hoàng Thu Trang', course: 'IELTS 7.0', owner: 'Thu' }] },
-  { stage: 'Đã đăng ký', tone: 'won', cards: [{ name: 'Ngô Đức Anh', course: 'Giao tiếp B1', owner: 'Đức' }] },
 ];
 
 /* Generic channel icons, not brand marks. */
@@ -65,6 +56,37 @@ const SOURCES = [
   { label: 'Người quen giới thiệu', icon: <Users size={16} strokeWidth={2} /> },
   { label: 'Đến trực tiếp', icon: <MapPin size={16} strokeWidth={2} /> },
   { label: 'Nhập từ CSV', icon: <FileSpreadsheet size={16} strokeWidth={2} /> },
+];
+
+/* One enquiry, followed twice: how it goes today, and with SmartEdu. Same people as the care timeline tile. */
+type Moment = { time: string; icon: ReactNode; text: string };
+const BEFORE: Moment[] = [
+  { time: 'Thứ Hai, 20:14', icon: <MessagesSquare size={15} strokeWidth={2} />, text: 'Chị Mai Anh nhắn page Facebook hỏi lớp IELTS 6.5 buổi tối.' },
+  { time: 'Thứ Ba', icon: <FileSpreadsheet size={15} strokeWidth={2} />, text: 'Ai đó chép số điện thoại vào file Excel chung, không ghi ai phụ trách.' },
+  { time: 'Thứ Năm', icon: <PhoneOff size={15} strokeWidth={2} />, text: 'Hai người cùng nghĩ người kia đã gọi. Không ai gọi.' },
+];
+const AFTER: Moment[] = [
+  { time: 'Thứ Hai, 20:14', icon: <Inbox size={15} strokeWidth={2} />, text: 'Người trực page thêm chị vào hệ thống: nguồn Facebook, khóa IELTS 6.5.' },
+  { time: 'Thứ Hai, 20:15', icon: <Gauge size={15} strokeWidth={2} />, text: 'Hệ thống chấm điểm khả năng đăng ký và ghi rõ vì sao.' },
+  { time: 'Thứ Ba, 8:30', icon: <PhoneCall size={15} strokeWidth={2} />, text: 'Chị nằm đầu danh sách “Hôm nay cần gọi” của Thu.' },
+];
+
+const STEPS = [
+  {
+    title: 'Tạo không gian cho trung tâm',
+    text: 'Đăng ký, chọn địa chỉ riêng và mời nhân viên theo vai trò: quản trị, tư vấn, giáo viên.',
+    chip: { icon: <Globe size={15} strokeWidth={2} />, label: 'anhduong.smartedu.vn' },
+  },
+  {
+    title: 'Đưa danh sách khách vào',
+    text: 'Nhập file CSV hoặc Google Form trung tâm đang dùng. Khách đã có trong hệ thống được bỏ qua, không bị trùng.',
+    chip: { icon: <FileSpreadsheet size={15} strokeWidth={2} />, label: 'leads_thang_12.csv' },
+  },
+  {
+    title: 'Mở danh sách gọi mỗi sáng',
+    text: 'Khách được chấm điểm và xếp hạng. Tư vấn viên gọi từ trên xuống, ghi kết quả ngay sau cuộc gọi.',
+    chip: { icon: <PhoneCall size={15} strokeWidth={2} />, label: 'Hôm nay cần gọi' },
+  },
 ];
 
 const PLAN_FEATURES: Record<PlanCode, string[]> = {
@@ -152,6 +174,14 @@ export function LandingPage() {
           Đi đến nội dung chính
         </a>
 
+        {/* The page is one whiteboard: aluminium frame, enamel surface, marker tray at the bottom. */}
+        <div className="lp-wb">
+          <span className="lp-clip" data-at="l" aria-hidden="true" />
+          <span className="lp-clip" data-at="c" aria-hidden="true" />
+          <span className="lp-clip" data-at="r" aria-hidden="true" />
+          {/* Window light on the enamel: stays with the viewer while the board scrolls past. */}
+          <div className="lp-glare-rail" aria-hidden="true"><div className="lp-glare" /></div>
+
         {/* NAV */}
         <header className="lp-nav" data-scrolled={scrolled || menuOpen ? 'true' : 'false'}>
           <div className="lp-wrap lp-nav-inner">
@@ -212,73 +242,135 @@ export function LandingPage() {
         <main id="noi-dung">
           {/* HERO */}
           <section className="lp-hero" aria-labelledby="lp-hero-title">
-            <div className="lp-wrap lp-hero-copy">
-              <RevealText
-                as="h1"
-                id="lp-hero-title"
-                onLoad
-                delay={0.05}
-                className="lp-display"
-                lines={['Mỗi sáng, biết ngay', 'nên gọi khách nào trước.']}
-              />
-              <Rise delay={0.35}>
-                <p className="lp-lede">
-                  SmartEdu xếp hạng khách hàng tiềm năng theo khả năng đăng ký và nói rõ vì sao.
-                  <span className="lp-hide-mobile"> Tuyển sinh, lớp học và học phí của trung tâm ngoại ngữ nằm chung một chỗ.</span>
-                </p>
-              </Rise>
-              <Rise delay={0.45} className="lp-hero-actions">
-                <Link to="/demo" className="lp-btn lp-btn-primary" data-primary-action>
-                  Mở bản Demo
-                  <ArrowRight size={18} aria-hidden="true" />
-                </Link>
-                <button type="button" className="lp-btn lp-btn-secondary" onClick={() => openRegister('pro')}>
-                  Dùng thử 14 ngày
-                </button>
-              </Rise>
-              <Rise delay={0.55}>
-                <p className="lp-hero-note">Bản demo có sẵn dữ liệu mẫu, không cần tài khoản.</p>
+            <div className="lp-wrap lp-hero-grid">
+              <div className="lp-hero-copy">
+                <RevealText
+                  as="h1"
+                  id="lp-hero-title"
+                  onLoad
+                  delay={0.05}
+                  className="lp-display"
+                  lines={[
+                    'Mỗi sáng,',
+                    'biết ngay nên gọi',
+                    <span key="m" className="lp-mark">
+                      khách nào trước.
+                      <MarkerStroke shape="underline" ink="red" className="lp-mark-line" width={6} onLoad delay={0.8} />
+                    </span>,
+                  ]}
+                />
+                <Rise delay={0.35}>
+                  <p className="lp-lede">
+                    SmartEdu xếp hạng khách hàng tiềm năng theo khả năng đăng ký và nói rõ vì sao.
+                    <span className="lp-hide-mobile"> Tuyển sinh, lớp học và học phí của trung tâm ngoại ngữ nằm chung một chỗ.</span>
+                  </p>
+                </Rise>
+                <Rise delay={0.45} className="lp-hero-actions">
+                  <Link to="/demo" className="lp-btn lp-btn-primary" data-primary-action>
+                    Mở bản Demo
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                  <button type="button" className="lp-btn lp-btn-secondary" onClick={() => openRegister('pro')}>
+                    Dùng thử 14 ngày
+                  </button>
+                </Rise>
+                <Rise delay={0.55}>
+                  <p className="lp-hero-note">Bản demo có sẵn dữ liệu mẫu, không cần tài khoản.</p>
+                </Rise>
+              </div>
+
+              <Rise delay={0.3} className="lp-hero-list">
+                <HeroCallList />
               </Rise>
             </div>
 
-            <div className="lp-hero-stage">
-              <div className="lp-hero-field" aria-hidden="true" />
-              <div className="lp-wrap lp-hero-stage-inner">
-                <HeroStage className="lp-hero-panel-wrap">
-                  <HeroCallList />
-                </HeroStage>
-              </div>
-              <div className="lp-sources">
-                <div className="lp-wrap">
-                  <p className="lp-sources-label" id="lp-sources-label">Ghi nhận khách từ mọi kênh trung tâm đang dùng</p>
-                  <ul className="lp-source-list" aria-labelledby="lp-sources-label">
-                    {SOURCES.map((source) => (
-                      <li key={source.label} className="lp-source">
-                        <span className="lp-source-icon" aria-hidden="true">{source.icon}</span>
-                        {source.label}
+            <div className="lp-wrap lp-sources">
+              <p className="lp-sources-label" id="lp-sources-label">Ghi nhận khách từ mọi kênh trung tâm đang dùng</p>
+              <ul className="lp-source-list" aria-labelledby="lp-sources-label">
+                {SOURCES.map((source) => (
+                  <li key={source.label} className="lp-source">
+                    <span className="lp-source-icon" aria-hidden="true">{source.icon}</span>
+                    {source.label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          {/* THE PROBLEM: one enquiry, two outcomes */}
+          <section id="van-de" className="lp-section lp-zone-loss" aria-labelledby="lp-problem-title">
+            <div className="lp-wrap">
+              <LossHeadline id="lp-problem-title" />
+
+              <StaggerGroup className="lp-vs">
+                <StaggerItem className="lp-vs-col" data-side="before">
+                  <h3 className="lp-vs-label">Hôm nay, với Excel và Zalo</h3>
+                  <ol className="lp-vs-list">
+                    {BEFORE.map((m) => (
+                      <li key={m.text}>
+                        <span className="lp-vs-ico" aria-hidden="true">{m.icon}</span>
+                        <span className="lp-vs-text">
+                          <time>{m.time}</time>
+                          {m.text}
+                        </span>
                       </li>
                     ))}
-                  </ul>
-                </div>
-              </div>
+                  </ol>
+                  <p className="lp-vs-end">
+                    Tuần sau, chị đã đăng ký ở trung tâm khác.
+                    <MarkerStroke shape="underline" ink="red" className="lp-vs-end-line" width={5} />
+                  </p>
+                </StaggerItem>
+
+                <StaggerItem className="lp-vs-col" data-side="after">
+                  <Magnet color="blue" className="lp-pin-l" />
+                  <Magnet color="green" className="lp-pin-r" />
+                  <h3 className="lp-vs-label">Với SmartEdu</h3>
+                  <ol className="lp-vs-list">
+                    {AFTER.map((m) => (
+                      <li key={m.text}>
+                        <span className="lp-vs-ico" aria-hidden="true">{m.icon}</span>
+                        <span className="lp-vs-text">
+                          <time>{m.time}</time>
+                          {m.text}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="lp-vs-end">
+                    <CircleCheck size={17} strokeWidth={2.2} aria-hidden="true" />
+                    9:05, Thu gọi và hẹn chị học thử tối thứ Năm.
+                  </p>
+                </StaggerItem>
+              </StaggerGroup>
             </div>
           </section>
 
           {/* SCORING: the mechanism, tried hands-on */}
-          <section id="goi-truoc" className="lp-section lp-band-tint" aria-labelledby="lp-score-title">
+          <section id="goi-truoc" className="lp-section" aria-labelledby="lp-score-title">
             <div className="lp-wrap">
-              <div className="lp-section-head">
-                <RevealText
-                  id="lp-score-title"
-                  className="lp-h2"
-                  lines={['Điểm số có lý do,', 'không phải hộp đen.']}
-                />
-                <p className="lp-lede">
-                  Mỗi khách hàng tiềm năng có điểm khả năng đăng ký, các yếu tố làm điểm tăng hay giảm, và gợi ý nên trao đổi gì
-                  tiếp theo. Người tư vấn vẫn là người quyết định.
+              <div className="lp-head-right">
+                <p className="lp-hand lp-try" aria-hidden="true">
+                  bấm thử một người
+                  <MarkerStroke shape="dropRed" ink="green" className="lp-try-arrow" width={5} delay={0.4} />
                 </p>
+                <div>
+                  <RevealText
+                    id="lp-score-title"
+                    className="lp-h2"
+                    lines={['Điểm số có lý do,', 'không phải hộp đen.']}
+                  />
+                  <p className="lp-lede">
+                    Mỗi khách hàng tiềm năng có điểm khả năng đăng ký, các yếu tố làm điểm tăng hay giảm, và gợi ý nên trao đổi
+                    gì tiếp theo. Người tư vấn vẫn là người quyết định.
+                  </p>
+                </div>
               </div>
-              <LiveLeadScoringDemo />
+              <div className="lp-pinned">
+                <Magnet color="red" className="lp-pin-l" />
+                <Magnet color="black" className="lp-pin-r" />
+                <LiveLeadScoringDemo />
+              </div>
               <p className="lp-small" style={{ marginTop: 20 }}>
                 Mô hình hiện được huấn luyện trên dữ liệu khảo sát và dữ liệu mô phỏng. Kết quả AI là thông tin tham khảo.
               </p>
@@ -295,6 +387,8 @@ export function LandingPage() {
                   </Link>
                 </div>
                 <figure className="lp-shot">
+                  <Magnet color="yellow" className="lp-pin-l" />
+                  <Magnet color="blue" className="lp-pin-r" />
                   <div className="lp-shot-bar" aria-hidden="true">
                     <span className="lp-shot-url">smartedu.vn/demo/ai/predictions</span>
                   </div>
@@ -311,251 +405,44 @@ export function LandingPage() {
             </div>
           </section>
 
-          {/* THE REST OF THE CENTRE */}
-          <section id="trung-tam" className="lp-section lp-band-panel" aria-labelledby="lp-centre-title">
+          {/* THE REST OF THE CENTRE: one board drawing, followed along its arrows */}
+          <section id="trung-tam" className="lp-section lp-zone-map" aria-labelledby="lp-centre-title">
             <div className="lp-wrap">
-              <div className="lp-section-head">
-                <RevealText id="lp-centre-title" className="lp-h2" lines={['Cả trung tâm,', 'trong một chỗ.']} />
-                <p className="lp-lede">
-                  Từ cuộc gọi đầu tiên đến buổi học cuối khóa: xếp lớp, điểm danh, học phí và chăm sóc học viên dùng chung một
-                  dữ liệu. Phần lớn các ô dưới đây mở thẳng màn hình đó trong bản demo.
+              <div className="lp-map-head">
+                <RevealText id="lp-centre-title" className="lp-h2" lines={['Cả trung tâm, trong một chỗ.']} />
+                <p className="lp-hand lp-map-lede">
+                  Lần theo mũi tên: từ lúc chị Mai Anh hỏi lớp đến khi chị ngồi học.
                 </p>
               </div>
+              <FeatureBoard />
+            </div>
+          </section>
 
-              <StaggerGroup className="lp-bento">
-                <StaggerItem className="lp-tile lp-tile-4">
-                  <div className="lp-tile-text">
-                    <h3 className="lp-h3">Theo dõi khách từ lúc hỏi đến lúc đăng ký</h3>
-                    <p>Mỗi khách nằm đúng giai đoạn tuyển sinh và có người phụ trách rõ ràng. Quản lý giao lead cho từng tư vấn viên ngay trên bảng.</p>
-                    <Link to="/demo/crm/leads" className="lp-link">
-                      Xem bảng lead trong demo <ArrowUpRight size={16} aria-hidden="true" />
-                    </Link>
-                  </div>
-                  <div className="lp-tile-art" aria-hidden="true">
-                    <div className="lp-board">
-                      {BOARD.map((col) => (
-                        <div key={col.stage} className="lp-board-col" data-hide-sm={col.hideSm ? 'true' : undefined}>
-                          <div className="lp-board-head" data-tone={col.tone}>
-                            <span>{col.stage}</span>
-                            <b>{col.cards.length}</b>
-                          </div>
-                          {col.cards.map((card) => (
-                            <div key={card.name} className="lp-board-card">
-                              <strong>{card.name}</strong>
-                              <span className="lp-board-meta">{card.course}</span>
-                              {card.owner ? (
-                                <span className="lp-board-owner">
-                                  <i>{card.owner[0]}</i>
-                                  {card.owner}
-                                </span>
-                              ) : (
-                                <span className="lp-board-owner" data-empty="true">
-                                  <i />
-                                  Chưa giao
-                                </span>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </StaggerItem>
-
-                <StaggerItem className="lp-tile lp-tile-2">
-                  <div className="lp-tile-text">
-                    <h3 className="lp-h3">Không quên ai đã nói gì</h3>
-                    <p>Cuộc gọi, email, ghi chú và mỗi lần đổi giai đoạn của một khách nằm chung một dòng thời gian.</p>
-                    <Link to="/demo/crm/leads/1" className="lp-link">
-                      Xem lịch sử chăm sóc trong demo <ArrowUpRight size={16} aria-hidden="true" />
-                    </Link>
-                  </div>
-                  <div className="lp-tile-art" aria-hidden="true">
-                    <div className="lp-tl-head">
-                      <strong>Nguyễn Mai Anh</strong>
-                      <span>Thu phụ trách</span>
-                    </div>
-                    <ul className="lp-tl">
-                      <li>
-                        <span className="lp-tl-ico"><StickyNote size={14} /></span>
-                        <span><b>Ghi chú</b>Muốn học thử trước khi đóng phí</span>
-                        <time>Hôm qua</time>
-                      </li>
-                      <li>
-                        <span className="lp-tl-ico"><Phone size={14} /></span>
-                        <span><b>Gọi điện</b>Hỏi lịch tối 3-5-7</span>
-                        <time>09:12</time>
-                      </li>
-                      <li>
-                        <span className="lp-tl-ico"><Mail size={14} /></span>
-                        <span><b>Email</b>Gửi lộ trình IELTS 6.5</span>
-                        <time>09:40</time>
-                      </li>
-                      <li>
-                        <span className="lp-tl-ico" data-stage="true"><ArrowRightLeft size={14} /></span>
-                        <span><b>Cập nhật giai đoạn</b>Quan tâm → Học thử</span>
-                        <time>10:05</time>
-                      </li>
-                    </ul>
-                  </div>
-                </StaggerItem>
-
-                <StaggerItem className="lp-tile lp-tile-4">
-                  <div className="lp-tile-text">
-                    <h3 className="lp-h3">Xếp lịch không bị trùng</h3>
-                    <p>Hệ thống báo ngay khi phòng học hoặc giáo viên đã có lớp vào khung giờ đó.</p>
-                    <Link to="/demo/lms/classes" className="lp-link">
-                      Xem lớp học trong demo <ArrowUpRight size={16} aria-hidden="true" />
-                    </Link>
-                  </div>
-                  <div className="lp-tile-art" aria-hidden="true">
-                    <div className="lp-week">
-                      <div className="lp-week-grid">
-                        <div className="lp-week-day" />
-                        <div className="lp-week-day">Thứ 2</div>
-                        <div className="lp-week-day">Thứ 3</div>
-                        <div className="lp-week-day">Thứ 4</div>
-                        <div className="lp-week-day lp-hide-sm">Thứ 5</div>
-                        <div className="lp-week-day lp-hide-sm">Thứ 6</div>
-
-                        <div className="lp-week-time">17:30</div>
-                        <div><div className="lp-slot" data-c="b">Thiếu nhi A1<small>P.101</small></div></div>
-                        <div />
-                        <div><div className="lp-slot" data-c="b">Thiếu nhi A1<small>P.101</small></div></div>
-                        <div className="lp-hide-sm" />
-                        <div className="lp-hide-sm"><div className="lp-slot" data-c="b">Thiếu nhi A1<small>P.101</small></div></div>
-
-                        <div className="lp-week-time">19:00</div>
-                        <div><div className="lp-slot" data-c="a">IELTS 6.5 tối<small>P.203 · cô Hà</small></div></div>
-                        <div><div className="lp-slot" data-c="c">TOEIC 650<small>P.105</small></div></div>
-                        <div style={{ display: 'grid', gap: 4 }}>
-                          <div className="lp-slot" data-c="a">IELTS 6.5 tối<small>P.203 · cô Hà</small></div>
-                          <div className="lp-slot" data-c="clash">Giao tiếp B1<small>P.203 · trùng phòng</small></div>
-                        </div>
-                        <div className="lp-hide-sm"><div className="lp-slot" data-c="c">TOEIC 650<small>P.105</small></div></div>
-                        <div className="lp-hide-sm"><div className="lp-slot" data-c="a">IELTS 6.5 tối<small>P.203 · cô Hà</small></div></div>
-                      </div>
-                      <div className="lp-clash-msg">
-                        <TriangleAlert size={16} />
-                        Phòng 203 đã có lớp IELTS 6.5 tối vào 19:00 thứ 4. Chọn phòng hoặc giờ khác.
-                      </div>
-                    </div>
-                  </div>
-                </StaggerItem>
-
-                <StaggerItem className="lp-tile lp-tile-2">
-                  <div className="lp-tile-text">
-                    <h3 className="lp-h3">Học phí và công nợ</h3>
-                    <p>Biết ngay khoản nào đã thu, khoản nào còn nợ, và in biên lai.</p>
-                    <Link to="/demo/finance/payments" className="lp-link">
-                      Xem học phí trong demo <ArrowUpRight size={16} aria-hidden="true" />
-                    </Link>
-                  </div>
-                  <div className="lp-tile-art" aria-hidden="true">
-                    <div className="lp-ledger">
-                      <div className="lp-ledger-row">
-                        <span>Trần Minh Quân · IELTS tối</span>
-                      </div>
-                      <div className="lp-ledger-bar">
-                        <span style={{ width: '50%' }} />
-                      </div>
-                      <div className="lp-ledger-row">
-                        <span>Đã thu</span>
-                        <strong>3.000.000 đ</strong>
-                      </div>
-                      <div className="lp-ledger-row lp-ledger-due">
-                        <span>Còn phải thu</span>
-                        <strong>3.000.000 đ</strong>
-                      </div>
-                    </div>
-                  </div>
-                </StaggerItem>
-
-                <StaggerItem className="lp-tile lp-tile-2">
-                  <div className="lp-tile-text">
-                    <h3 className="lp-h3">Cảnh báo sớm nguy cơ nghỉ học</h3>
-                    <p>Từ chuyên cần và điểm gần đây, để giáo viên kịp hỏi han học viên.</p>
-                    <Link to="/demo/ai/predictions" className="lp-link">
-                      Xem cảnh báo trong demo <ArrowUpRight size={16} aria-hidden="true" />
-                    </Link>
-                  </div>
-                  <div className="lp-tile-art" aria-hidden="true">
-                    <div className="lp-attend">
-                      <div className="lp-ledger-row">
-                        <strong>Trần Minh Quân</strong>
-                        <span className="lp-risk">Nguy cơ cao</span>
-                      </div>
-                      <div className="lp-dots">
-                        <span /><span /><span /><span /><span data-miss="true" /><span /><span data-miss="true" /><span data-miss="true" />
-                      </div>
-                      <div className="lp-ledger-row">
-                        <span>Chuyên cần 8 buổi gần nhất</span>
-                        <strong>5/8</strong>
-                      </div>
-                    </div>
-                  </div>
-                </StaggerItem>
-
-                <StaggerItem className="lp-tile lp-tile-2">
-                  <div className="lp-tile-text">
-                    <h3 className="lp-h3">Điểm danh và sổ điểm</h3>
-                    <p>Giáo viên điểm danh, nhập điểm, và khóa sổ khi kết thúc khóa.</p>
-                    <Link to="/demo/lms/students" className="lp-link">
-                      Xem học viên trong demo <ArrowUpRight size={16} aria-hidden="true" />
-                    </Link>
-                  </div>
-                  <div className="lp-tile-art" aria-hidden="true">
-                    <ul className="lp-roll">
-                      <li><span>Nguyễn Hoàng An</span><span style={{ display: 'flex', gap: 12, alignItems: 'center' }}><b className="lp-grade">7.0</b><span className="lp-check"><Check size={13} strokeWidth={3} /></span></span></li>
-                      <li><span>Lê Ngọc Linh</span><span style={{ display: 'flex', gap: 12, alignItems: 'center' }}><b className="lp-grade">8.0</b><span className="lp-check"><Check size={13} strokeWidth={3} /></span></span></li>
-                      <li><span>Trần Minh Quân</span><span style={{ display: 'flex', gap: 12, alignItems: 'center' }}><b className="lp-grade">5.5</b><span className="lp-check" data-off="true"><Check size={13} /></span></span></li>
-                    </ul>
-                  </div>
-                </StaggerItem>
-
-                <StaggerItem className="lp-tile lp-tile-2">
-                  <div className="lp-tile-text">
-                    <h3 className="lp-h3">Đúng người, đúng quyền</h3>
-                    <p>Mỗi vai trò chỉ thấy phần việc và dữ liệu của mình.</p>
-                  </div>
-                  <div className="lp-tile-art" aria-hidden="true">
-                    <ul className="lp-roles">
-                      <li><strong>Quản lý</strong><span>Toàn trung tâm</span></li>
-                      <li><strong>Tư vấn viên</strong><span>Lead được giao</span></li>
-                      <li><strong>Giáo viên</strong><span>Lớp mình dạy</span></li>
-                      <li><strong>Học viên</strong><span>Lịch, điểm, học phí</span></li>
-                    </ul>
-                  </div>
-                </StaggerItem>
-
-                <StaggerItem className="lp-tile lp-tile-3">
-                  <div className="lp-tile-text">
-                    <h3 className="lp-h3">Không gian riêng cho từng trung tâm</h3>
-                    <p>Mỗi trung tâm có tên miền phụ riêng. Dữ liệu giữa các trung tâm tách biệt hoàn toàn.</p>
-                  </div>
-                  <div className="lp-tile-art lp-tenants" aria-hidden="true">
-                    <div className="lp-urlbar"><b>anhduong</b><span>.smartedu.vn</span></div>
-                    <div className="lp-urlbar"><b>ten-trung-tam-ban</b><span>.smartedu.vn</span></div>
-                  </div>
-                </StaggerItem>
-
-                <StaggerItem className="lp-tile lp-tile-3">
-                  <div className="lp-tile-text">
-                    <h3 className="lp-h3">Nhập danh sách khách cũ trong vài phút</h3>
-                    <p>Đưa lead từ file CSV hoặc Google Form vào hệ thống; lead trùng được chặn lại.</p>
-                    <Link to="/demo/crm/leads" className="lp-link">
-                      Xem danh sách khách trong demo <ArrowUpRight size={16} aria-hidden="true" />
-                    </Link>
-                  </div>
-                  <div className="lp-tile-art" aria-hidden="true">
-                    <div className="lp-import">
-                      <div className="lp-import-head"><Upload size={15} /> leads_thang_12.csv</div>
-                      <div className="lp-import-row"><span>Phạm Thu Hà</span><span>Facebook</span><span className="lp-ok">Đã thêm</span></div>
-                      <div className="lp-import-row"><span>Nguyễn Mai Anh</span><span>Facebook</span><span className="lp-dup">Trùng, bỏ qua</span></div>
-                      <div className="lp-import-row"><span>Vũ Quang Huy</span><span>Zalo</span><span className="lp-ok">Đã thêm</span></div>
-                    </div>
-                  </div>
-                </StaggerItem>
+          {/* GETTING STARTED */}
+          <section id="bat-dau" className="lp-section lp-zone-steps" aria-labelledby="lp-steps-title">
+            <div className="lp-wrap">
+              <RevealText id="lp-steps-title" className="lp-h2 lp-steps-title" lines={['Bắt đầu trong ba bước,', 'không cần cài đặt.']} />
+              <StaggerGroup>
+                <ol className="lp-steps">
+                  {STEPS.map((step, i) => (
+                    <StaggerItem as="li" key={step.title} className="lp-step">
+                      <span className="lp-step-num" aria-hidden="true">
+                        {i + 1}
+                        <MarkerStroke shape="circle" ink="blue" className="lp-step-ring" width={5} delay={0.15 * i} />
+                      </span>
+                      <h3 className="lp-h3">
+                        <span className="lp-sr">Bước {i + 1}: </span>
+                        {step.title}
+                      </h3>
+                      <p>{step.text}</p>
+                      {i < STEPS.length - 1 && <MarkerStroke shape="sweepRight" ink="blue" className="lp-step-arrow" width={4.5} delay={0.3 + 0.2 * i} />}
+                      <span className="lp-step-chip">
+                        <span aria-hidden="true">{step.chip.icon}</span>
+                        {step.chip.label}
+                      </span>
+                    </StaggerItem>
+                  ))}
+                </ol>
               </StaggerGroup>
             </div>
           </section>
@@ -563,44 +450,47 @@ export function LandingPage() {
           {/* PRICING */}
           <section id="bang-gia" className="lp-section" aria-labelledby="lp-price-title">
             <div className="lp-wrap">
-              <div className="lp-section-head">
-                <RevealText id="lp-price-title" className="lp-h2" lines={['Trả theo tháng,', 'theo quy mô trung tâm.']} />
-                <p className="lp-lede">
-                  Dùng thử 14 ngày miễn phí. Nâng cấp khi trung tâm mở rộng.
-                </p>
-              </div>
-              <StaggerGroup className="lp-plans">
-                {pricingPlans.map((item) => (
-                  <StaggerItem as="article" key={item.code} className="lp-plan" data-featured={item.featured ? 'true' : undefined}>
-                    <div className="lp-plan-top">
-                      <div className="lp-plan-name">
-                        <h3>{item.name}</h3>
-                        {item.featured && <span className="lp-plan-badge">Đề xuất</span>}
+              <div className="lp-pricesheet">
+                <Magnet color="red" className="lp-pin-l" />
+                <Magnet color="blue" className="lp-pin-r" />
+                <div className="lp-pricesheet-head">
+                  <RevealText id="lp-price-title" className="lp-h2" lines={['Trả theo tháng,', 'theo quy mô trung tâm.']} />
+                  <p>Dùng thử 14 ngày miễn phí. Nâng cấp khi trung tâm mở rộng.</p>
+                </div>
+                <div className="lp-plans">
+                  {pricingPlans.map((item) => (
+                    <article key={item.code} className="lp-plan" data-featured={item.featured ? 'true' : undefined}>
+                      <div className="lp-plan-top">
+                        <div className="lp-plan-name">
+                          <h3>{item.name}</h3>
+                          {item.featured && <span className="lp-plan-badge">Đề xuất</span>}
+                        </div>
+                        <p className="lp-small">{item.description}</p>
                       </div>
-                      <p className="lp-small">{item.description}</p>
-                    </div>
-                    <div className="lp-price">
-                      <strong>{item.price}</strong>
-                      <span>đ / tháng</span>
-                    </div>
-                    <ul>
-                      {PLAN_FEATURES[item.code].map((feature) => (
-                        <li key={feature}>
-                          <Check size={16} strokeWidth={2.6} aria-hidden="true" />
-                          <span>{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <button
-                      type="button"
-                      className={`lp-btn lp-btn-block ${item.featured ? 'lp-btn-primary' : 'lp-btn-secondary'}`}
-                      onClick={() => openRegister(item.code)}
-                    >
-                      Dùng thử gói {item.name}
-                    </button>
-                  </StaggerItem>
-                ))}
-              </StaggerGroup>
+                      <div className="lp-price">
+                        <strong>{item.price}</strong>
+                        <span>đ / tháng</span>
+                        {item.featured && <MarkerStroke shape="circle" ink="red" className="lp-price-ring" width={3.5} delay={0.3} />}
+                      </div>
+                      <ul>
+                        {PLAN_FEATURES[item.code].map((feature) => (
+                          <li key={feature}>
+                            <Check size={16} strokeWidth={2.6} aria-hidden="true" />
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <button
+                        type="button"
+                        className={`lp-btn lp-btn-block ${item.featured ? 'lp-btn-primary' : 'lp-btn-secondary'}`}
+                        onClick={() => openRegister(item.code)}
+                      >
+                        Dùng thử gói {item.name}
+                      </button>
+                    </article>
+                  ))}
+                </div>
+              </div>
               <p className="lp-fineprint">
                 Mức phí đề xuất minh họa theo mô hình SaaS. Quyền lợi và gói khả dụng được hệ thống kiểm tra và xác nhận khi đăng
                 ký không gian riêng.
@@ -609,13 +499,10 @@ export function LandingPage() {
           </section>
 
           {/* FAQ */}
-          <section id="hoi-dap" className="lp-section lp-band-panel" aria-labelledby="lp-faq-title">
+          <section id="hoi-dap" className="lp-section" aria-labelledby="lp-faq-title">
             <div className="lp-wrap lp-faq">
               <div className="lp-faq-side">
                 <RevealText id="lp-faq-title" className="lp-h2" lines={['Câu hỏi thường gặp']} />
-                <p className="lp-body">
-                  Về bản demo, dữ liệu mẫu, AI và điều kiện dùng thử. Cách nhanh nhất để hiểu SmartEdu vẫn là mở bản demo.
-                </p>
                 <div>
                   <Link to="/demo" className="lp-link">
                     Mở bản Demo <ArrowRight size={16} aria-hidden="true" />
@@ -655,24 +542,42 @@ export function LandingPage() {
           </section>
 
           {/* CLOSING CTA */}
-          <section className="lp-section lp-band-indigo" aria-labelledby="lp-cta-title">
+          <section className="lp-section lp-cta-section" aria-labelledby="lp-cta-title">
             <div className="lp-wrap lp-cta">
-              <RevealText id="lp-cta-title" className="lp-h2" lines={['Mở bản demo,', 'thử gọi khách đầu tiên.']} />
+              <RevealText
+                id="lp-cta-title"
+                className="lp-h2"
+                lines={[
+                  'Mở bản demo,',
+                  <span key="m" className="lp-mark">
+                    thử gọi khách đầu tiên.
+                    <MarkerStroke shape="underline" ink="red" className="lp-mark-line" width={6} delay={0.5} />
+                  </span>,
+                ]}
+              />
               <p className="lp-lede">
                 Dữ liệu mẫu của một trung tâm tiếng Anh đã có sẵn. Không cần tài khoản, không cần cài đặt.
               </p>
               <div className="lp-cta-actions">
-                <Link to="/demo" className="lp-btn lp-btn-light">
+                <Link to="/demo" className="lp-btn lp-btn-primary">
                   Mở bản Demo
                   <ArrowRight size={18} aria-hidden="true" />
                 </Link>
-                <button type="button" className="lp-btn lp-btn-ghost-light" onClick={() => openRegister('pro')}>
+                <button type="button" className="lp-btn lp-btn-secondary" onClick={() => openRegister('pro')}>
                   Đăng ký dùng thử 14 ngày
                 </button>
               </div>
             </div>
           </section>
         </main>
+
+          <div className="lp-tray" aria-hidden="true">
+            <span className="lp-pen" data-c="blue" />
+            <span className="lp-pen" data-c="red" />
+            <span className="lp-pen" data-c="green" />
+            <span className="lp-eraser" />
+          </div>
+        </div>
 
         <footer className="lp-footer">
           <div className="lp-wrap">

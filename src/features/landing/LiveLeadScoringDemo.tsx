@@ -77,9 +77,9 @@ const SCENARIOS: LeadScenario[] = [
 
 const tierOf = (score: number): Tier => (score >= 80 ? 'hot' : score >= 50 ? 'warm' : 'cold');
 const TIER: Record<Tier, { label: string; note: string; color: string; Icon: typeof Flame }> = {
-  hot: { label: 'Ưu tiên cao', note: 'Nên liên hệ sớm và xác nhận nhu cầu thực tế.', color: '#e5484d', Icon: Flame },
-  warm: { label: 'Cần tư vấn thêm', note: 'Tìm hiểu thêm nhu cầu học trước khi đề xuất khóa.', color: '#e59a1a', Icon: Thermometer },
-  cold: { label: 'Cần theo dõi thêm', note: 'Cân nhắc thời điểm và tần suất liên hệ.', color: '#7a82a6', Icon: Snowflake },
+  hot: { label: 'Ưu tiên cao', note: 'Nên liên hệ sớm và xác nhận nhu cầu thực tế.', color: '#d93025', Icon: Flame },
+  warm: { label: 'Cần tư vấn thêm', note: 'Tìm hiểu thêm nhu cầu học trước khi đề xuất khóa.', color: '#e8890c', Icon: Thermometer },
+  cold: { label: 'Cần theo dõi thêm', note: 'Cân nhắc thời điểm và tần suất liên hệ.', color: '#7c8794', Icon: Snowflake },
 };
 
 export const LiveLeadScoringDemo: React.FC = () => {

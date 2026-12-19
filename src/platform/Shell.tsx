@@ -4,16 +4,11 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Building2, Layers, LayoutDashboard, LogOut, Menu, Search, ShieldCheck, UserCircle, X } from 'lucide-react';
 import { usePlatformAuth } from './lib/auth';
 import { Avatar, Button } from './ui';
+import { BrandMark as SharedBrandMark } from '../shared/components/BrandMark';
 
+/** The shared SmartEdu cap mark, sized for the platform shell. */
 export function BrandMark({ size = 36 }: { size?: number }) {
-  return (
-    <svg className="pf-brand-mark" width={size} height={size} viewBox="0 0 36 36" aria-hidden>
-      <rect width="36" height="36" rx="11" fill="var(--accent)" />
-      <rect x="9" y="19" width="5" height="8" rx="2.5" fill="#fff" />
-      <rect x="15.5" y="14" width="5" height="13" rx="2.5" fill="#fff" />
-      <rect x="22" y="9" width="5" height="18" rx="2.5" fill="#fff" opacity="0.85" />
-    </svg>
-  );
+  return <SharedBrandMark size={size} className="pf-brand-mark" />;
 }
 
 const NAV = [

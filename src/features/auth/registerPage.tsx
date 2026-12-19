@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Form, Input, Button, Card, Alert, Select, Row, Col } from 'antd';
-import { BookOutlined, UserOutlined, LockOutlined, MailOutlined, PhoneOutlined, UserAddOutlined } from '@ant-design/icons';
+import { UserOutlined, LockOutlined, MailOutlined, PhoneOutlined, UserAddOutlined } from '@ant-design/icons';
 import { Navigate, useNavigate } from 'react-router';
+import { BrandMark } from '@/shared/components/BrandMark';
 import { useAuth } from '../../shared/contexts/AuthContext';
 import { authService } from '@/services/api/auth.service';
 import { message } from 'antd';
@@ -44,7 +45,7 @@ export function RegisterPage() {
       <div className="w-full max-w-2xl">
         {/* Logo & Title */}
         <div className="text-center mb-6">
-          <div className="crm-brand-mark is-large mb-4"><BookOutlined /></div>
+          <div className="flex justify-center mb-4"><BrandMark size={48} title="SmartEdu" /></div>
           <h1 className="text-2xl font-semibold text-gray-900 mb-1">
             Tạo tài khoản mới
           </h1>

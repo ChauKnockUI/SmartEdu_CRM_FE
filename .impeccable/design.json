@@ -1,414 +1,113 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T16:00:00Z",
+  "generatedAt": "2026-12-17T00:00:00Z",
   "title": "Design System: SmartEdu CRM — Public Landing",
   "extensions": {
-    "scope": "Public marketing landing only (src/features/landing, scoped under .se-landing with --lp-* custom properties). The logged-in Ant Design + Tailwind app keeps its own incumbent system and must not use these tokens.",
+    "scope": "Public marketing landing only (src/features/landing, scoped under .se-landing with --lp-* custom properties). The logged-in Ant Design + Tailwind app keeps its own incumbent system and must not use these tokens, fonts, the frame, magnets or marker strokes. This whiteboard world replaced the earlier indigo SaaS landing on 2026-12-17.",
     "colorMeta": {
-      "indigo": {
-        "role": "primary",
-        "displayName": "Signal Indigo",
-        "canonical": "#5051D9",
-        "tonalRamp": [
-          "#1E1F66",
-          "#2A2B86",
-          "#3536A6",
-          "#4142C2",
-          "#5051D9",
-          "#8F90EA",
-          "#DFE0FB",
-          "#EFEFFD"
-        ]
-      },
-      "indigo-600": {
-        "role": "primary",
-        "displayName": "Pressed Indigo",
-        "canonical": "#4142C2"
-      },
-      "indigo-700": {
-        "role": "primary",
-        "displayName": "Deep Indigo",
-        "canonical": "#3536A6"
-      },
-      "indigo-100": {
-        "role": "primary",
-        "displayName": "Indigo Selection",
-        "canonical": "#DFE0FB"
-      },
-      "indigo-50": {
-        "role": "primary",
-        "displayName": "Indigo Wash",
-        "canonical": "#EFEFFD"
-      },
-      "ink": {
-        "role": "neutral",
-        "displayName": "Night Ink",
-        "canonical": "#0B0D1F",
-        "tonalRamp": [
-          "#0B0D1F",
-          "#1B1E36",
-          "#2A2E47",
-          "#4B5068",
-          "#61677F",
-          "#9AA0BD",
-          "#D3D6E2",
-          "#F5F6FA"
-        ]
-      },
-      "slate-text": {
-        "role": "neutral",
-        "displayName": "Slate Text",
-        "canonical": "#4B5068"
-      },
-      "muted": {
-        "role": "neutral",
-        "displayName": "Muted Slate",
-        "canonical": "#61677F"
-      },
-      "line": {
-        "role": "neutral",
-        "displayName": "Hairline",
-        "canonical": "#E4E6EE"
-      },
-      "line-strong": {
-        "role": "neutral",
-        "displayName": "Firm Hairline",
-        "canonical": "#D3D6E2"
-      },
-      "panel": {
-        "role": "neutral",
-        "displayName": "Cool Panel",
-        "canonical": "#F5F6FA"
-      },
-      "white": {
-        "role": "neutral",
-        "displayName": "White Ground",
-        "canonical": "#FFFFFF"
-      },
-      "hot": {
-        "role": "data",
-        "displayName": "Hot Coral",
-        "canonical": "#E5484D",
-        "tonalRamp": [
-          "#5C1416",
-          "#8A1E22",
-          "#B8282D",
-          "#D33A3F",
-          "#E5484D",
-          "#F08F92",
-          "#F9D3D4",
-          "#FDEEEE"
-        ]
-      },
-      "hot-ink": {
-        "role": "data",
-        "displayName": "Hot Coral Ink",
-        "canonical": "#B8282D"
-      },
-      "hot-50": {
-        "role": "data",
-        "displayName": "Hot Coral Tint",
-        "canonical": "#FDEEEE"
-      },
-      "warm": {
-        "role": "data",
-        "displayName": "Warm Amber",
-        "canonical": "#E59A1A",
-        "tonalRamp": [
-          "#4A2D00",
-          "#6E4300",
-          "#8F5600",
-          "#C07A0A",
-          "#E59A1A",
-          "#F0C070",
-          "#F9E2B8",
-          "#FDF3E2"
-        ]
-      },
-      "warm-ink": {
-        "role": "data",
-        "displayName": "Warm Amber Ink",
-        "canonical": "#8F5600"
-      },
-      "warm-50": {
-        "role": "data",
-        "displayName": "Warm Amber Tint",
-        "canonical": "#FDF3E2"
-      },
-      "cold": {
-        "role": "data",
-        "displayName": "Cold Slate",
-        "canonical": "#7A82A6",
-        "tonalRamp": [
-          "#2A2E42",
-          "#3B405A",
-          "#4F5675",
-          "#646B8E",
-          "#7A82A6",
-          "#A6ACC6",
-          "#D6D9E7",
-          "#EFF0F6"
-        ]
-      },
-      "cold-ink": {
-        "role": "data",
-        "displayName": "Cold Slate Ink",
-        "canonical": "#4F5675"
-      },
-      "cold-50": {
-        "role": "data",
-        "displayName": "Cold Slate Tint",
-        "canonical": "#EFF0F6"
-      },
-      "paid": {
-        "role": "data",
-        "displayName": "Paid Green",
-        "canonical": "#1F9D63",
-        "tonalRamp": [
-          "#0A3824",
-          "#105237",
-          "#157049",
-          "#198457",
-          "#1F9D63",
-          "#6CC79C",
-          "#C4EAD6",
-          "#E7F6EE"
-        ]
-      },
-      "paid-ink": {
-        "role": "data",
-        "displayName": "Paid Green Ink",
-        "canonical": "#157049"
-      },
-      "paid-50": {
-        "role": "data",
-        "displayName": "Paid Green Tint",
-        "canonical": "#E7F6EE"
-      }
+      "wall": { "role": "neutral", "displayName": "Wall", "canonical": "#cdd3ce", "tonalRamp": ["#1f2321", "#353b38", "#4e5551", "#6b736e", "#8f9893", "#b3bbb6", "#cdd3ce", "#e8ece9"] },
+      "wall-ink": { "role": "neutral", "displayName": "Wall Ink", "canonical": "#2f353a" },
+      "board": { "role": "neutral", "displayName": "Enamel", "canonical": "#eef1f2" },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#ffffff" },
+      "panel": { "role": "neutral", "displayName": "Print Grey", "canonical": "#f1f3f2" },
+      "ink": { "role": "neutral", "displayName": "Board Ink", "canonical": "#16191d", "tonalRamp": ["#16191d", "#22272c", "#3d434a", "#5b636b", "#8c939a", "#cbd1ce", "#e1e5e3", "#eef1f2"] },
+      "ink-2": { "role": "neutral", "displayName": "Soft Ink", "canonical": "#22272c" },
+      "text": { "role": "neutral", "displayName": "Board Text", "canonical": "#3d434a" },
+      "muted": { "role": "neutral", "displayName": "Faded Marker", "canonical": "#5b636b" },
+      "line": { "role": "neutral", "displayName": "Hairline", "canonical": "#e1e5e3" },
+      "line-strong": { "role": "neutral", "displayName": "Firm Hairline", "canonical": "#cbd1ce" },
+      "blue": { "role": "primary", "displayName": "Marker Blue", "canonical": "#1f4fd1", "tonalRamp": ["#0c2163", "#132f86", "#163a9c", "#1a43b5", "#1f4fd1", "#7f9be6", "#d7e1fa", "#ecf1fd"] },
+      "blue-600": { "role": "primary", "displayName": "Pressed Blue", "canonical": "#1a43b5" },
+      "blue-700": { "role": "primary", "displayName": "Deep Blue", "canonical": "#163a9c" },
+      "blue-100": { "role": "primary", "displayName": "Blue Selection", "canonical": "#d7e1fa" },
+      "blue-50": { "role": "primary", "displayName": "Blue Wash", "canonical": "#ecf1fd" },
+      "red": { "role": "secondary", "displayName": "Marker Red", "canonical": "#d93025", "tonalRamp": ["#4f0f0b", "#7a1912", "#b3261e", "#c92b21", "#d93025", "#ec8a83", "#f7d0cd", "#fcebea"] },
+      "hot": { "role": "data", "displayName": "Hot", "canonical": "#d93025" },
+      "hot-ink": { "role": "data", "displayName": "Hot Ink", "canonical": "#b3261e" },
+      "hot-50": { "role": "data", "displayName": "Hot Tint", "canonical": "#fcebea" },
+      "warm": { "role": "data", "displayName": "Warm", "canonical": "#e8890c", "tonalRamp": ["#3f2400", "#663a00", "#8f5200", "#bd6e05", "#e8890c", "#f2b866", "#f9dfb8", "#fdf1df"] },
+      "warm-ink": { "role": "data", "displayName": "Warm Ink", "canonical": "#8f5200" },
+      "warm-50": { "role": "data", "displayName": "Warm Tint", "canonical": "#fdf1df" },
+      "cold": { "role": "data", "displayName": "Cold", "canonical": "#7c8794", "tonalRamp": ["#22272d", "#363d45", "#4d5662", "#646e7b", "#7c8794", "#a9b1ba", "#d6dade", "#eef0f2"] },
+      "cold-ink": { "role": "data", "displayName": "Cold Ink", "canonical": "#4d5662" },
+      "cold-50": { "role": "data", "displayName": "Cold Tint", "canonical": "#eef0f2" },
+      "paid": { "role": "secondary", "displayName": "Marker Green / Paid", "canonical": "#138a4b", "tonalRamp": ["#05321b", "#0a4d2a", "#0f6e3c", "#117c43", "#138a4b", "#6bbd8f", "#c3e7d1", "#e4f4ea"] },
+      "paid-ink": { "role": "data", "displayName": "Paid Ink", "canonical": "#0f6e3c" },
+      "paid-50": { "role": "data", "displayName": "Paid Tint", "canonical": "#e4f4ea" },
+      "alu-hi": { "role": "neutral", "displayName": "Aluminium Highlight", "canonical": "#eef0f2" },
+      "alu": { "role": "neutral", "displayName": "Aluminium", "canonical": "#bcc2c8" },
+      "alu-lo": { "role": "neutral", "displayName": "Aluminium Shade", "canonical": "#8e959c" },
+      "magnet-yellow": { "role": "tertiary", "displayName": "Magnet Yellow", "canonical": "#f2c230" },
+      "magnet-black": { "role": "tertiary", "displayName": "Magnet Black", "canonical": "#2a2e33" }
     },
     "typographyMeta": {
-      "display": {
-        "displayName": "Display",
-        "purpose": "Hero headline only; two authored lines, balanced; capped at 4.25rem, 2.1rem under 600px."
-      },
-      "headline": {
-        "displayName": "Headline",
-        "purpose": "One per section at 700, two authored lines revealed line by line."
-      },
-      "headline-cta": {
-        "displayName": "Headline, closing call",
-        "purpose": "The CTA band headline only, back at 800 weight, max 18ch."
-      },
-      "title": {
-        "displayName": "Title",
-        "purpose": "Bento tile and card titles, and the heading beside the real screenshot; balanced."
-      },
-      "lede": {
-        "displayName": "Lede",
-        "purpose": "Paragraph under a headline, max 54ch, text-wrap pretty."
-      },
-      "body": {
-        "displayName": "Body",
-        "purpose": "Running text, max 62ch."
-      },
-      "small": {
-        "displayName": "Small",
-        "purpose": "Disclaimers, plan descriptions, footer."
-      },
-      "ui-sm": {
-        "displayName": "UI small",
-        "purpose": "Row text inside product vignettes and the simulator."
-      },
-      "ui-xs": {
-        "displayName": "UI extra-small",
-        "purpose": "Compact controls and captions inside product UI."
-      },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Table headers, field labels, the Minh họa flag and nav tag; sentence case."
-      },
-      "figure": {
-        "displayName": "Figure",
-        "purpose": "Prices and scores, tabular numerals; simulator score is fluid 3rem to 4rem."
-      }
+      "display": { "displayName": "Display", "purpose": "Hero headline only (Bricolage 800); three authored lines, the last a marked phrase; 2.4rem under 600px." },
+      "headline": { "displayName": "Headline", "purpose": "One per section (Bricolage 800), two authored lines revealed line by line, no kicker." },
+      "headline-cta": { "displayName": "Headline, closing call", "purpose": "Closing call only, max 18ch, second line marked." },
+      "title": { "displayName": "Title", "purpose": "Sheet, step and plan titles (Bricolage 700)." },
+      "figure": { "displayName": "Figure", "purpose": "Plan prices and slip scores (Bricolage 800, tabular)." },
+      "hand-title": { "displayName": "Marker title", "purpose": "Pangolin, uppercase, marker red: the 'Hôm nay cần gọi' heading over the call slips." },
+      "hand": { "displayName": "Marker writing", "purpose": "Pangolin only for marker writing: the lost-week column, notes, ranks, step numbers, 'Đề xuất' tags, brand tag (1–1.9rem)." },
+      "lede": { "displayName": "Lede", "purpose": "Paragraph under a headline, max 52ch, text-wrap pretty." },
+      "body": { "displayName": "Body", "purpose": "Running text, max 62ch." },
+      "small": { "displayName": "Small", "purpose": "Disclaimers, plan descriptions, footer." },
+      "ui-sm": { "displayName": "UI small", "purpose": "Row text in printed product UI." },
+      "ui-xs": { "displayName": "UI extra-small", "purpose": "Compact controls and captions in printed product UI." },
+      "meta": { "displayName": "Meta", "purpose": "Smallest product-UI text: pipeline meta, owners, timeline times, tier word under a slip score." }
     },
     "fonts": [
-      {
-        "family": "Be Vietnam Pro",
-        "weights": [
-          400,
-          500,
-          600,
-          700,
-          800
-        ],
-        "subsets": [
-          "vietnamese",
-          "latin-ext",
-          "latin"
-        ],
-        "source": "self-hosted public/fonts/be-vietnam-pro/, declared in src/features/landing/fonts.css",
-        "license": "SIL OFL"
-      }
+      { "family": "Bricolage Grotesque", "weights": "600–800 (variable)", "subsets": ["vietnamese", "latin-ext", "latin"], "source": "self-hosted public/fonts/bricolage-grotesque/, declared in src/features/landing/fonts.css", "license": "SIL OFL 1.1" },
+      { "family": "Be Vietnam Pro", "weights": [400, 500, 600, 700, 800], "subsets": ["vietnamese", "latin-ext", "latin"], "source": "self-hosted public/fonts/be-vietnam-pro/, declared in src/features/landing/fonts.css", "license": "SIL OFL 1.1" },
+      { "family": "Pangolin", "weights": [400], "subsets": ["vietnamese", "latin-ext", "latin"], "source": "self-hosted public/fonts/pangolin/, declared in src/features/landing/fonts.css", "license": "SIL OFL 1.1", "rule": "Marker writing only." }
     ],
     "shadows": [
-      {
-        "name": "hairline-lift",
-        "value": "0 1px 2px rgb(11 13 31 / 6%)",
-        "purpose": "Resting tiles, the secondary button, the pressed simulator segment."
-      },
-      {
-        "name": "card-lift",
-        "value": "0 1px 2px rgb(11 13 31 / 6%), 0 18px 40px -18px rgb(11 13 31 / 28%)",
-        "purpose": "The simulator panel at rest, hovered bento tiles, the featured plan."
-      },
-      {
-        "name": "product-float",
-        "value": "0 2px 4px rgb(11 13 31 / 6%), 0 40px 80px -32px rgb(20 18 80 / 45%)",
-        "purpose": "Product imagery only: the hero product window and the real screenshot frame."
-      },
-      {
-        "name": "primary-press",
-        "value": "0 1px 2px rgb(20 18 80 / 30%), inset 0 1px 0 rgb(255 255 255 / 14%)",
-        "purpose": "Primary buttons."
-      }
+      { "name": "paper", "value": "0 1px 1px rgb(20 24 28 / 9%), 0 14px 24px -14px rgb(20 24 28 / 34%)", "purpose": "Call slips and printed sheets at rest." },
+      { "name": "paper-up", "value": "0 2px 2px rgb(20 24 28 / 9%), 0 22px 34px -16px rgb(20 24 28 / 38%)", "purpose": "Simulator sheet, screenshot print, 'after' column, price sheet." },
+      { "name": "paper-small", "value": "0 1px 1px rgb(20 24 28 / 9%), 0 6px 12px -8px rgb(20 24 28 / 30%)", "purpose": "Source chips and step chips." },
+      { "name": "magnet", "value": "0 2px 3px rgb(20 24 28 / 38%), inset 0 -2px 3px rgb(0 0 0 / 22%)", "purpose": "Every magnet (with a radial gloss highlight at 34% 30%)." },
+      { "name": "marker-button", "value": "0 1px 1px rgb(20 24 28 / 20%), 0 8px 16px -10px rgb(22 58 156 / 70%)", "purpose": "Primary buttons." },
+      { "name": "modal", "value": "0 2px 4px rgb(20 24 28 / 8%), 0 40px 80px -32px rgb(20 24 28 / 45%)", "purpose": "Login and register sheets." },
+      { "name": "board-frame", "value": "inset 0 1px 6px rgb(20 24 28 / 8%), 0 0 0 2px #8e959c, 0 0 0 4px #eef0f2, 0 0 0 11px #bcc2c8, 0 0 0 15px #a9b0b6, 0 0 0 16px #8e959c, 0 30px 50px -24px rgb(20 24 28 / 50%)", "purpose": "The enamel board's aluminium frame and its drop onto the wall (frame 16px; 10px under 600px)." },
+      { "name": "tray", "value": "0 10px 18px -10px rgb(20 24 28 / 55%)", "purpose": "Marker tray ledge." }
     ],
     "motion": [
-      {
-        "name": "ease-out",
-        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "The single easing for every transition and entrance; no bounce."
-      },
-      {
-        "name": "state-transition",
-        "value": "160ms",
-        "purpose": "Button and segment colour, border and shadow changes."
-      },
-      {
-        "name": "line-reveal",
-        "value": "0.9s per line, 0.09s stagger, y 108% to 0, mask padded 0.14em",
-        "purpose": "Headline reveals; padding protects Vietnamese stacked diacritics."
-      },
-      {
-        "name": "rise",
-        "value": "0.8s, y 18px, blur 6px to 0",
-        "purpose": "Hero copy sequence only."
-      },
-      {
-        "name": "list-stagger",
-        "value": "0.75s, y 28px, blur 6px, 0.09s step",
-        "purpose": "Real lists only (bento tiles, plans)."
-      },
-      {
-        "name": "sim-meter",
-        "value": "width 600ms, background-color 300ms",
-        "purpose": "Simulator meter fill follows score and tier."
-      },
-      {
-        "name": "hero-tilt",
-        "value": "rotateX 16deg to 0, scale 0.95 to 1 over scrollY 0-560px, perspective 1800",
-        "purpose": "Product window stands up to face the reader."
-      },
-      {
-        "name": "re-rank",
-        "value": "layout animation, new sample lead every 3.8s",
-        "purpose": "Hero call list; paused offscreen, static under reduced motion."
-      },
-      {
-        "name": "collapse",
-        "value": "height 0.42s open / 0.3s close",
-        "purpose": "FAQ disclosure; icon rotates 45deg in 260ms."
-      },
-      {
-        "name": "smooth-scroll",
-        "value": "Lenis lerp 0.09, wheelMultiplier 0.9, anchor offset -84px",
-        "purpose": "Page scroll; off for reduced motion, paused while a modal is open."
-      },
-      {
-        "name": "static-path",
-        "value": "prefers-reduced-motion or ?motion=off",
-        "purpose": "Every entrance renders in its final state and the hero re-rank stops."
-      }
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The single easing for every transition and entrance; no bounce." },
+      { "name": "state-transition", "value": "160ms", "purpose": "Button, link, segment and input colour, border and shadow changes." },
+      { "name": "stroke-draw", "value": "pathLength 0 to 1 in 0.7s; arrowheads 0.25s after 0.65s; once, at 12% into view (on load in the hero)", "purpose": "Marker strokes write themselves on." },
+      { "name": "line-reveal", "value": "0.9s per line, 0.09s stagger, y 108% to 0, mask padded 0.14em", "purpose": "Headline reveals; padding protects Vietnamese stacked diacritics." },
+      { "name": "rise", "value": "0.8s, y 18px, blur 6px to 0", "purpose": "Hero copy and slips sequence; the screenshot row." },
+      { "name": "list-stagger", "value": "0.75s, y 28px, blur 6px, 0.09s step", "purpose": "Real lists only: problem pair, steps." },
+      { "name": "re-rank", "value": "new sample lead every 3.8s; layout 0.7s; slip tilt 600ms", "purpose": "Hero call slips; paused offscreen, static under reduced motion." },
+      { "name": "sim-meter", "value": "width 600ms, background-color 300ms", "purpose": "Simulator meter fill follows score and tier." },
+      { "name": "collapse", "value": "height 0.42s open / 0.3s close", "purpose": "FAQ disclosure; circled plus rotates 45deg in 260ms." },
+      { "name": "smooth-scroll", "value": "Lenis lerp 0.09, wheelMultiplier 0.9, anchor offset -84px", "purpose": "Page scroll; off for reduced motion, paused while a modal is open." },
+      { "name": "static-path", "value": "prefers-reduced-motion or ?motion=off", "purpose": "Every stroke drawn and every entrance in its final state; the re-rank stops." }
     ],
     "breakpoints": [
-      {
-        "name": "bento-2col",
-        "value": "1000px"
-      },
-      {
-        "name": "nav-drawer",
-        "value": "960px"
-      },
-      {
-        "name": "product-compact / real-stack / pricing-1col / faq-stack",
-        "value": "900px"
-      },
-      {
-        "name": "sim-stack",
-        "value": "860px"
-      },
-      {
-        "name": "footer-2col",
-        "value": "800px"
-      },
-      {
-        "name": "bento-1col",
-        "value": "640px"
-      },
-      {
-        "name": "hero-mobile",
-        "value": "600px"
-      }
+      { "name": "nav-drawer / sheets-2col", "value": "1000px" },
+      { "name": "hero-stack / real-stack / pricing-1col / faq-stack", "value": "900px" },
+      { "name": "sim-stack", "value": "860px" },
+      { "name": "problem-stack / steps-vertical / footer-2col", "value": "800px" },
+      { "name": "sheets-1col / week-3col / pipeline-3col", "value": "640px" },
+      { "name": "frame-10px / hero-mobile / modal-compact", "value": "600px" }
     ],
     "radiusExceptions": [
-      {
-        "value": "2px",
-        "where": "selected-row outline"
-      },
-      {
-        "value": "3px / 4px / 13px",
-        "where": "half-height rounding of 6px bars, 8px meters and the 26px switch track (rule, not steps)"
-      },
-      {
-        "value": "5px",
-        "where": "attendance dots"
-      },
-      {
-        "value": "9px",
-        "where": "small button (component token)"
-      },
-      {
-        "value": "11px",
-        "where": "segmented-control track"
-      },
-      {
-        "value": "14px",
-        "where": "real screenshot frame (component token)"
-      }
+      { "value": "7px", "where": "schedule slots, tier pills" },
+      { "value": "11px", "where": "segmented-control track" },
+      { "value": "3px / 4px / 13px", "where": "half-height rounding of bars, meters and the switch track (rule, not steps)" }
     ],
-    "textSizeExceptions": [
-      "0.74rem",
-      "0.75rem",
-      "0.76rem",
-      "0.78rem",
-      "0.82rem",
-      "0.84rem",
-      "0.85rem",
-      "0.88rem",
-      "0.9rem",
-      "0.92rem",
-      "0.94rem",
-      "0.95rem"
-    ],
+    "markerStrokes": {
+      "shapes": ["underline", "circle", "arrow", "arrowDown", "tick"],
+      "widths": "4–6px, round caps and joins",
+      "inks": { "red": "#d93025", "blue": "#1f4fd1", "green": "#138a4b", "black": "#16191d" },
+      "source": "src/features/landing/Marker.tsx",
+      "rule": "Decoration only (aria-hidden). One marked phrase per headline (hero and closing call), one red circle per list or vignette, green ticks only on finished rows, blue rings on step numbers."
+    },
     "imagery": {
       "rasters": [
-        {
-          "path": "public/landing/demo-dropout-risk.webp",
-          "size": "2240x1400",
-          "provenance": "public/landing/demo-dropout-risk.webp.json",
-          "origin": "real capture of /demo/ai/predictions with sample data"
-        }
+        { "path": "public/landing/demo-dropout-risk.webp", "size": "2240x1400", "provenance": "public/landing/demo-dropout-risk.webp.json", "origin": "real capture of /demo/ai/predictions with sample data" }
       ],
+      "brandMark": "public/smartedu-mark.svg",
       "rule": "Marketing screenshots are real captures of the running demo, provenance recorded beside the file; never mockups passed off as real."
     }
   },
@@ -417,137 +116,108 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The main action (Mở bản Demo): indigo fill, arrow nudges on hover.",
+      "description": "The main action (Mở bản Demo): marker-blue fill, arrow nudges on hover.",
       "html": "<a class=\"ds-btn ds-btn-primary\" href=\"#\">Mở bản Demo <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a>",
-      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 10px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 1rem; font-weight: 600; letter-spacing: -0.005em; text-decoration: none; white-space: nowrap; border: 0; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1), border-color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-btn svg { transition: transform 200ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:hover svg { transform: translateX(3px); } .ds-btn-primary { background: #5051D9; color: #fff; box-shadow: 0 1px 2px rgb(20 18 80 / 30%), inset 0 1px 0 rgb(255 255 255 / 14%); } .ds-btn-primary:hover { background: #4142C2; } .ds-btn-primary:active { background: #3536A6; } .ds-btn:focus-visible { outline: 2px solid #5051D9; outline-offset: 3px; }"
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 24px; border-radius: 9px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: -0.005em; text-decoration: none; white-space: nowrap; border: 0; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1), translate 160ms cubic-bezier(0.16,1,0.3,1); } .ds-btn svg { transition: transform 200ms cubic-bezier(0.16,1,0.3,1); } .ds-btn:hover svg { transform: translateX(3px); } .ds-btn-primary { background: #1f4fd1; color: #fff; box-shadow: 0 1px 1px rgb(20 24 28 / 20%), 0 8px 16px -10px rgb(22 58 156 / 70%); } .ds-btn-primary:hover { background: #1a43b5; } .ds-btn-primary:active { background: #163a9c; translate: 0 1px; } .ds-btn:focus-visible { outline: 2.5px solid #1f4fd1; outline-offset: 3px; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Secondary action (Dùng thử 14 ngày): white with a firm hairline.",
+      "description": "Secondary action (Dùng thử 14 ngày): white paper with a 2px ink border; hover turns marker blue.",
       "html": "<button class=\"ds-btn2\">Dùng thử 14 ngày</button>",
-      "css": ".ds-btn2 { display: inline-flex; align-items: center; height: 48px; padding: 0 22px; border-radius: 10px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 1rem; font-weight: 600; background: #fff; color: #0B0D1F; border: 1px solid #D3D6E2; box-shadow: 0 1px 2px rgb(11 13 31 / 6%); cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1), border-color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-btn2:hover { border-color: #B9BDD0; background: #FBFBFD; } .ds-btn2:focus-visible { outline: 2px solid #5051D9; outline-offset: 3px; }"
+      "css": ".ds-btn2 { display: inline-flex; align-items: center; height: 50px; padding: 0 24px; border-radius: 9px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 1rem; font-weight: 700; background: #fff; color: #16191d; border: 2px solid #16191d; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1), border-color 160ms cubic-bezier(0.16,1,0.3,1), color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-btn2:hover { background: #ecf1fd; border-color: #163a9c; color: #163a9c; } .ds-btn2:focus-visible { outline: 2.5px solid #1f4fd1; outline-offset: 3px; }"
     },
     {
-      "name": "Light Button on Indigo",
-      "kind": "button",
-      "refersTo": "button-light",
-      "description": "White action used on the indigo CTA band, paired with a ghost outline.",
-      "html": "<div class=\"ds-indigo\"><button class=\"ds-btn-light\">Mở bản Demo</button> <button class=\"ds-btn-ghost\">Đăng ký dùng thử</button></div>",
-      "css": ".ds-indigo { background: #5051D9; padding: 24px; display: flex; gap: 12px; } .ds-btn-light, .ds-btn-ghost { height: 48px; padding: 0 22px; border-radius: 10px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1), border-color 160ms; } .ds-btn-light { background: #fff; color: #3536A6; border: 0; } .ds-btn-light:hover { background: #EFEFFD; } .ds-btn-ghost { background: transparent; color: #fff; border: 1px solid rgb(255 255 255 / 35%); } .ds-btn-ghost:hover { background: rgb(255 255 255 / 10%); border-color: rgb(255 255 255 / 60%); } .ds-btn-light:focus-visible, .ds-btn-ghost:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }"
-    },
-    {
-      "name": "Navigation",
+      "name": "Navigation on the Board's Top Edge",
       "kind": "nav",
       "refersTo": "nav",
-      "description": "Sticky translucent white bar; hairline appears after scroll.",
-      "html": "<nav class=\"ds-nav\"><span class=\"ds-brand\"><span class=\"ds-mark\">S</span>SmartEdu CRM</span><span class=\"ds-links\"><a href=\"#\">Tính năng</a><a href=\"#\">Bảng giá</a><a href=\"#\">Hỏi đáp</a></span><button class=\"ds-nav-cta\">Mở bản Demo</button></nav>",
-      "css": ".ds-nav { display: flex; align-items: center; gap: 32px; height: 68px; padding: 0 24px; background: rgb(255 255 255 / 88%); backdrop-filter: saturate(1.6) blur(14px); border-bottom: 1px solid #E4E6EE; font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.06rem; letter-spacing: -0.02em; color: #0B0D1F; } .ds-mark { width: 32px; height: 32px; border-radius: 8px; background: #5051D9; color: #fff; display: grid; place-items: center; font-weight: 800; } .ds-links { display: flex; gap: 26px; font-size: 0.94rem; font-weight: 500; } .ds-links a { color: #4B5068; text-decoration: none; } .ds-links a:hover { color: #0B0D1F; } .ds-nav-cta { margin-left: auto; height: 38px; padding: 0 14px; border-radius: 9px; border: 0; background: #5051D9; color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; } .ds-nav-cta:hover { background: #4142C2; }"
+      "description": "Enamel bar along the top of the board; red marker underline on link hover; red Pangolin brand tag.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-brand\">SmartEdu <span class=\"ds-tag\">CRM</span></span><span class=\"ds-links\"><a href=\"#\">Tính năng</a><a href=\"#\">Bảng giá</a><a href=\"#\">Hỏi đáp</a></span><a class=\"ds-nav-cta\" href=\"#\">Mở bản Demo</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 32px; height: 72px; padding: 0 24px; background: rgb(246 248 247 / 90%); backdrop-filter: saturate(1.4) blur(12px); border-radius: 6px 6px 0 0; border-bottom: 1.5px solid #cbd1ce; font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-brand { display: inline-flex; align-items: center; gap: 10px; font-family: 'Bricolage Grotesque', 'Be Vietnam Pro', sans-serif; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.025em; color: #16191d; } .ds-tag { font-family: 'Pangolin', cursive; font-weight: 400; font-size: 1rem; letter-spacing: 0; color: #d93025; rotate: -4deg; } .ds-links { display: flex; gap: 28px; font-size: 0.95rem; font-weight: 600; } .ds-links a { color: #3d434a; text-decoration: none; text-underline-offset: 6px; } .ds-links a:hover { color: #16191d; text-decoration: underline; text-decoration-color: #d93025; text-decoration-thickness: 2.5px; } .ds-nav-cta { margin-left: auto; display: inline-flex; align-items: center; height: 40px; padding: 0 15px; border-radius: 8px; background: #1f4fd1; color: #fff; font-size: 0.9rem; font-weight: 700; text-decoration: none; } .ds-nav-cta:hover { background: #1a43b5; } .ds-links a:focus-visible, .ds-nav-cta:focus-visible { outline: 2.5px solid #1f4fd1; outline-offset: 3px; }"
     },
     {
-      "name": "Chips and Tier Scores",
-      "kind": "chip",
-      "refersTo": "score-hot",
-      "description": "Filter chips and the tier score pills; data colour only for tiers.",
-      "html": "<div class=\"ds-row\"><span class=\"ds-chip\" data-active=\"true\">Theo điểm</span><span class=\"ds-chip\">Của tôi</span><span class=\"ds-score\" data-tier=\"hot\">89</span><span class=\"ds-score\" data-tier=\"warm\">68</span><span class=\"ds-score\" data-tier=\"cold\">41</span></div>",
-      "css": ".ds-row { display: flex; gap: 8px; align-items: center; font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 7px; border: 1px solid #E4E6EE; background: #fff; font-size: 0.78rem; font-weight: 500; color: #4B5068; } .ds-chip[data-active='true'] { background: #0B0D1F; border-color: #0B0D1F; color: #fff; } .ds-score { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; font-variant-numeric: tabular-nums; } .ds-score::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; } .ds-score[data-tier='hot'] { background: #FDEEEE; color: #B8282D; } .ds-score[data-tier='warm'] { background: #FDF3E2; color: #8F5600; } .ds-score[data-tier='cold'] { background: #EFF0F6; color: #4F5675; }"
-    },
-    {
-      "name": "Bento Tile",
-      "kind": "card",
-      "refersTo": "tile",
-      "description": "Feature tile: text on top, product vignette centred vertically on an edge-bleeding panel tint below (no card in card).",
-      "html": "<article class=\"ds-tile\"><div class=\"ds-tile-text\"><h3>Học phí và công nợ</h3><p>Biết ngay ai còn nợ và khoản nào sắp đến hạn.</p></div><div class=\"ds-tile-art\"><div class=\"ds-ledger\"><span>Đã thu</span><b>4.500.000 đ</b></div><div class=\"ds-bar\"><span></span></div></div></article>",
-      "css": ".ds-tile { --pad: 28px; display: flex; flex-direction: column; gap: 20px; max-width: 420px; padding: var(--pad); background: #fff; border: 1px solid #E4E6EE; border-radius: 18px; box-shadow: 0 1px 2px rgb(11 13 31 / 6%); overflow: hidden; font-family: 'Be Vietnam Pro', system-ui, sans-serif; transition: border-color 200ms cubic-bezier(0.16,1,0.3,1), box-shadow 240ms cubic-bezier(0.16,1,0.3,1); } .ds-tile:hover { border-color: #D3D6E2; box-shadow: 0 1px 2px rgb(11 13 31 / 6%), 0 18px 40px -18px rgb(11 13 31 / 28%); } .ds-tile h3 { margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.015em; color: #0B0D1F; text-wrap: balance; } .ds-tile p { margin: 0; color: #4B5068; font-size: 0.95rem; line-height: 1.6; } .ds-tile-art { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; margin: 4px calc(var(--pad) * -1) calc(var(--pad) * -1); padding: 24px var(--pad) var(--pad); background: #F5F6FA; border-top: 1px solid #E4E6EE; gap: 12px; font-size: 0.86rem; } .ds-ledger { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; } .ds-bar { height: 8px; border-radius: 4px; background: #E4E6EE; overflow: hidden; } .ds-bar span { display: block; width: 50%; height: 100%; background: #1F9D63; }"
-    },
-    {
-      "name": "Pricing Plan",
-      "kind": "card",
-      "refersTo": "plan",
-      "description": "Plan card; the featured plan takes a 2px indigo border and card lift.",
-      "html": "<div class=\"ds-plan\" data-featured=\"true\"><div class=\"ds-plan-name\">Pro <span class=\"ds-badge\">Phổ biến</span></div><div class=\"ds-price\"><strong>790.000</strong><span>đ / tháng</span></div><button class=\"ds-plan-btn\">Dùng thử 14 ngày</button></div>",
-      "css": ".ds-plan { display: flex; flex-direction: column; gap: 24px; max-width: 340px; padding: 32px; border-radius: 18px; border: 1px solid #E4E6EE; background: #fff; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #0B0D1F; } .ds-plan[data-featured='true'] { border: 2px solid #5051D9; box-shadow: 0 1px 2px rgb(11 13 31 / 6%), 0 18px 40px -18px rgb(11 13 31 / 28%); } .ds-plan-name { display: flex; justify-content: space-between; align-items: center; font-size: 1.2rem; font-weight: 700; } .ds-badge { font-size: 0.75rem; font-weight: 600; color: #3536A6; background: #EFEFFD; padding: 3px 9px; border-radius: 6px; } .ds-price { display: flex; align-items: baseline; gap: 6px; } .ds-price strong { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; } .ds-price span { color: #61677F; font-size: 0.9rem; } .ds-plan-btn { height: 48px; border-radius: 10px; border: 0; background: #5051D9; color: #fff; font: inherit; font-weight: 600; cursor: pointer; } .ds-plan-btn:hover { background: #4142C2; } .ds-plan-btn:focus-visible { outline: 2px solid #5051D9; outline-offset: 3px; }"
-    },
-    {
-      "name": "Scoring Simulator (light panel)",
+      "name": "Call Slip with Magnet and Red Circle",
       "kind": "custom",
-      "refersTo": "simulator",
-      "description": "White panel on the light indigo band: segmented picker, tier pill, switch, factor rows and the indigo-50 suggestion well.",
-      "html": "<div class=\"ds-band\"><div class=\"ds-sim\"><div class=\"ds-sim-top\"><div class=\"ds-seg\"><button aria-pressed=\"true\">Khách nóng</button><button aria-pressed=\"false\">Khách ấm</button><button aria-pressed=\"false\">Khách lạnh</button></div><span class=\"ds-tier\">Ưu tiên cao</span></div><div class=\"ds-sim-body\"><div class=\"ds-factor\" data-sign=\"pos\">Đã làm bài test <em>+12</em></div><div class=\"ds-factor\" data-sign=\"neg\">Chưa phản hồi 5 ngày <em>-8</em></div><div class=\"ds-action\"><span>Gợi ý tiếp theo</span><p>Gọi lại trong hôm nay để chốt lịch học thử.</p><button class=\"ds-task\">Tạo nhiệm vụ</button></div><button class=\"ds-switch\" role=\"switch\" aria-checked=\"true\" aria-label=\"Đã làm bài test\"></button></div></div></div>",
-      "css": ".ds-band { background: #EFEFFD; padding: 24px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-sim { background: #fff; border: 1px solid #E4E6EE; border-radius: 18px; overflow: hidden; color: #0B0D1F; font-size: 0.9rem; box-shadow: 0 1px 2px rgb(11 13 31 / 6%), 0 18px 40px -18px rgb(11 13 31 / 28%); } .ds-sim-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 20px; border-bottom: 1px solid #E4E6EE; } .ds-seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 11px; background: #F5F6FA; } .ds-seg button { height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #4B5068; font: inherit; font-size: 0.86rem; font-weight: 500; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1), color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-seg button:hover { color: #0B0D1F; } .ds-seg button[aria-pressed='true'] { background: #fff; color: #0B0D1F; font-weight: 600; box-shadow: 0 1px 2px rgb(11 13 31 / 6%), 0 0 0 1px #E4E6EE; } .ds-tier { font-size: 0.8rem; font-weight: 600; padding: 4px 10px; border-radius: 7px; background: #FDEEEE; color: #B8282D; } .ds-sim-body { padding: 24px; display: grid; gap: 16px; } .ds-factor { display: flex; gap: 10px; padding: 12px 2px; border-bottom: 1px solid #E4E6EE; font-size: 0.88rem; } .ds-factor em { margin-left: auto; font-style: normal; font-size: 0.76rem; font-weight: 600; } .ds-factor[data-sign='pos'] em { color: #157049; } .ds-factor[data-sign='neg'] em { color: #B8282D; } .ds-action { border-radius: 12px; padding: 16px; background: #EFEFFD; display: grid; gap: 12px; } .ds-action span { font-size: 0.8rem; font-weight: 600; color: #3536A6; } .ds-action p { margin: 0; font-size: 0.9rem; line-height: 1.6; } .ds-task { justify-self: start; height: 38px; padding: 0 14px; border: 0; border-radius: 9px; background: #5051D9; color: #fff; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgb(20 18 80 / 30%), inset 0 1px 0 rgb(255 255 255 / 14%); } .ds-task:hover { background: #4142C2; } .ds-switch { position: relative; width: 44px; height: 26px; border: 0; border-radius: 13px; background: #D3D6E2; cursor: pointer; transition: background-color 200ms cubic-bezier(0.16,1,0.3,1); } .ds-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(11 13 31 / 25%); transition: transform 240ms cubic-bezier(0.16,1,0.3,1); } .ds-switch[aria-checked='true'] { background: #1F9D63; } .ds-switch[aria-checked='true']::after { transform: translateX(18px); } .ds-seg button:focus-visible, .ds-switch:focus-visible, .ds-task:focus-visible { outline: 2px solid #5051D9; outline-offset: 3px; }"
+      "refersTo": "slip",
+      "description": "A printed call slip pinned by a tier-coloured magnet; the top slip is circled in red marker.",
+      "html": "<div class=\"ds-board\"><span class=\"ds-hand-title\">Hôm nay cần gọi</span><div class=\"ds-slip\"><span class=\"ds-magnet\"></span><span class=\"ds-rank\">1</span><span class=\"ds-person\"><b>Nguyễn Mai Anh</b><small>IELTS 6.5 · Facebook</small><em>Đã làm bài test online</em></span><span class=\"ds-score\"><b>89</b><small>Nóng</small></span><svg class=\"ds-ring\" viewBox=\"0 0 200 100\" preserveAspectRatio=\"none\"><path d=\"M118 7 C 62 1, 10 16, 6 49 C 2 84, 66 97, 120 94 C 172 91, 197 70, 194 45 C 191 19, 150 4, 92 11\" fill=\"none\" stroke=\"#d93025\" stroke-width=\"4\" stroke-linecap=\"round\"/></svg></div></div>",
+      "css": ".ds-board { background: #eef1f2; padding: 28px 32px; max-width: 460px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-hand-title { display: block; margin-bottom: 20px; font-family: 'Pangolin', cursive; font-size: 1.9rem; line-height: 1; color: #d93025; text-transform: uppercase; } .ds-slip { position: relative; display: grid; grid-template-columns: 26px minmax(0,1fr) auto; gap: 14px; align-items: center; padding: 14px 18px 14px 16px; background: #fff; border-radius: 1px; box-shadow: 0 1px 1px rgb(20 24 28 / 9%), 0 14px 24px -14px rgb(20 24 28 / 34%); rotate: -1.1deg; transition: box-shadow 240ms cubic-bezier(0.16,1,0.3,1); } .ds-slip:hover { box-shadow: 0 2px 2px rgb(20 24 28 / 9%), 0 22px 34px -16px rgb(20 24 28 / 38%); } .ds-magnet { position: absolute; top: -8px; left: 18px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 60%), transparent 36%), #d93025; box-shadow: 0 2px 3px rgb(20 24 28 / 38%), inset 0 -2px 3px rgb(0 0 0 / 22%); } .ds-rank { font-family: 'Pangolin', cursive; font-size: 1.4rem; color: #5b636b; text-align: center; } .ds-person { display: grid; gap: 1px; min-width: 0; } .ds-person b { font-weight: 700; color: #16191d; } .ds-person small { font-size: 0.8rem; color: #5b636b; } .ds-person em { justify-self: start; margin-top: 5px; padding: 2px 8px; border-radius: 4px; background: #f1f3f2; font-style: normal; font-size: 0.76rem; font-weight: 500; color: #3d434a; } .ds-score { display: grid; justify-items: end; line-height: 1; color: #b3261e; } .ds-score b { font-family: 'Bricolage Grotesque', sans-serif; font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; } .ds-score small { margin-top: 4px; font-size: 0.72rem; font-weight: 700; } .ds-ring { position: absolute; left: -16px; top: -13px; width: calc(100% + 32px); height: calc(100% + 26px); overflow: visible; pointer-events: none; }"
     },
     {
-      "name": "Real Screenshot Frame",
+      "name": "Pinned Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "A printed centre sheet: magnet on top, text block, vignette below a dashed rule; no border, paper shadow only.",
+      "html": "<article class=\"ds-sheet\"><span class=\"ds-sheet-magnet\"></span><div class=\"ds-sheet-text\"><h3>Học phí và công nợ</h3><p>Biết ngay ai còn nợ và khoản nào sắp đến hạn.</p></div><div class=\"ds-sheet-art\"><div class=\"ds-ledger\"><span>Đã thu</span><b>4.500.000 đ</b></div><div class=\"ds-bar\"><span></span></div></div></article>",
+      "css": ".ds-sheet { --pad: 28px; position: relative; display: flex; flex-direction: column; gap: 20px; max-width: 420px; padding: var(--pad); background: #fff; border-radius: 1px; box-shadow: 0 1px 1px rgb(20 24 28 / 9%), 0 14px 24px -14px rgb(20 24 28 / 34%); rotate: -0.7deg; font-family: 'Be Vietnam Pro', system-ui, sans-serif; transition: box-shadow 240ms cubic-bezier(0.16,1,0.3,1); } .ds-sheet:hover { box-shadow: 0 2px 2px rgb(20 24 28 / 9%), 0 22px 34px -16px rgb(20 24 28 / 38%); } .ds-sheet-magnet { position: absolute; top: -10px; left: 50%; translate: -50% 0; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 60%), transparent 36%), #1f4fd1; box-shadow: 0 2px 3px rgb(20 24 28 / 38%), inset 0 -2px 3px rgb(0 0 0 / 22%); } .ds-sheet h3 { margin: 0 0 8px; font-family: 'Bricolage Grotesque', 'Be Vietnam Pro', sans-serif; font-size: 1.3rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.015em; color: #16191d; } .ds-sheet p { margin: 0; color: #3d434a; font-size: 0.95rem; line-height: 1.6; } .ds-sheet-art { display: grid; gap: 12px; margin: 4px calc(var(--pad) * -1) calc(var(--pad) * -1); padding: 22px var(--pad) var(--pad); border-top: 1px dashed #cbd1ce; font-size: 0.86rem; } .ds-ledger { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; } .ds-bar { height: 8px; border-radius: 4px; background: #e1e5e3; overflow: hidden; } .ds-bar span { display: block; width: 50%; height: 100%; background: #138a4b; }"
+    },
+    {
+      "name": "Plan Sheet (featured)",
+      "kind": "card",
+      "refersTo": "price-sheet",
+      "description": "Featured pricing sheet: marker-blue ring, lifted paper, red-circled Pangolin 'Đề xuất'.",
+      "html": "<div class=\"ds-plan\"><div class=\"ds-plan-name\">Pro <span class=\"ds-badge\">Đề xuất<svg viewBox=\"0 0 200 100\" preserveAspectRatio=\"none\"><path d=\"M118 7 C 62 1, 10 16, 6 49 C 2 84, 66 97, 120 94 C 172 91, 197 70, 194 45 C 191 19, 150 4, 92 11\" fill=\"none\" stroke=\"#d93025\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg></span></div><div class=\"ds-price\"><strong>790.000</strong><span>đ / tháng</span></div><button class=\"ds-plan-btn\">Dùng thử gói Pro</button></div>",
+      "css": ".ds-plan { display: flex; flex-direction: column; gap: 24px; max-width: 340px; padding: 34px 32px 32px; border-radius: 1px; background: #fff; box-shadow: 0 2px 2px rgb(20 24 28 / 9%), 0 22px 34px -16px rgb(20 24 28 / 38%), 0 0 0 2px #1f4fd1; rotate: 0.3deg; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #16191d; } .ds-plan-name { display: flex; justify-content: space-between; align-items: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; } .ds-badge { position: relative; padding: 2px 10px; font-family: 'Pangolin', cursive; font-size: 1.15rem; font-weight: 400; letter-spacing: 0; color: #b3261e; } .ds-badge svg { position: absolute; left: -6px; top: -6px; width: calc(100% + 12px); height: calc(100% + 12px); overflow: visible; } .ds-price { display: flex; align-items: baseline; gap: 6px; } .ds-price strong { font-family: 'Bricolage Grotesque', sans-serif; font-size: 2.7rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; } .ds-price span { color: #5b636b; font-size: 0.9rem; } .ds-plan-btn { height: 50px; border-radius: 9px; border: 0; background: #1f4fd1; color: #fff; font: inherit; font-weight: 700; cursor: pointer; } .ds-plan-btn:hover { background: #1a43b5; } .ds-plan-btn:focus-visible { outline: 2.5px solid #1f4fd1; outline-offset: 3px; }"
+    },
+    {
+      "name": "Step with Marker-Circled Number",
       "kind": "custom",
-      "refersTo": "screenshot-frame",
-      "description": "The page's only raster: a real demo capture in a 14px frame with a thin browser bar naming the route.",
-      "html": "<figure class=\"ds-shot\"><div class=\"ds-shot-bar\"><span class=\"ds-shot-url\">smartedu.vn/demo/ai/predictions</span></div><div class=\"ds-shot-img\">Real capture of the demo screen</div></figure>",
-      "css": ".ds-shot { margin: 0; max-width: 560px; border-radius: 14px; overflow: hidden; background: #fff; border: 1px solid #D3D6E2; box-shadow: 0 2px 4px rgb(11 13 31 / 6%), 0 40px 80px -32px rgb(20 18 80 / 45%); font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-shot-bar { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid #E4E6EE; background: #F5F6FA; font-size: 0.76rem; color: #61677F; } .ds-shot-url { flex: 1; min-width: 0; padding: 4px 10px; border-radius: 6px; background: #fff; border: 1px solid #E4E6EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-shot-img { aspect-ratio: 16 / 10; display: grid; place-items: center; color: #61677F; font-size: 0.86rem; background: #fff; }"
+      "refersTo": "step-chip",
+      "description": "A Pangolin step number circled in blue marker, title, body and a small paper chip.",
+      "html": "<div class=\"ds-step\"><span class=\"ds-num\">1<svg viewBox=\"0 0 200 100\" preserveAspectRatio=\"none\"><path d=\"M118 7 C 62 1, 10 16, 6 49 C 2 84, 66 97, 120 94 C 172 91, 197 70, 194 45 C 191 19, 150 4, 92 11\" fill=\"none\" stroke=\"#1f4fd1\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg></span><h3>Đăng ký không gian riêng</h3><p>Trung tâm có địa chỉ web riêng ngay sau khi đăng ký.</p><span class=\"ds-chip\">tentrungtam.smartedu.vn</span></div>",
+      "css": ".ds-step { display: grid; gap: 12px; max-width: 320px; padding: 24px; background: #eef1f2; font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-num { position: relative; display: grid; place-items: center; width: 58px; height: 52px; margin-bottom: 6px; font-family: 'Pangolin', cursive; font-size: 1.9rem; line-height: 1; color: #1f4fd1; } .ds-num svg { position: absolute; left: -4px; top: -3px; width: calc(100% + 8px); height: calc(100% + 6px); overflow: visible; } .ds-step h3 { margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.015em; color: #16191d; } .ds-step p { margin: 0; color: #3d434a; line-height: 1.6; } .ds-chip { justify-self: start; display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: 1px; background: #fff; box-shadow: 0 1px 1px rgb(20 24 28 / 9%), 0 6px 12px -8px rgb(20 24 28 / 30%); font-size: 0.86rem; font-weight: 600; color: #22272c; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Modal form field: line-strong border, marker-blue focus ring, panel affix.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Địa chỉ trung tâm <i>*</i></span><span class=\"ds-affix\"><input class=\"ds-input\" placeholder=\"tentrungtam\"><span class=\"ds-tail\">.smartedu.vn</span></span></label>",
+      "css": ".ds-field { display: grid; gap: 6px; max-width: 380px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; } .ds-label { font-size: 0.86rem; font-weight: 600; color: #16191d; } .ds-label i { font-style: normal; color: #b3261e; } .ds-affix { display: flex; } .ds-input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 1px solid #cbd1ce; border-right: 0; border-radius: 10px 0 0 10px; background: #fff; font: inherit; font-size: 0.95rem; color: #16191d; transition: border-color 160ms cubic-bezier(0.16,1,0.3,1), box-shadow 160ms cubic-bezier(0.16,1,0.3,1); } .ds-input::placeholder { color: #8c939a; } .ds-input:hover { border-color: #aab1b6; } .ds-input:focus-visible { outline: none; border-color: #1f4fd1; box-shadow: 0 0 0 3px rgb(31 79 209 / 20%); } .ds-tail { display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid #cbd1ce; border-radius: 0 10px 10px 0; background: #f1f3f2; font-size: 0.88rem; color: #5b636b; }"
     }
   ],
   "narrative": {
-    "northStar": "The Working Product, Shown Large",
-    "overview": "The category-standard SaaS landing played straight at Stripe and Attio finish. One product, shown working, at large scale: the hero is not an illustration or a gradient field but a ranked call list (\"Hôm nay cần gọi\") rendered as authored product UI, re-ranking live as sample leads arrive. Every other section repeats the move at a smaller size: the scoring simulator as a white panel on a light indigo band, followed by one real screenshot of the demo, bento tiles whose lower half is a slice of the real screen, a pricing grid, a plain FAQ.\n\nThe ground is white with a cool panel tint; the brand indigo is committed at page scale rather than sprinkled (primary actions, the full-bleed field the hero panel lands on, the closing CTA band), with one flat light-indigo band carrying the AI section. There is no dark band: the page moves between white, cool panel, light indigo and full indigo only. Saturated colour beyond indigo is reserved for data: hot, warm, cold and paid each mean exactly one thing. Type is a single family, Be Vietnam Pro, heavy and tightly tracked for the hero and the closing call, a step lighter (700) for section heads, and plain for reading. Depth is hairline borders plus soft, offset-down shadows; nothing glows.\n\nThe world explicitly refuses the template's AI tells: gradient text, violet glow fields, pill kickers over headings, emoji, and numbered equal-card rows. Every authored product vignette is labelled as an illustration and every name and number in it is sample data; the one raster on the page is a real capture of the demo, never a mockup.",
+    "northStar": "Bảng trắng phòng tư vấn (the consulting-room whiteboard)",
+    "overview": "The page is one object: the whiteboard in a language centre's consulting room at the 8 a.m. briefing, where the day's calls get written up, except SmartEdu has already written the list. A grey wall holds an enamel board in a brushed aluminium frame; the nav runs along the board's top edge, a marker tray with three pens and an eraser closes its bottom edge, and the footer sits on the wall beneath. Faint erased-marker ghosting and soft erased streaks between zones are the only texture on the enamel.\n\nProduct content is printed: white paper slips and sheets, held up by round coloured magnets, each tilted by about a degree as a hand would pin it. Marker strokes, drawn as SVG paths that write themselves on, annotate the print: a red circle round the top lead, a red underline under one phrase, a green tick on a finished row, a blue ring round each step number. Pangolin marker writing appears only where a person would write on a board: the \"Hôm nay cần gọi\" heading, a note, ranks, step numbers, a \"Đề xuất\" tag, the lost-week story. Headlines are Bricolage Grotesque, set heavy like printed title cards; everything else reads in Be Vietnam Pro.\n\nColour comes from markers. Blue is for actions and emphasis, red for priority circles and losses, green for done and booked, black for ink. The lead-tier and money vocabulary (hot, warm, cold, paid) still encodes data on the printed sheets; hot shares the red marker's hue and paid shares the green marker's, so a tier and its marker mean the same thing. The world refuses the white-SaaS template it replaced (indigo bands, soft cards, a product window on a gradient field) and its predictable opposites (dark neon AI, cream editorial).",
     "keyCharacteristics": [
-      "White ground, cool panel #F5F6FA bands, one light indigo band and full indigo bands for emphasis; no dark band.",
-      "One brand hue (indigo) at page scale; four data hues used only for data.",
-      "Be Vietnam Pro 800 display at negative tracking (capped near 68px), 700 section heads (capped near 44px), tabular numerals for every figure.",
-      "Authored product UI as the imagery, plus exactly one real demo screenshot; no photography, no stock, no generated art.",
-      "Hairline 1px borders, 12–18px radii, soft offset shadows.",
-      "Motion that explains (re-rank, tilt-to-flat, line reveals), always with a static path."
+      "One board: grey wall #cdd3ce, enamel #eef1f2, a 13px aluminium frame drawn with stacked rings, a marker tray at the foot; footer on the wall.",
+      "Printed paper (1px corners, paper shadows, ±1.2° tilt) held by 22px magnets carries all product content.",
+      "Self-drawing SVG marker strokes (circle, underline, arrow, tick) annotate sparingly; Pangolin only for marker writing.",
+      "Bricolage Grotesque 800 headlines, Be Vietnam Pro body and UI, tabular numerals for every figure.",
+      "Marker colour does the colour work: blue acts, red flags, green confirms; tier colours encode data only.",
+      "Motion that writes and pins (stroke draw-on, live re-rank of the slips, line reveals), always with a static path."
     ],
     "rules": [
-      {
-        "name": "The Data-Only Colour Rule",
-        "body": "Hot, warm, cold and paid never decorate. If a colour other than indigo, ink or neutrals appears, it must encode a tier or a money/attendance state.",
-        "section": "colors"
-      },
-      {
-        "name": "The Committed Indigo Rule",
-        "body": "Indigo appears at full strength at full-bleed scale (hero field, CTA band) or on actions. Its only wash is the flat indigo-50 band that carries the AI section; never a gradient, never a tint fading behind content.",
-        "section": "colors"
-      },
-      {
-        "name": "The Tabular Figure Rule",
-        "body": "Every score, price, count, time and grade uses tabular numerals so live changes never jitter.",
-        "section": "typography"
-      },
-      {
-        "name": "The Two-Line Headline Rule",
-        "body": "Section headlines are authored as two explicit lines and revealed line by line; they are statements, not kickers plus titles.",
-        "section": "typography"
-      },
-      {
-        "name": "The Flat Until Touched Rule",
-        "body": "Tiles rest at hairline lift and gain card lift only on hover; the border firms at the same time.",
-        "section": "elevation"
-      },
-      {
-        "name": "The No Card In Card Rule",
-        "body": "A vignette inside a tile is not a second bordered card: it sits on the panel tint, bleeding to the tile's bottom and side edges, separated by a single top hairline.",
-        "section": "elevation"
-      }
+      { "name": "The Marker Meaning Rule", "body": "Blue acts or emphasises, red flags a priority or a loss, green confirms something done or booked, black is plain ink. A marker colour used for anything else is wrong.", "section": "colors" },
+      { "name": "The Data-Only Tier Rule", "body": "Hot, warm, cold and paid never decorate. On printed sheets a non-neutral colour other than marker blue must encode a tier, a money state, attendance or a form state.", "section": "colors" },
+      { "name": "The Magnet Exception", "body": "Magnets come in red, blue, green, yellow and black and carry no meaning, except on the hero call slips, where a slip's magnet follows its tier (hot red, warm yellow, cold blue).", "section": "colors" },
+      { "name": "The Marker Writing Rule", "body": "Pangolin is reserved for what a person would write on the board with a marker: headings over pinned lists, notes, ranks, step numbers, tags, the lost-week story. It never sets body copy, buttons, form fields or printed product UI.", "section": "typography" },
+      { "name": "The Tabular Figure Rule", "body": "Every score, price, count, time and grade uses tabular numerals so live changes never jitter.", "section": "typography" },
+      { "name": "The Two-Line Headline Rule", "body": "Section headlines are authored as explicit lines and revealed line by line; they stand alone, with no kicker above them.", "section": "typography" },
+      { "name": "The Hand-Pinned Rule", "body": "Every printed sheet tilts between -1.2° and +1.2° (with a few px of offset) by an nth-child pattern, as if pinned by hand. Never more, and never on text written straight on the board.", "section": "elevation" },
+      { "name": "The Lift Not Border Rule", "body": "A sheet is separated from the board by paper shadow, never by a border. Hover lifts a sheet to the lifted paper shadow; nothing glows.", "section": "elevation" }
     ],
     "dos": [
       "Do keep all landing styles inside `.se-landing` as plain, unlayered CSS using the `--lp-*` properties, so production builds render them regardless of the app's Tailwind and Ant Design layer order.",
-      "Do show the product itself as the imagery: authored UI vignettes, labelled \"Minh họa\", populated with sample data.",
+      "Do put product content on printed paper held by magnets, tilted within ±1.2°, and write on the board only what a person would write with a marker.",
+      "Do keep marker strokes sparing: one marked phrase per headline (hero and closing call only), one red circle per list or vignette, ticks only on finished rows.",
+      "Do use marker blue for actions and emphasis, red for priority circles and losses, green for done and booked.",
+      "Do reserve hot, warm, cold and paid for lead tiers and money, attendance or form states.",
+      "Do label sample content as sample: the call list's \"Minh họa · dữ liệu mẫu\", the simulator's sample note, the AI and pricing fine print.",
       "Do make every marketing screenshot a real capture of the running demo with sample data, its origin recorded in a `.json` beside the file, and link it to the screen it shows.",
-      "Do reserve hot, warm, cold and paid for lead tiers and money or attendance states.",
       "Do use tabular numerals for every number that can change.",
-      "Do give every motion a final static state under reduced motion and `?motion=off`.",
-      "Do set bento vignettes on the panel tint bleeding to the tile's bottom and side edges, centred vertically in the space it fills.",
-      "Do snap new product-UI text to a recorded step (0.72, 0.8, 0.86 or 0.875rem). Existing per-element values outside the ramp are recorded exceptions, not steps: 0.74/0.75/0.76/0.78rem (fact labels, slots, avatars, reasons, badges, risk tag, roles, chips, meta, shot bar), 0.82/0.84/0.85/0.88rem (app subtitle, done tag, toggle and import rows, rank and score, factor rows, URL bar, footer), 0.9/0.92/0.94/0.95rem (small button, hero note, plan list, tile link, nav links, tile text, sources label).",
-      "Do treat these radii as recorded exceptions, not steps: 2px (selected-row outline), 5px (attendance dots), 11px (segmented track), 14px (screenshot frame)."
+      "Do give every stroke and entrance a final static state under reduced motion and `?motion=off`."
     ],
     "donts": [
-      "Don't apply these tokens, fonts, bands or components to the logged-in Ant Design + Tailwind app; it has its own system.",
+      "Don't apply these tokens, fonts, the frame, magnets or marker strokes to the logged-in Ant Design + Tailwind app; it has its own system.",
+      "Don't set Pangolin on body copy, buttons, form fields or printed product UI.",
       "Don't pass off a mockup, composite or generated image as a screenshot of the product.",
-      "Don't use gradient text, violet glow fields, or coloured halo shadows.",
-      "Don't put pill kickers or eyebrows above headlines; the headline stands alone.",
-      "Don't use emoji, or rows of numbered equal cards.",
-      "Don't nest a bordered card inside a tile.",
-      "Don't invent customers, testimonials, partner logos, results metrics or model accuracy anywhere in the world's imagery."
+      "Don't invent customers, testimonials, partner logos, results metrics or model accuracy anywhere in the world's imagery.",
+      "Don't use gradient text or gradient fields behind content; gradients only model the board's physical materials.",
+      "Don't bring back the replaced world's indigo bands, soft bordered cards or a product window on a coloured field.",
+      "Don't put kickers or eyebrows above headlines; the headline stands alone.",
+      "Don't use emoji, or rows of numbered equal cards outside the three ordered steps."
     ]
   }
 }
