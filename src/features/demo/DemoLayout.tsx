@@ -3,6 +3,7 @@ import { Alert, Avatar, Button, Drawer, Grid, Input, Layout, Menu, Modal, Space,
 import { BookOutlined, CustomerServiceOutlined, DashboardOutlined, DollarOutlined, HomeOutlined, MenuFoldOutlined, MenuUnfoldOutlined, QuestionCircleOutlined, ReloadOutlined, RobotOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { createDemoState, demoReducer, type DemoAction, type DemoState } from './demoData';
+import { BrandMark } from '../../shared/components/BrandMark';
 import './demo.css';
 
 const DemoContext = createContext<{state:DemoState;dispatch:Dispatch<DemoAction>} | null>(null);
@@ -29,7 +30,7 @@ export function DemoLayout() {
   ];
   const selected=location.pathname.includes('/crm/')?'/demo/crm/leads':location.pathname.includes('/lms/students')?'/demo/lms/students':location.pathname.includes('/lms/classes')?'/demo/lms/classes':location.pathname;
   const reset=()=>Modal.confirm({title:'Đặt lại dữ liệu mẫu?',content:'Các thay đổi trong phiên demo sẽ được xóa và bộ dữ liệu ban đầu sẽ được khôi phục.',okText:'Đặt lại',cancelText:'Giữ lại',onOk:()=>{dispatch({type:'reset',state:createDemoState()});setRevision(value=>value+1);}});
-  const menu=<><div className="sd-sidebar-brand">{collapsed&&!mobile?'SE':'SmartEdu CRM'}<small>{(!collapsed||mobile)&&'TRUNG TÂM ÁNH DƯƠNG · DEMO'}</small></div><Menu theme="dark" mode="inline" selectedKeys={[selected]} defaultOpenKeys={['crm','lms','finance','ai']} items={menuItems} onClick={({key})=>navigate(key)}/><div className="sd-sidebar-footer">Dữ liệu mẫu · Không gian trải nghiệm</div></>;
+  const menu=<><div className="sd-sidebar-brand"><span className="sd-brand-row"><BrandMark size={collapsed&&!mobile?34:28} title={collapsed&&!mobile?'SmartEdu CRM':undefined}/>{!(collapsed&&!mobile)&&'SmartEdu CRM'}</span><small>{(!collapsed||mobile)&&'TRUNG TÂM ÁNH DƯƠNG · DEMO'}</small></div><Menu theme="dark" mode="inline" selectedKeys={[selected]} defaultOpenKeys={['crm','lms','finance','ai']} items={menuItems} onClick={({key})=>navigate(key)}/><div className="sd-sidebar-footer">Dữ liệu mẫu · Không gian trải nghiệm</div></>;
   return <DemoContext.Provider value={{state,dispatch}}><Layout className="sd-layout" style={{minHeight:'100vh'}}>
     {!mobile&&<Layout.Sider trigger={null} collapsible collapsed={collapsed} width={248} style={{overflow:'auto',height:'100vh',position:'fixed',left:0,top:0,bottom:0,zIndex:20}}>{menu}</Layout.Sider>}
     {mobile&&<Drawer open={mobileOpen} onClose={()=>setMobileOpen(false)} placement="left" width={260} styles={{body:{padding:0,background:'#001529'}}} title="Điều hướng demo">{menu}</Drawer>}

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle2, AlertCircle, Loader2, ArrowRight, ShieldCheck, Zap, Sparkles } from 'lucide-react';
+import { X, CheckCircle2, AlertCircle, Loader2, ArrowRight, ShieldCheck, Globe } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { pricingPlans } from './landingContent';
 
@@ -118,6 +118,15 @@ export const RegisterCenterModal: React.FC<RegisterCenterModalProps> = ({
     return () => clearTimeout(timer);
   }, [subdomain]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -199,265 +208,245 @@ export const RegisterCenterModal: React.FC<RegisterCenterModalProps> = ({
     }
   };
 
+  const planReady = publicPlans.some((item) => item.code === selectedPlan);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-slate-900/70 overflow-y-auto">
-      <div className="relative w-full max-w-xl my-8 p-6 md:p-8 bg-white rounded-2xl border border-slate-200">
-        <button
-          aria-label="Đóng đăng ký"
-          onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 rounded-full hover:bg-slate-100 transition-colors"
-        >
-          <X className="w-5 h-5" />
+    <div className="lp-modal-overlay" data-lenis-prevent>
+      <div className="lp-modal" data-size="lg" role="dialog" aria-modal="true" aria-labelledby="lp-register-title">
+        <button type="button" aria-label="Đóng đăng ký" onClick={onClose} className="lp-modal-close">
+          <X size={20} />
         </button>
 
         {successData ? (
-          /* SUCCESS STATE */
-          <div className="text-center py-4">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
-              <CheckCircle2 className="w-9 h-9" />
-            </div>
-
-            <span className="inline-flex items-center text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 mb-2">
-              <Sparkles className="w-3.5 h-3.5 mr-1" />
-              Khởi tạo không gian riêng thành công
+          <div className="lp-success">
+            <span className="lp-success-mark">
+              <CheckCircle2 size={30} aria-hidden="true" />
             </span>
+            <h3 id="lp-register-title" className="lp-modal-title">{successData.tenant.name}</h3>
+            <p className="lp-modal-sub">Không gian làm việc riêng của trung tâm đã sẵn sàng.</p>
 
-            <h3 className="text-2xl font-bold text-slate-900 mb-1">{successData.tenant.name}</h3>
-            <p className="text-sm text-slate-600 mb-6">
-              Hệ thống đã khởi tạo không gian làm việc riêng cho trung tâm của bạn.
-            </p>
+            <dl className="lp-detail">
+              <div>
+                <dt>Tên miền truy cập</dt>
+                <dd className="lp-detail-accent">{successData.tenant.subdomain}.smartedu.vn</dd>
+              </div>
+              <div>
+                <dt>Tài khoản quản trị</dt>
+                <dd>{successData.admin.email}</dd>
+              </div>
+              <div>
+                <dt>Thời hạn dùng thử</dt>
+                <dd>14 ngày</dd>
+              </div>
+            </dl>
 
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left space-y-2.5 mb-6 text-sm">
-              <div className="flex justify-between items-center py-1 border-b border-slate-200">
-                <span className="text-slate-500">Tên miền truy cập:</span>
-                <span className="font-semibold text-blue-600">
-                  {successData.tenant.subdomain}.smartedu.vn
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-1 border-b border-slate-200">
-                <span className="text-slate-500">Tài khoản Quản trị:</span>
-                <span className="font-semibold text-slate-800">{successData.admin.email}</span>
-              </div>
-              <div className="flex justify-between items-center py-1">
-                <span className="text-slate-500">Thời hạn dùng thử:</span>
-                <span className="text-emerald-700 font-medium">14 ngày</span>
-              </div>
-            </div>
-
-            <button
-              onClick={handleLaunchDashboard}
-              className="w-full py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base flex items-center justify-center transition-colors"
-            >
-              Truy cập Dashboard của bạn ngay
-              <ArrowRight className="w-5 h-5 ml-2" />
+            <button type="button" onClick={handleLaunchDashboard} className="lp-btn lp-btn-primary lp-btn-block">
+              Vào trang quản trị
+              <ArrowRight size={17} aria-hidden="true" />
             </button>
-            <p className="text-xs text-slate-400 mt-3">
-              Tự động đăng nhập trực tiếp mà không cần nhập lại mật khẩu.
-            </p>
+            <p className="lp-small">Bạn được đăng nhập luôn, không cần nhập lại mật khẩu.</p>
           </div>
         ) : (
-          /* REGISTRATION FORM */
           <>
-            <div className="mb-6">
-              <div className="flex items-center space-x-2 text-xs font-semibold text-blue-600 mb-1">
-                <Zap className="w-4 h-4 text-blue-600" />
-                <span>Đăng ký trung tâm SmartEdu</span>
-              </div>
-              <h3 className="text-2xl font-bold text-slate-900">Khởi tạo trung tâm của bạn</h3>
-              <p className="text-sm text-slate-500 mt-1">
-                Điền thông tin trung tâm và tài khoản quản trị để bắt đầu.
-              </p>
+            <div className="lp-modal-head">
+              <h3 id="lp-register-title" className="lp-modal-title">Đăng ký dùng thử 14 ngày</h3>
+              <p className="lp-modal-sub">Tạo không gian riêng cho trung tâm và tài khoản quản trị để bắt đầu.</p>
             </div>
 
             {errorMessage && (
-              <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 flex items-start space-x-2 text-sm text-rose-700">
-                <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <div className="lp-alert lp-alert-top" role="alert">
+                <AlertCircle size={18} aria-hidden="true" />
                 <span>{errorMessage}</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="se-register-center-name" className="block text-xs font-semibold text-slate-700 mb-1">
-                  Tên Trung tâm Ngoại ngữ <span className="text-rose-500">*</span>
-                </label>
-                <input id="se-register-center-name"
-                  type="text"
-                  required
-                  placeholder="Ví dụ: Anh ngữ Cambridge Đà Nẵng"
-                  value={name}
-                  onChange={(e) => handleNameChange(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="se-register-subdomain" className="block text-xs font-semibold text-slate-700 mb-1">
-                  Tên miền con mong muốn <span className="text-rose-500">*</span>
-                </label>
-                <div className="relative flex rounded-lg">
-                  <input id="se-register-subdomain"
+            <form onSubmit={handleSubmit} className="lp-form">
+              <fieldset className="lp-fieldset">
+                <legend className="lp-legend">Trung tâm</legend>
+                <div className="lp-field">
+                  <label htmlFor="se-register-center-name" className="lp-label">
+                    Tên trung tâm <span className="lp-req">*</span>
+                  </label>
+                  <input
+                    id="se-register-center-name"
+                    className="lp-input"
                     type="text"
                     required
-                    placeholder="cambridge-danang"
-                    value={subdomain}
-                    onChange={(e) => setSubdomain(slugify(e.target.value))}
-                    className="w-full rounded-l-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                    autoFocus
+                    placeholder="Ví dụ: Anh ngữ Cambridge Đà Nẵng"
+                    value={name}
+                    onChange={(e) => handleNameChange(e.target.value)}
                   />
-                  <span className="inline-flex items-center px-3 rounded-r-lg border border-l-0 border-slate-300 bg-slate-100 text-slate-600 text-xs">
-                    .smartedu.vn
-                  </span>
                 </div>
 
-                <div className="mt-1 flex items-center space-x-1.5 text-xs">
-                  {isCheckingSubdomain && (
-                    <span className="text-slate-500 flex items-center">
-                      <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin" />
-                      Đang kiểm tra tên miền...
-                    </span>
-                  )}
-                  {!isCheckingSubdomain && isSubdomainAvailable === true && (
-                    <span className="text-emerald-600 flex items-center font-medium">
-                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                      Tên miền khả dụng: {subdomain}.smartedu.vn
-                    </span>
-                  )}
-                  {!isCheckingSubdomain && isSubdomainAvailable === false && (
-                    <span className="text-rose-600 flex items-center font-medium">
-                      <AlertCircle className="w-3.5 h-3.5 mr-1" />
-                      {subdomainReason || 'Tên miền đã được dùng hoặc không hợp lệ'}
-                    </span>
-                  )}
+                <div className="lp-field">
+                  <label htmlFor="se-register-subdomain" className="lp-label">
+                    Tên miền con <span className="lp-req">*</span>
+                  </label>
+                  <div className="lp-affix">
+                    <input
+                      id="se-register-subdomain"
+                      className="lp-input"
+                      type="text"
+                      required
+                      placeholder="cambridge-danang"
+                      value={subdomain}
+                      aria-describedby="se-register-subdomain-status"
+                      aria-invalid={isSubdomainAvailable === false ? true : undefined}
+                      onChange={(e) => setSubdomain(slugify(e.target.value))}
+                    />
+                    <span className="lp-affix-tail">.smartedu.vn</span>
+                  </div>
+                  <p id="se-register-subdomain-status" className="lp-hint" aria-live="polite"
+                    data-tone={isCheckingSubdomain ? undefined : isSubdomainAvailable === true ? 'ok' : isSubdomainAvailable === false ? 'bad' : undefined}>
+                    {isCheckingSubdomain && (
+                      <>
+                        <Loader2 size={14} className="lp-spin" aria-hidden="true" />
+                        Đang kiểm tra tên miền…
+                      </>
+                    )}
+                    {!isCheckingSubdomain && isSubdomainAvailable === true && (
+                      <>
+                        <CheckCircle2 size={14} aria-hidden="true" />
+                        Dùng được: {subdomain}.smartedu.vn
+                      </>
+                    )}
+                    {!isCheckingSubdomain && isSubdomainAvailable === false && (
+                      <>
+                        <AlertCircle size={14} aria-hidden="true" />
+                        {subdomainReason || 'Tên miền đã được dùng hoặc không hợp lệ'}
+                      </>
+                    )}
+                    {!isCheckingSubdomain && isSubdomainAvailable === null && 'Đây sẽ là địa chỉ nhân viên dùng để đăng nhập.'}
+                  </p>
                 </div>
-              </div>
+              </fieldset>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="se-register-admin-name" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Họ và tên Quản lý <span className="text-rose-500">*</span>
-                  </label>
-                  <input id="se-register-admin-name"
-                    type="text"
-                    required
-                    placeholder="Nguyễn Văn A"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                  />
+              <fieldset className="lp-fieldset">
+                <legend className="lp-legend">Tài khoản quản trị</legend>
+                <div className="lp-grid-2">
+                  <div className="lp-field">
+                    <label htmlFor="se-register-admin-name" className="lp-label">
+                      Họ và tên <span className="lp-req">*</span>
+                    </label>
+                    <input
+                      id="se-register-admin-name"
+                      className="lp-input"
+                      type="text"
+                      required
+                      autoComplete="name"
+                      placeholder="Nguyễn Văn A"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                    />
+                  </div>
+                  <div className="lp-field">
+                    <label htmlFor="se-register-phone" className="lp-label">
+                      Số điện thoại <span className="lp-req">*</span>
+                    </label>
+                    <input
+                      id="se-register-phone"
+                      className="lp-input"
+                      type="tel"
+                      required
+                      autoComplete="tel"
+                      placeholder="0912 345 678"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                    />
+                  </div>
+                  <div className="lp-field">
+                    <label htmlFor="se-register-email" className="lp-label">
+                      Email đăng nhập <span className="lp-req">*</span>
+                    </label>
+                    <input
+                      id="se-register-email"
+                      className="lp-input"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      placeholder="admin@trungtam.edu.vn"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                    />
+                  </div>
+                  <div className="lp-field">
+                    <label htmlFor="se-register-password" className="lp-label">
+                      Mật khẩu <span className="lp-req">*</span>
+                    </label>
+                    <input
+                      id="se-register-password"
+                      className="lp-input"
+                      type="password"
+                      required
+                      minLength={8}
+                      autoComplete="new-password"
+                      placeholder="Ít nhất 8 ký tự"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label htmlFor="se-register-phone" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Số điện thoại liên hệ <span className="text-rose-500">*</span>
-                  </label>
-                  <input id="se-register-phone"
-                    type="tel"
-                    required
-                    placeholder="0912 345 678"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                  />
-                </div>
-              </div>
+              </fieldset>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="se-register-email" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Email Quản trị (Dùng đăng nhập) <span className="text-rose-500">*</span>
-                  </label>
-                  <input id="se-register-email"
-                    type="email"
-                    required
-                    placeholder="admin@trungtam.edu.vn"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="se-register-password" className="block text-xs font-semibold text-slate-700 mb-1">
-                    Mật khẩu khởi tạo <span className="text-rose-500">*</span>
-                  </label>
-                  <input id="se-register-password"
-                    type="password"
-                    required
-                    minLength={8}
-                    placeholder="Ít nhất 8 ký tự"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-                  />
-                </div>
-              </div>
-
-              {planLoading && <p role="status" className="text-sm text-slate-500">Đang kiểm tra gói dịch vụ...</p>}
-              {planError && <p role="alert" className="text-sm text-rose-600">{planError}</p>}
-              <p className="text-xs text-slate-500">Thời gian dùng thử hiện tại: 14 ngày. Mức phí và gói khả dụng hiển thị bên dưới.</p>
-              {/* Plan Choice Cards */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-2">
-                  Chọn gói trải nghiệm dùng thử
-                </label>
-                <div className="grid grid-cols-3 gap-2.5">
+              <fieldset className="lp-fieldset">
+                <legend className="lp-legend">Gói dùng thử</legend>
+                <div className="lp-plan-pick" role="group" aria-label="Chọn gói dùng thử">
                   {(['starter', 'pro', 'enterprise'] as const).map((code) => {
                     const isSelected = selectedPlan === code;
-                    const actualPlan = publicPlans.find(item => item.code === code);
-                    const p = actualPlan ? { name: actualPlan.name, price: Number(actualPlan.price_monthly).toLocaleString('vi-VN') + ' đ/tháng' } : PLAN_MAP[code];
+                    const actualPlan = publicPlans.find((item) => item.code === code);
+                    const p = actualPlan
+                      ? { name: actualPlan.name, price: Number(actualPlan.price_monthly).toLocaleString('vi-VN') + ' đ/tháng' }
+                      : PLAN_MAP[code];
                     return (
                       <button
                         type="button"
                         key={code}
+                        className="lp-plan-opt"
                         aria-pressed={isSelected}
                         disabled={!actualPlan}
                         onClick={() => setSelectedPlan(code)}
-                        className={`p-2.5 rounded-xl text-left border text-xs transition-colors relative ${
-                          isSelected
-                            ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-600/20'
-                            : 'border-slate-200 bg-white hover:border-slate-300'
-                        }`}
                       >
-                        {code === 'pro' && (
-                          <span className="absolute -top-2 right-2 text-[10px] font-bold px-1.5 py-0.2 bg-blue-600 text-white rounded">
-                            Đề xuất
-                          </span>
-                        )}
-                        <p className={`font-bold ${isSelected ? 'text-blue-900' : 'text-slate-800'}`}>
+                        <span className="lp-plan-opt-name">
                           {p.name.split(' ')[0]}
-                        </p>
-                        <p className="text-[11px] text-slate-500 mt-0.5">{p.price.split('/')[0]}</p>
+                          {code === 'pro' && <span className="lp-plan-opt-tag">Đề xuất</span>}
+                        </span>
+                        <span className="lp-plan-opt-price">{p.price.split('/')[0]}<small>/tháng</small></span>
                       </button>
                     );
                   })}
                 </div>
-              </div>
+                {planLoading && <p role="status" className="lp-hint">Đang tải gói dịch vụ…</p>}
+                {planError && (
+                  <div className="lp-alert" data-tone="warn" role="alert">
+                    <AlertCircle size={18} aria-hidden="true" />
+                    <span>{planError} Bạn vẫn có thể mở bản demo trong lúc chờ.</span>
+                  </div>
+                )}
+                {!planLoading && !planError && <p className="lp-hint">Dùng thử 14 ngày. Giá trên là phí theo tháng của từng gói.</p>}
+              </fieldset>
 
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !isSubdomainAvailable || !publicPlans.some(item => item.code === selectedPlan)}
-                  className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Đang cấp phát không gian trung tâm...
-                    </>
-                  ) : (
-                    <>
-                      Khởi tạo trung tâm và Bắt đầu dùng thử
-                      <ArrowRight className="w-4 h-4 ml-2" />
-                    </>
-                  )}
-                </button>
-              </div>
+              <button
+                type="submit"
+                disabled={isSubmitting || !isSubdomainAvailable || !planReady}
+                className="lp-btn lp-btn-primary lp-btn-block"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={17} className="lp-spin" aria-hidden="true" />
+                    Đang tạo không gian trung tâm…
+                  </>
+                ) : (
+                  <>
+                    Bắt đầu dùng thử 14 ngày
+                    <ArrowRight size={17} aria-hidden="true" />
+                  </>
+                )}
+              </button>
 
-              <div className="flex items-center justify-center space-x-4 text-[11px] text-slate-400 pt-1">
-                <span className="flex items-center">
-                  <ShieldCheck className="w-3.5 h-3.5 mr-1 text-slate-400" />
-                  Không gian riêng cho trung tâm
-                </span>
-                <span>•</span>
-                <span>Quản lý trên trình duyệt</span>
+              <div className="lp-trust">
+                <span><ShieldCheck size={14} aria-hidden="true" /> Dữ liệu mỗi trung tâm tách biệt</span>
+                <span><Globe size={14} aria-hidden="true" /> Dùng ngay trên trình duyệt</span>
               </div>
             </form>
           </>

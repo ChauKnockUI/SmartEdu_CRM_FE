@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><title>Bảng trắng phòng tư vấn — phác thảo</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1440px;height:900px;overflow:hidden;background:#D9DCD6;font-family:"Segoe UI",system-ui,sans-serif;color:#1A1A1A}
+.board{position:absolute;inset:22px 26px 46px;border-radius:10px;background:radial-gradient(ellipse at 70% 30%,rgba(29,78,216,.05),transparent 40%),radial-gradient(ellipse at 20% 80%,rgba(0,0,0,.04),transparent 35%),#F4F6F5;border:16px solid #B8BEC4;box-shadow:inset 0 0 0 2px #E8EBEE,0 14px 30px -10px rgba(0,0,0,.35)}
+.tray{position:absolute;left:26px;right:26px;bottom:26px;height:24px;background:#A9AFB6;border-radius:0 0 8px 8px}
+.mk{position:absolute;bottom:32px;width:120px;height:16px;border-radius:8px}
+nav{position:absolute;left:80px;right:80px;top:54px;display:flex;gap:30px;font-size:15px;font-weight:600;align-items:center}
+nav b{font-size:24px;margin-right:auto}
+nav .cta{background:#1D4ED8;color:#fff;padding:10px 18px;border-radius:9px}
+h1{position:absolute;left:84px;top:170px;font-size:82px;line-height:1.04;font-weight:900;letter-spacing:-.03em;width:700px}
+h1 span{color:#1D4ED8}
+svg{position:absolute;pointer-events:none}
+.lede{position:absolute;left:84px;top:430px;width:520px;font-size:20px;line-height:1.55;color:#3A3F45}
+.btns{position:absolute;left:84px;top:560px;display:flex;gap:14px}
+.btn{height:62px;padding:0 28px;display:flex;align-items:center;font-size:22px;font-weight:800;border-radius:10px}
+.b1{background:#1D4ED8;color:#fff}.b2{border:2.5px solid #1A1A1A}
+.slips{position:absolute;left:860px;top:150px;width:470px}
+.slip{position:relative;background:#fff;margin-bottom:22px;padding:22px 26px;box-shadow:0 8px 18px -8px rgba(0,0,0,.3);display:flex;justify-content:space-between;align-items:center;font-size:26px;font-weight:800}
+.slip:nth-child(2){transform:rotate(-1.2deg)}.slip:nth-child(3){transform:rotate(.8deg)}
+.slip i{position:absolute;left:50%;top:-12px;width:26px;height:26px;border-radius:50%;box-shadow:0 3px 5px rgba(0,0,0,.3)}
+.score{font-size:40px;font-weight:900}
+.title{position:absolute;left:860px;top:96px;font-size:30px;font-weight:900;color:#E0312B}
+.note{position:absolute;left:860px;top:560px;font-size:24px;font-weight:800;color:#14874A;transform:rotate(-3deg)}
+</style></head><body>
+<div class="board"></div><div class="tray"></div>
+<span class="mk" style="left:980px;background:#1D4ED8"></span><span class="mk" style="left:1110px;background:#E0312B"></span><span class="mk" style="left:1240px;background:#14874A"></span>
+<nav><b>SmartEdu</b><span>Chấm điểm lead</span><span>Tính năng</span><span>Bảng giá</span><span>Hỏi đáp</span><span class="cta">Mở bản Demo</span></nav>
+<h1>Họp sáng xong,<br>ai cũng biết <span>gọi ai trước.</span></h1>
+<svg style="left:380px;top:338px" width="380" height="30"><path d="M4 20 C 90 6, 200 26, 374 10" stroke="#E0312B" stroke-width="7" fill="none" stroke-linecap="round"/></svg>
+<p class="lede">SmartEdu viết sẵn danh sách gọi mỗi sáng: khách xếp theo khả năng đăng ký, kèm lý do cho từng người.</p>
+<div class="btns"><span class="btn b1">Mở bản Demo →</span><span class="btn b2">Dùng thử 14 ngày</span></div>
+<div class="title">HÔM NAY CẦN GỌI</div>
+<div class="slips">
+<div class="slip"><i style="background:#E0312B"></i>Nguyễn Mai Anh<span class="score">86</span></div>
+<div class="slip"><i style="background:#1D4ED8"></i>Lê Ngọc Linh<span class="score">74</span></div>
+<div class="slip"><i style="background:#14874A"></i>Trần Minh Quân<span class="score">61</span></div>
+</div>
+<svg style="left:836px;top:126px" width="520" height="120"><ellipse cx="260" cy="60" rx="250" ry="52" stroke="#E0312B" stroke-width="5" fill="none" transform="rotate(-2 260 60)"/></svg>
+<div class="note">↑ gọi trước 10h — Thu</div>
+</body></html>

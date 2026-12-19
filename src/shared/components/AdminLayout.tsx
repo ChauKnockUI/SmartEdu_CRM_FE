@@ -25,6 +25,7 @@ import { useAuth, type UserRole } from '../contexts/AuthContext';
 import { RoleGuide } from './RoleGuide';
 import { notificationService, type NotificationItem } from '../../services/api/notification.service';
 import { activeMenuKey, type NavigationContext } from '../utils/navigation';
+import { BrandMark } from './BrandMark';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import 'dayjs/locale/vi';
@@ -319,7 +320,7 @@ export function AdminLayout() {
         style={{ overflow: 'auto', height: '100vh', position: 'fixed', left: 0, top: 0, bottom: 0, zIndex: 40 }}
       >
         <div className="crm-brand">
-          <span className="crm-brand-mark"><BookOutlined /></span>
+          <BrandMark size={30} title="SmartEdu" />
           {!collapsed && <span className="crm-brand-name">SmartEdu CRM</span>}
         </div>
         <Menu

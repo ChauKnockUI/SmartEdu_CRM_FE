@@ -4,7 +4,7 @@ export interface DemoLead {
   id: number; full_name: string; email: string; phone: string | null; course_id: number;
   assigned_to?: number; status: Stage; lead_source: string; createdAt: string;
   last_contacted: string | null; notes: string; activities: Activity[]; student_id?: number;
-  aiScore: { probability_score: number }; lost_reason?: string;
+  aiScore: { probability_score: number /* 0..100, same scale as the API */ }; lost_reason?: string;
 }
 export interface DemoStudent {
   id: number; full_name: string; email: string; class_id: number | null; lead_id?: number;
@@ -42,7 +42,7 @@ export function createDemoState(now = Date.now()): DemoState {
     assigned_to:i%4===0 ? undefined : i%2+1, status:stages[i], lead_source:i%2 ? 'referral' : 'website_organic',
     createdAt:day(-10-i), last_contacted:i%4===0 ? null : day(-i%5), notes:'Quan tâm lịch học và lộ trình phù hợp.',
     activities:[{id:1,content:'Tiếp nhận nhu cầu tìm hiểu khóa học.',created_at:day(-4)}],
-    aiScore:{probability_score:[.89,.82,.65,.48,.77,.71,.56,.36,.84,.22,.69,.51][i]},
+    aiScore:{probability_score:[89,82,65,48,77,71,56,36,84,22,69,51][i]},
   }));
   const invoices = students.map((student,i): Invoice => {
     const cls=demoClasses.find(item => item.id===student.class_id)!;
