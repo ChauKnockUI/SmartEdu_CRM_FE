@@ -1,8 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import { Check } from 'lucide-react';
 import { usePlatformAuth } from '../lib/auth';
-import { BrandMark } from '../Shell';
+import { BrandMark } from '../../shared/components/BrandMark';
 import { Button, Field } from '../ui';
 
 export function LoginPage() {
@@ -27,20 +26,9 @@ export function LoginPage() {
 
   return (
     <div className="pf pf-auth">
-      <aside className="pf-auth-side">
-        <div className="pf-brand"><BrandMark size={40} /><div><div className="pf-brand-name">SmartEdu</div><div className="pf-brand-scope">Quản trị nền tảng</div></div></div>
-        <p className="pf-auth-pitch">Mọi trung tâm, gói dịch vụ và kỳ gia hạn trong một màn hình.</p>
-        <ul className="pf-auth-points">
-          <li><Check aria-hidden />Theo dõi MRR và hạn gia hạn sắp đến</li>
-          <li><Check aria-hidden />Tạo trung tâm mới, kèm tài khoản quản trị đầu tiên</li>
-          <li><Check aria-hidden />Hỗ trợ người dùng: kích hoạt, đặt lại mật khẩu</li>
-        </ul>
-      </aside>
-      <div className="pf-auth-main">
-      <div className="pf-auth-panel">
-        <BrandMark size={36} />
-        <h1>Đăng nhập Super Admin</h1>
-        <p className="desc">Khu vực dành cho quản trị viên nền tảng SmartEdu. Phiên làm việc kéo dài 8 giờ.</p>
+      <div className="pf-brand"><BrandMark size={36} />SmartEdu</div>
+      <main className="pf-card">
+        <h1>Đăng nhập quản trị</h1>
         <form className="pf-form" onSubmit={submit}>
           {notice && !error && <p className="pf-notice" role="status">{notice}</p>}
           {error && <p className="pf-error" role="alert">{error}</p>}
@@ -52,9 +40,7 @@ export function LoginPage() {
           </Field>
           <Button variant="primary" type="submit" loading={busy} disabled={!email || !password}>Đăng nhập</Button>
         </form>
-      </div>
-      <p className="pf-auth-foot">Token của người dùng trung tâm không dùng được ở đây.</p>
-      </div>
+      </main>
     </div>
   );
 }

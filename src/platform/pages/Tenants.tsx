@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
-import { ChevronLeft, ChevronRight, Plus, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import { api, type TenantStatus } from '../lib/api';
 import { daysLabel, daysUntil, fmtDate, num, STATUS_LABEL } from '../lib/format';
 import { useDebounced, useQuery } from '../lib/useQuery';
 import { CreateTenantModal } from '../modals';
-import { Avatar, Button, Empty, ErrorBlock, Skel, StatusPill, Tabs } from '../ui';
+import { Button, Empty, ErrorBlock, Skel, StatusPill, Tabs } from '../ui';
 
 const PAGE_SIZE = 20;
 type Filter = 'all' | TenantStatus;
@@ -23,6 +23,18 @@ export function TenantsPage() {
   const debounced = useDebounced(search.trim(), 350);
   const [creating, setCreating] = useState(false);
 
+  // Phím "/" đưa con trỏ vào ô tìm
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '/' || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName) || document.querySelector('.pf-modal')) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const update = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
     for (const [k, v] of Object.entries(patch)) (v ? next.set(k, v) : next.delete(k));
@@ -35,10 +47,10 @@ export function TenantsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced]);
 
-  const stats = useQuery(() => api.stats(), []);
+  const stats = useQuery(() => api.stats(), [], { key: 'stats' });
   const list = useQuery(
     () => api.tenants({ page, limit: PAGE_SIZE, search: urlSearch || undefined, status: status === 'all' ? undefined : status }),
-    [page, urlSearch, status],
+    [], { key: `tenants:${status}:${page}:${urlSearch}` },
   );
 
   const counts = stats.data?.tenants.byStatus;
@@ -54,30 +66,20 @@ export function TenantsPage() {
 
   return (
     <div className="pf-page">
-      <div className="pf-titlerow">
-        <div>
-          <h1>Trung tâm</h1>
-          <p className="sub">Mọi trung tâm đang thuê SmartEdu, theo trạng thái và gói dịch vụ.</p>
+      <div className="pf-title">
+        <h1>Trung tâm</h1>
+        <div className="pf-search">
+          <Search aria-hidden />
+          <input ref={searchRef} type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tên hoặc subdomain" aria-label="Tìm trung tâm" />
         </div>
-        <div className="pf-actions">
-          <Button variant="primary" onClick={() => setCreating(true)}><Plus />Tạo trung tâm</Button>
-        </div>
+        <Button variant="primary" onClick={() => setCreating(true)}>Tạo trung tâm</Button>
       </div>
 
       <Tabs label="Lọc theo trạng thái" tabs={tabs} value={status} onChange={(v) => update({ status: v === 'all' ? null : v, page: null })} />
 
-      <div className="pf-toolbar">
-        <div className="pf-search inline">
-          <Search aria-hidden />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Tên hoặc subdomain" aria-label="Tìm trung tâm" style={{ paddingRight: 12 }} />
-        </div>
-        <span className="grow" />
-        <span className="total" aria-live="polite">{list.data ? `${num(total)} trung tâm` : ''}</span>
-      </div>
-
       {list.error && !list.data ? <ErrorBlock error={list.error} onRetry={list.reload} what="danh sách trung tâm" /> : (
         <>
-          <div className="pf-tablewrap" style={{ opacity: list.refreshing ? 0.6 : 1 }}>
+          <div className="pf-card pf-tablecard" style={{ opacity: list.refreshing ? 0.6 : 1 }}>
             <table className="pf-table">
               <thead>
                 <tr>
@@ -98,25 +100,22 @@ export function TenantsPage() {
                   return (
                     <tr key={t.id} className={t.status === 'closed' ? 'dim' : ''} onDoubleClick={() => nav(`/tenants/${t.id}`)}>
                       <td>
-                        <div className="ident">
-                          <Avatar name={t.name} square />
-                          <div>
-                            <Link to={`/tenants/${t.id}`}>{t.name}</Link>
-                            <span className="s">{t.subdomain}</span>
-                            <div className="show-sm"><StatusPill status={t.status} /><span className="s">{t.plan?.name ?? 'Chưa có gói'}</span></div>
-                          </div>
-                        </div>
+                        <div className="ident"><div>
+                          <Link to={`/tenants/${t.id}`}>{t.name}</Link>
+                          <span className="s">{t.subdomain}</span>
+                        </div></div>
                       </td>
+                      <td className="show-sm"><StatusPill status={t.status} /></td>
                       <td className="hide-sm">{t.plan?.name ?? <span className="muted">—</span>}</td>
                       <td className="hide-sm"><StatusPill status={t.status} /></td>
                       <td className="hide-sm hide-md">
                         {left === null ? <span className="muted">—</span> : (
-                          <span style={left < 0 ? { color: 'var(--negative)' } : undefined}>{daysLabel(left)}<span className="muted" style={{ display: 'block', fontSize: 12 }}>{fmtDate(t.trial_ends_at)}</span></span>
+                          <span className={left < 0 ? 'soon' : undefined}>{daysLabel(left)}<span className="s">{fmtDate(t.trial_ends_at)}</span></span>
                         )}
                       </td>
                       <td className="hide-sm hide-md" style={{ maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {t.contact_email ?? <span className="muted">—</span>}
-                        {t.contact_phone && <span className="muted" style={{ display: 'block', fontSize: 12 }}>{t.contact_phone}</span>}
+                        {t.contact_phone && <span className="s">{t.contact_phone}</span>}
                       </td>
                       <td className="hide-sm num">{fmtDate(t.createdAt)}</td>
                     </tr>
@@ -124,21 +123,20 @@ export function TenantsPage() {
                 })}
               </tbody>
             </table>
-          </div>
-
-          {list.data && list.data.items.length === 0 && (
+            {list.data && list.data.items.length === 0 && (
             <Empty action={(urlSearch || status !== 'all') ? <Button sm onClick={() => { setSearch(''); setParams({}, { replace: true }); }}>Xóa bộ lọc</Button> : <Button sm variant="primary" onClick={() => setCreating(true)}>Tạo trung tâm đầu tiên</Button>}>
               {urlSearch || status !== 'all' ? 'Không có trung tâm nào khớp bộ lọc.' : 'Chưa có trung tâm nào.'}
             </Empty>
-          )}
+            )}
+          </div>
 
           {list.data && total > 0 && (
             <div className="pf-pager">
-              <span>{from}–{to} trên {num(total)}</span>
-              <div>
+              <span aria-live="polite">{from}–{to} trên {num(total)}</span>
+              {total > PAGE_SIZE && <div>
                 <Button sm icon aria-label="Trang trước" disabled={page <= 1} onClick={() => update({ page: page - 1 > 1 ? String(page - 1) : null })}><ChevronLeft /></Button>
                 <Button sm icon aria-label="Trang sau" disabled={to >= total} onClick={() => update({ page: String(page + 1) })}><ChevronRight /></Button>
-              </div>
+              </div>}
             </div>
           )}
         </>

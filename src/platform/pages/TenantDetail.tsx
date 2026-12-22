@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { Ban, ChevronRight, ExternalLink, KeyRound, Pause, Pencil, Play } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { api, type Subscription, type TenantDetail, type TenantUser } from '../lib/api';
 import {
   daysLabel, daysUntil, fmtDate, fmtDateTime, num, ROLE_LABEL, SUB_STATUS_LABEL, tenantUrl, toNumber,
@@ -9,7 +9,7 @@ import { useQuery } from '../lib/useQuery';
 import { toast } from 'sonner';
 import { ChangePlanModal, ExtendModal } from '../modals';
 import {
-  act, Avatar, Button, ConfirmModal, CopyButton, Empty, ErrorBlock, Field, KebabMenu, Modal, Money, Pill, Skel, StatusPill, Switch, Tabs,
+  act, Avatar, Button, ConfirmModal, CopyButton, Empty, ErrorBlock, Field, KebabMenu, Modal, Pill, Skel, StatusPill, Switch, Tabs,
 } from '../ui';
 
 type Tab = 'overview' | 'subscriptions' | 'users';
@@ -21,20 +21,19 @@ function Meter({ used, max }: { used: number; max: number | null }) {
   const ratio = max > 0 ? used / max : 0;
   return (
     <div className={`pf-meter ${ratio > 1 ? 'over' : ratio >= 0.9 ? 'warn' : ''}`} role="img" aria-label={`${used} trên ${max}`}>
-      <span style={{ width: `${Math.min(100, ratio * 100)}%` }} />
+      <i style={{ width: `${Math.min(100, ratio * 100)}%` }} />
     </div>
   );
 }
 
 function UsageCell({ label, used, max }: { label: string; used: number; max?: number | null }) {
-  const limited = max !== undefined;
-  const unlimited = limited && max === null;
+  const limit = max ?? null;
   return (
-    <div className="pf-kpi">
-      <div className="label">{label}</div>
-      <div className="value">{num(used)}{limited && !unlimited && <span className="unit">/ {num(max)}</span>}</div>
-      {limited && !unlimited && <div className="meter"><Meter used={used} max={max!} /></div>}
-      <div className="cap">{limited ? (unlimited ? 'Gói không giới hạn' : used > max! ? 'Vượt giới hạn của gói' : `${Math.round((used / max!) * 100)}% giới hạn của gói`) : 'Không giới hạn theo gói'}</div>
+    <div className="pf-card">
+      <h2>{label}</h2>
+      <p className="pf-big">{num(used)}{limit !== null && <small>/ {num(limit)}</small>}</p>
+      <Meter used={used} max={limit} />
+      {limit !== null && used > limit && <p className="soon">Vượt giới hạn của gói</p>}
     </div>
   );
 }
@@ -68,12 +67,12 @@ function EditModal({ open, onClose, onDone, detail }: { open: boolean; onClose: 
 }
 
 /* ─── Tab: Tổng quan ────────────────────────────────────────────────────── */
-function OverviewTab({ detail, onExtend, onChangePlan }: { detail: TenantDetail; onExtend: () => void; onChangePlan: () => void }) {
+function OverviewTab({ detail, onChangePlan }: { detail: TenantDetail; onChangePlan: () => void }) {
   const { tenant: t, usage, currentSubscription: sub } = detail;
   const subLeft = sub ? daysUntil(sub.period_end) : null;
   return (
     <>
-      <section className="pf-kpis" aria-label="Mức sử dụng" style={{ marginTop: 24 }}>
+      <section className="pf-kpis" aria-label="Mức sử dụng">
         <UsageCell label="Người dùng" used={usage.users} max={usage.limits.max_users} />
         <UsageCell label="Học viên" used={usage.students} max={usage.limits.max_students} />
         <UsageCell label="Giáo viên" used={usage.teachers} />
@@ -83,18 +82,14 @@ function OverviewTab({ detail, onExtend, onChangePlan }: { detail: TenantDetail;
 
       <div className="pf-two">
         <section className="pf-card" aria-labelledby="sub-h">
-          <div className="pf-card-head">
-            <h2 id="sub-h">Đăng ký hiện tại</h2>
-            <div className="pf-actions"><Button sm variant="tonal" onClick={onExtend} disabled={t.status === 'closed'}>Gia hạn</Button><Button sm variant="tonal" onClick={onChangePlan} disabled={t.status === 'closed'}>Đổi gói</Button></div>
-          </div>
-          <div className="pf-card-body">
+          <h2 id="sub-h">Đăng ký hiện tại</h2>
             {sub ? (
               <dl className="pf-dl">
                 <dt>Gói</dt><dd>{sub.plan?.name ?? t.plan?.name ?? '—'}</dd>
                 <dt>Kỳ</dt><dd>{fmtDate(sub.period_start)} → {fmtDate(sub.period_end)}</dd>
-                <dt>Còn lại</dt><dd style={subLeft !== null && subLeft <= 7 ? { color: 'var(--negative)' } : undefined}>{daysLabel(subLeft!)}</dd>
-                <dt>Số tiền kỳ này</dt><dd>{toNumber(sub.amount) === 0 ? <span className="muted">0 ₫ (dùng thử)</span> : <Money value={toNumber(sub.amount)} />}</dd>
-                <dt>Quy đổi tháng</dt><dd>{toNumber(sub.amount) === 0 ? <span className="muted">—</span> : <><Money value={toNumber(sub.amount) / monthsOf(sub)} /><span className="unit">/ tháng</span></>}</dd>
+                <dt>Còn lại</dt><dd className={subLeft !== null && subLeft <= 7 ? 'soon' : undefined}>{daysLabel(subLeft!)}</dd>
+                <dt>Số tiền kỳ này</dt><dd>{toNumber(sub.amount) === 0 ? <span className="muted">0 ₫ (dùng thử)</span> : <>{num(toNumber(sub.amount))} ₫</>}</dd>
+                {toNumber(sub.amount) > 0 && <><dt>Quy đổi tháng</dt><dd>{num(Math.round(toNumber(sub.amount) / monthsOf(sub)))} ₫</dd></>}
               </dl>
             ) : (
               <Empty action={t.status !== 'closed' ? <Button sm variant="primary" onClick={onChangePlan}>Chọn gói</Button> : undefined}>
@@ -102,24 +97,19 @@ function OverviewTab({ detail, onExtend, onChangePlan }: { detail: TenantDetail;
               </Empty>
             )}
             {t.status === 'trial' && t.trial_ends_at && (
-              <p className="pf-info" style={{ marginTop: 16 }}>
-                Dùng thử đến <strong>{fmtDate(t.trial_ends_at)}</strong> ({daysLabel(daysUntil(t.trial_ends_at))}). Đổi sang gói trả phí để chuyển thành Đang hoạt động.
-              </p>
+              <p className="pf-info" style={{ marginTop: 10 }}>Dùng thử đến {fmtDate(t.trial_ends_at)}, {daysLabel(daysUntil(t.trial_ends_at))}</p>
             )}
-          </div>
         </section>
 
         <section className="pf-card" aria-labelledby="info-h">
-          <div className="pf-card-head"><h2 id="info-h">Thông tin</h2></div>
-          <div className="pf-card-body">
+          <h2 id="info-h">Thông tin</h2>
             <dl className="pf-dl">
-              <dt>Địa chỉ</dt><dd><a className="pf-link" href={tenantUrl(t.subdomain)} target="_blank" rel="noreferrer">{t.subdomain}.{window.location.host.replace(/^admin\./, '')}</a></dd>
+              <dt>Địa chỉ</dt><dd><a href={tenantUrl(t.subdomain)} target="_blank" rel="noreferrer">{t.subdomain}.{window.location.host.replace(/^admin\./, '')}</a></dd>
               <dt>Email liên hệ</dt><dd>{t.contact_email ?? <span className="muted">—</span>}</dd>
               <dt>Điện thoại</dt><dd>{t.contact_phone ?? <span className="muted">—</span>}</dd>
               <dt>Gói hiện tại</dt><dd>{t.plan ? `${t.plan.name} · ${num(t.plan.price_monthly)} ₫/tháng` : <span className="muted">Chưa có gói</span>}</dd>
               <dt>Ngày tạo</dt><dd>{fmtDateTime(t.createdAt)}</dd>
             </dl>
-          </div>
         </section>
       </div>
     </>
@@ -128,37 +118,37 @@ function OverviewTab({ detail, onExtend, onChangePlan }: { detail: TenantDetail;
 
 /* ─── Tab: Đăng ký ──────────────────────────────────────────────────────── */
 function SubscriptionsTab({ id, version }: { id: number; version: number }) {
-  const q = useQuery(() => api.subscriptions(id), [id, version]);
+  const q = useQuery(() => api.subscriptions(id), [version], { key: `subscriptions:${id}` });
   const tone = (s: Subscription['status']) => (s === 'active' ? 'active' : s === 'past_due' ? 'negative' : 'neutral');
   return (
-    <div style={{ marginTop: 24 }}>
+    <>
       {q.error && !q.data ? <ErrorBlock error={q.error} onRetry={q.reload} what="lịch sử đăng ký" /> : (
-        <div className="pf-tablewrap">
+        <div className="pf-card pf-tablecard">
           <table className="pf-table">
             <thead><tr><th>Kỳ đăng ký</th><th className="hide-sm">Gói</th><th>Trạng thái</th><th className="num">Số tiền</th></tr></thead>
             <tbody>
               {q.loading && [0, 1, 2].map((i) => <tr key={i}><td><Skel w={180} /></td><td><Skel w={80} /></td><td><Skel w={80} /></td><td><Skel w={90} /></td></tr>)}
               {q.data?.map((s) => (
                 <tr key={s.id}>
-                  <td>{fmtDate(s.period_start)} → {fmtDate(s.period_end)}<span className="show-sm"><span className="sub-line">{s.plan?.name ?? `#${s.plan_id}`}</span></span></td>
+                  <td>{fmtDate(s.period_start)} → {fmtDate(s.period_end)}<span className="s show-sm">{s.plan?.name ?? `#${s.plan_id}`}</span></td>
                   <td className="hide-sm">{s.plan?.name ?? `#${s.plan_id}`}</td>
                   <td><Pill tone={tone(s.status)}>{SUB_STATUS_LABEL[s.status] ?? s.status}</Pill></td>
-                  <td className="num">{toNumber(s.amount) === 0 ? <span className="muted">0 ₫</span> : <Money value={toNumber(s.amount)} />}</td>
+                  <td className="num">{toNumber(s.amount) === 0 ? <span className="muted">0 ₫</span> : <>{num(toNumber(s.amount))} ₫</>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {q.data && q.data.length === 0 && <Empty>Trung tâm chưa có kỳ đăng ký nào.</Empty>}
         </div>
       )}
-      {q.data && q.data.length === 0 && <Empty>Trung tâm chưa có kỳ đăng ký nào.</Empty>}
-    </div>
+    </>
   );
 }
 
 /* ─── Tab: Người dùng ───────────────────────────────────────────────────── */
 function UsersTab({ id, tenantName }: { id: number; tenantName: string }) {
   const [role, setRole] = useState('');
-  const q = useQuery(() => api.tenantUsers(id, role || undefined), [id, role]);
+  const q = useQuery(() => api.tenantUsers(id, role || undefined), [], { key: `users:${id}:${role}` });
   const [secret, setSecret] = useState<{ user: TenantUser; password: string } | null>(null);
   const [resetting, setResetting] = useState<TenantUser | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -171,35 +161,34 @@ function UsersTab({ id, tenantName }: { id: number; tenantName: string }) {
   };
 
   return (
-    <div style={{ marginTop: 8 }}>
-      <div className="pf-toolbar">
-        <select className="pf-select sm" style={{ width: 180 }} value={role} onChange={(e) => setRole(e.target.value)} aria-label="Lọc theo vai trò">
+    <>
+      <div className="pf-title">
+        <select className="pf-select" style={{ width: 180 }} value={role} onChange={(e) => setRole(e.target.value)} aria-label="Lọc theo vai trò">
           <option value="">Mọi vai trò</option>
           {Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <span className="grow" />
-        <span className="total">{q.data ? `${num(q.data.length)} người dùng${q.data.length >= 200 ? ' (hiển thị tối đa 200)' : ''}` : ''}</span>
+        {q.data && q.data.length >= 200 && <span className="muted">Hiển thị tối đa 200 người</span>}
       </div>
       {q.error && !q.data ? <ErrorBlock error={q.error} onRetry={q.reload} what="người dùng" /> : (
-        <div className="pf-tablewrap">
+        <div className="pf-card pf-tablecard">
           <table className="pf-table">
             <thead><tr><th>Người dùng</th><th className="hide-sm">Vai trò</th><th className="hide-sm num">Ngày tạo</th><th className="num">Hoạt động</th><th /></tr></thead>
             <tbody>
               {q.loading && [0, 1, 2, 3].map((i) => <tr key={i}><td><Skel w="60%" /></td><td className="hide-sm"><Skel w={70} /></td><td className="hide-sm"><Skel w={80} /></td><td><Skel w={32} /></td><td /></tr>)}
               {q.data?.map((u) => (
                 <tr key={u.id} className={u.is_active ? '' : 'dim'}>
-                  <td><div className="ident"><Avatar name={u.full_name} /><div><b>{u.full_name}</b><span className="s">{u.email}</span><div className="show-sm"><span className="s">{ROLE_LABEL[u.role] ?? u.role}</span></div></div></div></td>
-                  <td className="hide-sm">{u.role === 'admin' ? <Pill tone="info">{ROLE_LABEL.admin}</Pill> : (ROLE_LABEL[u.role] ?? u.role)}</td>
+                  <td><div className="ident"><Avatar name={u.full_name} /><div><b>{u.full_name}</b><span className="s">{u.email}</span><span className="s show-sm">{ROLE_LABEL[u.role] ?? u.role}</span></div></div></td>
+                  <td className="hide-sm">{ROLE_LABEL[u.role] ?? u.role}</td>
                   <td className="hide-sm num">{fmtDate(u.createdAt)}</td>
-                  <td className="num"><span style={{ display: 'inline-flex' }}><Switch checked={u.is_active} label={`${u.is_active ? 'Vô hiệu hóa' : 'Kích hoạt'} ${u.full_name}`} disabled={busyId === u.id} onChange={(v) => toggle(u, v)} /></span></td>
-                  <td className="actions"><KebabMenu label={`Thao tác với ${u.full_name}`} items={[{ label: 'Đặt lại mật khẩu', icon: <KeyRound />, onSelect: () => setResetting(u) }]} /></td>
+                  <td className="num"><span className="switch"><Switch checked={u.is_active} label={`${u.is_active ? 'Vô hiệu hóa' : 'Kích hoạt'} ${u.full_name}`} disabled={busyId === u.id} onChange={(v) => toggle(u, v)} /></span></td>
+                  <td className="actions"><KebabMenu label={`Thao tác với ${u.full_name}`} items={[{ label: 'Đặt lại mật khẩu', onSelect: () => setResetting(u) }]} /></td>
                 </tr>
               ))}
             </tbody>
           </table>
+          {q.data && q.data.length === 0 && <Empty>{role ? 'Không có người dùng nào với vai trò này.' : 'Trung tâm chưa có người dùng nào.'}</Empty>}
         </div>
       )}
-      {q.data && q.data.length === 0 && <Empty>{role ? 'Không có người dùng nào với vai trò này.' : 'Trung tâm chưa có người dùng nào.'}</Empty>}
 
       <ConfirmModal open={!!resetting} onClose={() => setResetting(null)} title="Đặt lại mật khẩu"
         description={resetting && <>Hệ thống sẽ tạo mật khẩu mới cho <strong>{resetting.full_name}</strong> ({tenantName}). Mật khẩu chỉ hiển thị một lần.</>}
@@ -216,7 +205,7 @@ function UsersTab({ id, tenantName }: { id: number; tenantName: string }) {
           <div className="pf-secret"><code>{secret.password}</code><CopyButton value={secret.password} /></div>
         )}
       </Modal>
-    </div>
+    </>
   );
 }
 
@@ -226,7 +215,7 @@ export function TenantDetailPage() {
   const id = Number(idParam);
   const [params, setParams] = useSearchParams();
   const tab = (['overview', 'subscriptions', 'users'].includes(params.get('tab') ?? '') ? params.get('tab') : 'overview') as Tab;
-  const q = useQuery(() => api.tenant(id), [id]);
+  const q = useQuery(() => api.tenant(id), [], { key: `tenant:${id}` });
   const [version, setVersion] = useState(0);
   const [modal, setModal] = useState<null | 'extend' | 'plan' | 'edit' | 'suspend' | 'resume' | 'close'>(null);
 
@@ -239,7 +228,7 @@ export function TenantDetailPage() {
   if (q.error && !d) {
     return (
       <div className="pf-page">
-        <div className="pf-crumb"><Link to="/tenants">Trung tâm</Link><ChevronRight /></div>
+        <Link className="pf-back" to="/tenants"><ChevronLeft aria-hidden />Trung tâm</Link>
         <ErrorBlock error={q.error} onRetry={q.reload} what="trung tâm" />
       </div>
     );
@@ -251,41 +240,38 @@ export function TenantDetailPage() {
 
   return (
     <div className="pf-page">
-      <nav className="pf-crumb" aria-label="Đường dẫn"><Link to="/tenants">Trung tâm</Link><ChevronRight aria-hidden /></nav>
-      <div className="pf-titlerow">
-        <div>
-          <h1>{t ? <>{t.name}<StatusPill status={t.status} /></> : <Skel w={260} h={28} />}</h1>
-          <p className="sub">{t ? <span>{t.subdomain}</span> : <Skel w={140} />}{t?.plan && <> · Gói {t.plan.name}</>}</p>
-        </div>
+      <Link className="pf-back" to="/tenants"><ChevronLeft aria-hidden />Trung tâm</Link>
+      <div className="pf-title">
+        <h1>{t ? <>{t.name}<StatusPill status={t.status} /></> : <Skel w={260} h={28} />}</h1>
         {t && (
           <div className="pf-actions">
-            <a className="pf-btn hide-sm" href={tenantUrl(t.subdomain)} target="_blank" rel="noreferrer"><ExternalLink />Mở trang trung tâm</a>
+            <a className="pf-btn hide-sm" href={tenantUrl(t.subdomain)} target="_blank" rel="noreferrer">Mở trang trung tâm</a>
             <Button disabled={closed} onClick={() => setModal('extend')}>Gia hạn</Button>
             <Button variant="primary" disabled={closed} onClick={() => setModal('plan')}>Đổi gói</Button>
-            <KebabMenu label="Thêm thao tác" items={[
-              { label: 'Mở trang trung tâm', icon: <ExternalLink />, className: 'only-sm', onSelect: () => window.open(tenantUrl(t.subdomain), '_blank', 'noopener') },
-              { label: 'Sửa thông tin', icon: <Pencil />, onSelect: () => setModal('edit') },
+            <KebabMenu outlined label="Thêm thao tác" items={[
+              { label: 'Mở trang trung tâm', className: 'only-sm', onSelect: () => window.open(tenantUrl(t.subdomain), '_blank', 'noopener') },
+              { label: 'Sửa thông tin', onSelect: () => setModal('edit') },
               ...(t.status === 'suspended'
-                ? [{ label: 'Kích hoạt lại', icon: <Play />, onSelect: () => setModal('resume'), divider: true }]
-                : t.status !== 'closed' ? [{ label: 'Tạm ngưng', icon: <Pause />, onSelect: () => setModal('suspend'), divider: true }] : []),
-              ...(!closed ? [{ label: 'Đóng vĩnh viễn', icon: <Ban />, danger: true, onSelect: () => setModal('close') }] : []),
+                ? [{ label: 'Kích hoạt lại', onSelect: () => setModal('resume'), divider: true }]
+                : t.status !== 'closed' ? [{ label: 'Tạm ngưng', onSelect: () => setModal('suspend'), divider: true }] : []),
+              ...(!closed ? [{ label: 'Đóng vĩnh viễn', danger: true, onSelect: () => setModal('close') }] : []),
             ]} />
           </div>
         )}
       </div>
 
-      {t?.status === 'suspended' && <p className="pf-notice" style={{ marginBottom: 16 }} role="status">Trung tâm đang tạm ngưng: người dùng của trung tâm không truy cập được hệ thống cho đến khi kích hoạt lại.</p>}
-      {closed && <p className="pf-info" style={{ marginBottom: 16 }}>Trung tâm đã đóng vĩnh viễn và không thể mở lại hay thay đổi gói.</p>}
+      {t?.status === 'suspended' && <p className="pf-notice" role="status">Trung tâm đang tạm ngưng: người dùng của trung tâm không truy cập được hệ thống cho đến khi kích hoạt lại.</p>}
+      {closed && <p className="pf-info">Trung tâm đã đóng vĩnh viễn và không thể mở lại hay thay đổi gói.</p>}
       {t?.status === 'trial' && t.trial_ends_at && daysUntil(t.trial_ends_at) < 0 && (
-        <p className="pf-error" style={{ marginBottom: 16 }} role="status">Dùng thử đã quá hạn {-daysUntil(t.trial_ends_at)} ngày: người dùng của trung tâm đang bị chặn. Gia hạn hoặc đổi sang gói trả phí để mở lại.</p>
+        <p className="pf-error" role="status">Dùng thử đã quá hạn {-daysUntil(t.trial_ends_at)} ngày: người dùng của trung tâm đang bị chặn. Gia hạn hoặc đổi sang gói trả phí để mở lại.</p>
       )}
 
       <Tabs label="Mục chi tiết" value={tab} onChange={(v) => { const n = new URLSearchParams(params); v === 'overview' ? n.delete('tab') : n.set('tab', v); setParams(n, { replace: true }); }}
         tabs={[{ id: 'overview', label: 'Tổng quan' }, { id: 'subscriptions', label: 'Đăng ký' }, { id: 'users', label: 'Người dùng', count: d?.usage.users }]} />
 
-      {!d ? <div style={{ marginTop: 24 }}><Skel h={96} /></div> : (
+      {!d ? <Skel h={96} /> : (
         <>
-          {tab === 'overview' && <OverviewTab detail={d} onExtend={() => setModal('extend')} onChangePlan={() => setModal('plan')} />}
+          {tab === 'overview' && <OverviewTab detail={d} onChangePlan={() => setModal('plan')} />}
           {tab === 'subscriptions' && <SubscriptionsTab id={id} version={version} />}
           {tab === 'users' && <UsersTab id={id} tenantName={d.tenant.name} />}
         </>

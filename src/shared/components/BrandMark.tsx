@@ -15,7 +15,7 @@ export function BrandMark({ size = 32, className, title }: { size?: number; clas
       aria-label={title}
       aria-hidden={title ? undefined : true}
       focusable="false"
-      style={{ display: 'block', flex: 'none' }}
+      style={{ flex: 'none' }}
     >
       <rect width="40" height="40" rx="9" fill="#5051d9" />
       <g fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
