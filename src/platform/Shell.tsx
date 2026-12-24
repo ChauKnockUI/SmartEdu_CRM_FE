@@ -1,21 +1,27 @@
-import { useEffect, useState } from 'react';
-import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
-import * as Dialog from '@radix-ui/react-dialog';
-import { Building2, Layers, LayoutDashboard, LogOut, Menu, Search, ShieldCheck, UserCircle, X } from 'lucide-react';
+import { useEffect, type ReactNode } from 'react';
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
+import * as Dropdown from '@radix-ui/react-dropdown-menu';
 import { usePlatformAuth } from './lib/auth';
-import { Avatar, Button } from './ui';
-import { BrandMark as SharedBrandMark } from '../shared/components/BrandMark';
+import { BrandMark } from '../shared/components/BrandMark';
 
-/** The shared SmartEdu cap mark, sized for the platform shell. */
-export function BrandMark({ size = 36 }: { size?: number }) {
-  return <SharedBrandMark size={size} className="pf-brand-mark" />;
-}
-
-const NAV = [
-  { to: '/', label: 'Tổng quan', icon: LayoutDashboard, end: true },
-  { to: '/tenants', label: 'Trung tâm', icon: Building2 },
-  { to: '/plans', label: 'Gói dịch vụ', icon: Layers },
-  { to: '/admins', label: 'Quản trị viên', icon: ShieldCheck },
+/** Icon hai lớp màu đặc cho menu, kiểu icon ứng dụng của Lark. */
+const NAV: { to: string; label: string; end?: boolean; icon: ReactNode }[] = [
+  {
+    to: '/', label: 'Tổng quan', end: true,
+    icon: <><rect x="2" y="2" width="16" height="16" rx="4" fill="#3370ff" /><path d="M6 14V9M10 14V6M14 14v-3" stroke="#fff" strokeWidth="2" strokeLinecap="round" /></>,
+  },
+  {
+    to: '/tenants', label: 'Trung tâm',
+    icon: <><path d="M3 18V7.2a2 2 0 0 1 1-1.7l5-2.9a2 2 0 0 1 2 0l5 2.9a2 2 0 0 1 1 1.7V18Z" fill="#0fb5a2" /><path d="M8 18v-4a2 2 0 0 1 4 0v4Z" fill="#fff" /><circle cx="10" cy="8" r="1.6" fill="#fff" /></>,
+  },
+  {
+    to: '/plans', label: 'Gói dịch vụ',
+    icon: <><rect x="5" y="2" width="13" height="12" rx="3" fill="#ffc67a" /><rect x="2" y="6" width="13" height="12" rx="3" fill="#ff8800" /><path d="M5.5 11h6M5.5 14.2h3.5" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" /></>,
+  },
+  {
+    to: '/admins', label: 'Quản trị viên',
+    icon: <><path d="M10 1.8 17 4.4v5.2c0 4.2-2.9 7.2-7 8.6-4.1-1.4-7-4.4-7-8.6V4.4Z" fill="#7f3bf5" /><path d="m7 9.8 2.2 2.2L13 8.2" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></>,
+  },
 ];
 
 const TITLES: [RegExp, string][] = [
@@ -28,115 +34,41 @@ const TITLES: [RegExp, string][] = [
 ];
 const titleFor = (path: string) => TITLES.find(([re]) => re.test(path))?.[1] ?? 'SmartEdu';
 
-const SEARCH_ID = 'pf-search';
-
-function SideSearch({ primary, onDone }: { primary?: boolean; onDone?: () => void }) {
-  const nav = useNavigate();
-  const [q, setQ] = useState('');
-  return (
-    <form
-      className="pf-side-search"
-      role="search"
-      onSubmit={(e) => {
-        e.preventDefault();
-        nav(q.trim() ? `/tenants?search=${encodeURIComponent(q.trim())}` : '/tenants');
-        setQ('');
-        (e.currentTarget.querySelector('input') as HTMLInputElement | null)?.blur();
-        onDone?.();
-      }}
-    >
-      <Search aria-hidden />
-      <input id={primary ? SEARCH_ID : undefined} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm trung tâm" aria-label="Tìm trung tâm theo tên hoặc subdomain" />
-      {primary && <kbd aria-hidden>/</kbd>}
-    </form>
-  );
-}
-
-function SideContent({ primary, onNavigate }: { primary?: boolean; onNavigate?: () => void }) {
-  const { admin, logout } = usePlatformAuth();
-  return (
-    <>
-      <div className="pf-brand">
-        <BrandMark />
-        <div>
-          <div className="pf-brand-name">SmartEdu</div>
-          <div className="pf-brand-scope">Quản trị nền tảng</div>
-        </div>
-      </div>
-      <SideSearch primary={primary} onDone={onNavigate} />
-      <nav className="pf-nav" aria-label="Điều hướng chính">
-        {NAV.map(({ to, label, icon: Icon, end }) => (
-          <NavLink key={to} to={to} end={end} onClick={onNavigate}>
-            <Icon aria-hidden />{label}
-          </NavLink>
-        ))}
-      </nav>
-      <div className="pf-side-foot">
-        <nav className="pf-nav" aria-label="Tài khoản">
-          <NavLink to="/account" onClick={onNavigate}><UserCircle aria-hidden />Tài khoản</NavLink>
-        </nav>
-        {admin && (
-          <div className="pf-user">
-            <Avatar name={admin.full_name} />
-            <div>
-              <div className="pf-user-name">{admin.full_name}</div>
-              <div className="pf-user-mail">{admin.email}</div>
-            </div>
-            <Button sm icon variant="ghost" aria-label="Đăng xuất" title="Đăng xuất" onClick={logout}><LogOut /></Button>
-          </div>
-        )}
-      </div>
-    </>
-  );
-}
-
 export function Shell() {
-  const { status } = usePlatformAuth();
+  const { status, admin, logout } = usePlatformAuth();
+  const nav = useNavigate();
   const loc = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => { document.title = `${titleFor(loc.pathname)} · SmartEdu Super Admin`; }, [loc.pathname]);
-  useEffect(() => { setMenuOpen(false); }, [loc.pathname]);
+  // Màn hẹp: menu cuộn ngang, kéo mục đang mở vào tầm nhìn
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(t.tagName) && !t.isContentEditable) {
-        const input = document.getElementById(SEARCH_ID);
-        if (input && input.offsetParent !== null) { e.preventDefault(); input.focus(); }
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+    document.querySelector('.pf-top nav [aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [loc.pathname]);
 
-  if (status === 'loading') return <div className="pf" aria-busy="true" />;
   if (status === 'anon') return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
 
   return (
     <div className="pf pf-app">
-      <aside className="pf-side"><SideContent primary /></aside>
-
       <header className="pf-top">
-        <Button icon variant="ghost" aria-label="Mở menu" onClick={() => setMenuOpen(true)}><Menu /></Button>
-        <div className="pf-brand"><BrandMark size={30} /><span className="pf-brand-name">SmartEdu</span></div>
+        <Link to="/" className="pf-brand"><BrandMark size={28} />SmartEdu</Link>
+        <nav aria-label="Điều hướng chính">
+          {NAV.map(({ to, label, end, icon }) => (
+            <NavLink key={to} to={to} end={end}>
+              <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden focusable="false">{icon}</svg>{label}
+            </NavLink>
+          ))}
+        </nav>
+        <Dropdown.Root>
+          <Dropdown.Trigger className="pf-account"><span>{admin?.full_name ?? 'Tài khoản'}</span></Dropdown.Trigger>
+          <Dropdown.Portal>
+            <Dropdown.Content className="pf-portal pf-menu" align="end" sideOffset={6}>
+              <Dropdown.Item onSelect={() => nav('/account')}>Tài khoản</Dropdown.Item>
+              <Dropdown.Item onSelect={logout}>Đăng xuất</Dropdown.Item>
+            </Dropdown.Content>
+          </Dropdown.Portal>
+        </Dropdown.Root>
       </header>
-
-      <main className="pf-sheet" id="main">
-        <Outlet />
-      </main>
-
-      <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="pf-portal pf-overlay" />
-          <Dialog.Content className="pf-portal pf-drawer" aria-describedby={undefined}>
-            <Dialog.Title className="sr">Menu</Dialog.Title>
-            <Dialog.Close asChild>
-              <Button icon variant="ghost" className="pf-drawer-close" aria-label="Đóng menu"><X /></Button>
-            </Dialog.Close>
-            <SideContent onNavigate={() => setMenuOpen(false)} />
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      <main id="main"><Outlet /></main>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { api, type Plan, type TenantStatus } from './lib/api';
 import { baseDomain, fmtDate, num, toNumber } from './lib/format';
 import { useDebounced, useQuery } from './lib/useQuery';
-import { Button, Field, Modal } from './ui';
+import { Button, Field, Modal, Segment } from './ui';
 
 const DAY = 86_400_000;
 
@@ -42,11 +42,7 @@ export function ExtendModal({ open, onClose, onDone, tenant, currentEnd }: {
         <Button variant="primary" loading={busy} disabled={!valid} type="submit" form="extend-form">Gia hạn {valid ? `${days} ngày` : ''}</Button>
       </>}>
       <form id="extend-form" className="pf-form" onSubmit={submit}>
-        <div className="pf-segment" role="group" aria-label="Số ngày gia hạn nhanh">
-          {[7, 14, 30, 90].map((d) => (
-            <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}>{d} ngày</button>
-          ))}
-        </div>
+        <Segment label="Số ngày gia hạn nhanh" value={days} onChange={setDays} options={[7, 14, 30, 90].map((d) => ({ id: d, label: `${d} ngày` }))} />
         <Field label="Số ngày" hint="Từ 1 đến 365 ngày." error={valid ? null : 'Nhập số nguyên từ 1 đến 365'}>
           {(id) => <input id={id} className="pf-input" type="number" min={1} max={365} value={Number.isNaN(days) ? '' : days}
             onChange={(e) => setDays(e.target.value === '' ? NaN : Number(e.target.value))} />}
@@ -66,7 +62,7 @@ export function ChangePlanModal({ open, onClose, onDone, tenant, usage }: {
   tenant: { id: number; name: string; status: TenantStatus; plan_id: number | null };
   usage?: { users: number; students: number };
 }) {
-  const plans = useQuery(() => api.plans(), []);
+  const plans = useQuery(() => api.plans(), [], { key: 'plans', enabled: open });
   const sellable = useMemo(() => (plans.data ?? []).filter((p) => p.is_active), [plans.data]);
   const [planId, setPlanId] = useState<number | null>(null);
   const [months, setMonths] = useState(1);
@@ -116,16 +112,14 @@ export function ChangePlanModal({ open, onClose, onDone, tenant, usage }: {
         <Field label="Thời hạn" error={validMonths ? null : 'Nhập từ 1 đến 36 tháng'}>
           {(id) => (
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-              <div className="pf-segment" role="group" aria-label="Thời hạn nhanh">
-                {[1, 3, 6, 12].map((m) => <button key={m} type="button" aria-pressed={months === m} onClick={() => setMonths(m)}>{m} tháng</button>)}
-              </div>
-              <input id={id} className="pf-input sm" style={{ width: 88 }} type="number" min={1} max={36} value={Number.isNaN(months) ? '' : months}
+              <Segment label="Thời hạn nhanh" value={months} onChange={setMonths} options={[1, 3, 6, 12].map((m) => ({ id: m, label: `${m} tháng` }))} />
+              <input id={id} className="pf-input" style={{ width: 84 }} type="number" min={1} max={36} value={Number.isNaN(months) ? '' : months}
                 onChange={(e) => setMonths(e.target.value === '' ? NaN : Number(e.target.value))} aria-label="Số tháng" />
             </div>
           )}
         </Field>
         {plan && validMonths && (
-          <dl className="pf-dl" style={{ gridTemplateColumns: '120px 1fr' }}>
+          <dl className="pf-dl">
             <dt>Thành tiền</dt><dd><strong>{num(amount)} ₫</strong> <span className="muted">({num(plan.price_monthly)} ₫ × {months} tháng)</span></dd>
             <dt>Kỳ mới</dt><dd>{fmtDate(new Date().toISOString())} → {fmtDate(end.toISOString())}</dd>
             {tenant.status === 'trial' && (<><dt>Trạng thái</dt><dd>Dùng thử → Đang hoạt động</dd></>)}
@@ -152,7 +146,7 @@ type Avail = { state: 'idle' } | { state: 'checking' } | { state: 'ok' } | { sta
 export function CreateTenantModal({ open, onClose, onCreated }: {
   open: boolean; onClose: () => void; onCreated: (tenantId: number) => void;
 }) {
-  const plans = useQuery(() => api.plans(), []);
+  const plans = useQuery(() => api.plans(), [], { key: 'plans', enabled: open });
   const sellable = useMemo(() => (plans.data ?? []).filter((p) => p.is_active), [plans.data]);
 
   const empty = { name: '', subdomain: '', plan_id: '', contact_email: '', contact_phone: '', admin_name: '', admin_email: '', admin_password: '' };
@@ -218,7 +212,7 @@ export function CreateTenantModal({ open, onClose, onCreated }: {
             </div>
           )}
         </Field>
-        <Field label="Gói dịch vụ" hint="Để trống: hệ thống gán gói rẻ nhất đang bán.">
+        <Field label="Gói dịch vụ">
           {(id) => (
             <select id={id} className="pf-select" value={f.plan_id} onChange={set('plan_id')}>
               <option value="">Gói rẻ nhất đang bán</option>

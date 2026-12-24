@@ -10,7 +10,6 @@ const dateFmt = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-dig
 const dateTimeFmt = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export const fmtDate = (iso?: string | null): string => (iso ? dateFmt.format(new Date(iso)) : '—');
-export const fmtDayMonth = (d: Date): string => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
 export const fmtDateTime = (iso?: string | null): string => (iso ? dateTimeFmt.format(new Date(iso)) : '—');
 
 /** Số ngày làm tròn lên từ bây giờ đến `iso` (âm nếu đã qua). */
@@ -24,13 +23,6 @@ export const STATUS_LABEL: Record<TenantStatus, string> = {
   active: 'Đang hoạt động',
   suspended: 'Tạm ngưng',
   closed: 'Đã đóng',
-};
-
-export const STATUS_COLOR: Record<TenantStatus, string> = {
-  active: '#23a26d',
-  trial: '#b8790a',
-  suspended: '#d9454c',
-  closed: '#98a2b3',
 };
 
 export const ROLE_LABEL: Record<string, string> = {

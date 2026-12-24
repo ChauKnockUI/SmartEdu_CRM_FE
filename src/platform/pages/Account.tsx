@@ -31,37 +31,30 @@ export function AccountPage() {
 
   return (
     <div className="pf-page">
-      <div className="pf-titlerow">
-        <div>
-          <h1>Tài khoản</h1>
-          <p className="sub">Thông tin đăng nhập và bảo mật của bạn trên console Super Admin.</p>
-        </div>
-      </div>
+      <div className="pf-title"><h1>Tài khoản</h1></div>
 
-      <div className="pf-settings">
-        <section className="pf-srow" aria-labelledby="acc-h">
-          <div><h2 id="acc-h">Hồ sơ</h2><p className="desc">Tên và email dùng để đăng nhập. Nhờ quản trị viên khác nếu cần đổi.</p></div>
-          <div className="pf-panel">
-            <dl className="pf-dl" style={{ gridTemplateColumns: '120px 1fr' }}>
-              <dt>Họ tên</dt><dd>{admin?.full_name}</dd>
-              <dt>Email</dt><dd>{admin?.email}</dd>
-              <dt>Phiên hiện tại</dt><dd>{exp ? <>Hết hạn lúc {fmtDateTime(new Date(exp).toISOString())}</> : '—'}</dd>
-            </dl>
-            <div style={{ marginTop: 16 }}><Button onClick={logout}>Đăng xuất</Button></div>
-          </div>
+      <div className="pf-two">
+        <section className="pf-card" aria-labelledby="acc-h">
+          <h2 id="acc-h">Hồ sơ</h2>
+          <dl className="pf-dl">
+            <dt>Họ tên</dt><dd>{admin?.full_name ?? '—'}</dd>
+            <dt>Email</dt><dd>{admin?.email ?? '—'}</dd>
+            <dt>Phiên hết hạn</dt><dd>{exp ? fmtDateTime(new Date(exp).toISOString()) : '—'}</dd>
+          </dl>
+          <Button style={{ marginTop: 14 }} onClick={logout}>Đăng xuất</Button>
         </section>
 
-        <section className="pf-srow" aria-labelledby="pw-h">
-          <div><h2 id="pw-h">Đổi mật khẩu</h2><p className="desc">Mật khẩu mới tối thiểu {MIN_PW} ký tự và khác mật khẩu hiện tại. Phiên đang mở vẫn dùng được đến khi hết hạn.</p></div>
-          <form className="pf-panel pf-form" onSubmit={submit}>
+        <section className="pf-card" aria-labelledby="pw-h">
+          <h2 id="pw-h">Đổi mật khẩu</h2>
+          <form className="pf-form" style={{ marginTop: 14 }} onSubmit={submit}>
             <Field label="Mật khẩu hiện tại">{(id) => <input id={id} className="pf-input" type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} />}</Field>
-            <Field label="Mật khẩu mới" error={next && next.length < MIN_PW ? `Còn thiếu ${MIN_PW - next.length} ký tự` : next && next === cur ? 'Phải khác mật khẩu hiện tại' : null}>
+            <Field label="Mật khẩu mới" hint={`Tối thiểu ${MIN_PW} ký tự.`} error={next && next.length < MIN_PW ? `Còn thiếu ${MIN_PW - next.length} ký tự` : next && next === cur ? 'Phải khác mật khẩu hiện tại' : null}>
               {(id) => <input id={id} className="pf-input" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />}
             </Field>
             <Field label="Nhập lại mật khẩu mới" error={mismatch ? 'Không khớp' : null}>
               {(id) => <input id={id} className="pf-input" type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} />}
             </Field>
-            {error && <span className="err" role="alert" style={{ color: 'var(--negative)', fontSize: 12 }}>{error}</span>}
+            {error && <p className="pf-field"><span className="err" role="alert">{error}</span></p>}
             <div><Button variant="primary" type="submit" loading={busy} disabled={!valid}>Đổi mật khẩu</Button></div>
           </form>
         </section>

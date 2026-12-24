@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider, createBrowserRouter, Link } from 'react-router';
 import { Toaster } from 'sonner';
+import './fonts.css';
 import './platform.css';
 import { PlatformAuthProvider } from './lib/auth';
 import { Shell } from './Shell';
@@ -31,7 +32,7 @@ const router = createBrowserRouter([
         path: '*',
         element: (
           <div className="pf-page">
-            <div className="pf-titlerow"><div><h1>Không tìm thấy trang</h1><p className="sub">Đường dẫn này không tồn tại trong console.</p></div></div>
+            <div className="pf-title"><h1>Không tìm thấy trang</h1></div>
             <Link className="pf-btn" to="/">Về Tổng quan</Link>
           </div>
         ),
@@ -40,26 +41,12 @@ const router = createBrowserRouter([
   },
 ], { basename });
 
-/** Font của console chỉ nạp khi vào console, không ảnh hưởng ứng dụng trung tâm. */
-function loadFont() {
-  if (document.getElementById('pf-font')) return;
-  const pre1 = Object.assign(document.createElement('link'), { rel: 'preconnect', href: 'https://fonts.googleapis.com' });
-  const pre2 = Object.assign(document.createElement('link'), { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: '' });
-  const css = Object.assign(document.createElement('link'), {
-    id: 'pf-font',
-    rel: 'stylesheet',
-    href: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap',
-  });
-  document.head.append(pre1, pre2, css);
-}
-
 export function mountPlatform(el: HTMLElement) {
-  loadFont();
   createRoot(el).render(
     <StrictMode>
       <PlatformAuthProvider>
         <RouterProvider router={router} />
-        <Toaster position="bottom-right" toastOptions={{ style: { fontFamily: '"Plus Jakarta Sans", system-ui, sans-serif', borderRadius: 16, border: 0, boxShadow: '0 2px 8px rgba(16, 32, 64, 0.08), 0 16px 40px rgba(16, 32, 64, 0.14)' } }} />
+        <Toaster position="bottom-right" toastOptions={{ style: { fontFamily: '"Google Sans", system-ui, sans-serif', borderRadius: 16, border: 0, boxShadow: '0 8px 32px rgba(31, 35, 41, 0.14)' } }} />
       </PlatformAuthProvider>
     </StrictMode>,
   );

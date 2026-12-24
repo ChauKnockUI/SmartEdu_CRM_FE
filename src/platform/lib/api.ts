@@ -78,6 +78,8 @@ export interface Stats {
   };
   planDistribution: { plan_id: number | null; code: string | null; name: string | null; count: number }[];
   totalUsers: number;
+  /** 24 tháng gần nhất, cũ trước mới sau; phần tử cuối là tháng đang chạy. */
+  history?: { month: string; revenue: number; revenueToDate: number; newTenants: number }[];
 }
 
 export class PlatformApiError extends Error {
@@ -132,9 +134,21 @@ async function request<T>(method: string, path: string, opts: { body?: unknown; 
   return (json?.data !== undefined ? json.data : json) as T;
 }
 
-const get = <T,>(p: string, query?: Query) => request<T>('GET', p, { query });
-const post = <T,>(p: string, body?: unknown, auth = true) => request<T>('POST', p, { body: body ?? {}, auth });
-const put = <T,>(p: string, body: unknown) => request<T>('PUT', p, { body });
+/** Các lượt đọc giống nhau đang chờ dùng chung một request; có thao tác ghi thì bỏ để lần đọc sau lấy dữ liệu mới. */
+const inflight = new Map<string, Promise<unknown>>();
+
+const get = <T,>(p: string, query?: Query): Promise<T> => {
+  const key = `${tokenStore.get()} ${p} ${JSON.stringify(query ?? {})}`;
+  const hit = inflight.get(key) as Promise<T> | undefined;
+  if (hit) return hit;
+  const req = request<T>('GET', p, { query }).finally(() => { if (inflight.get(key) === req) inflight.delete(key); });
+  inflight.set(key, req);
+  return req;
+};
+const write = <T,>(method: 'POST' | 'PUT', p: string, body: unknown, auth = true) =>
+  request<T>(method, p, { body, auth }).finally(() => inflight.clear());
+const post = <T,>(p: string, body?: unknown, auth = true) => write<T>('POST', p, body ?? {}, auth);
+const put = <T,>(p: string, body: unknown) => write<T>('PUT', p, body);
 
 export const api = {
   login: (email: string, password: string) =>

@@ -1,23 +1,22 @@
-import { forwardRef, useEffect, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useEffect, useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Dropdown from '@radix-ui/react-dropdown-menu';
-import { AlertCircle, Check, Copy, MoreHorizontal } from 'lucide-react';
+import { MoreHorizontal } from 'lucide-react';
 import { toast } from 'sonner';
 import type { TenantStatus } from './lib/api';
 import { STATUS_LABEL, initials, tint } from './lib/format';
 
 /* ─── Button ─────────────────────────────────────────────────────────────── */
 interface BtnProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'tonal' | 'ghost' | 'danger';
-  solid?: boolean;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   sm?: boolean;
   icon?: boolean;
   loading?: boolean;
 }
 export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button(
-  { variant = 'secondary', solid, sm, icon, loading, className = '', children, disabled, type = 'button', ...rest }, ref,
+  { variant = 'secondary', sm, icon, loading, className = '', children, disabled, type = 'button', ...rest }, ref,
 ) {
-  const cls = ['pf-btn', variant === 'secondary' ? '' : variant, solid ? 'solid' : '', sm ? 'sm' : '', icon ? 'icon' : '', className].filter(Boolean).join(' ');
+  const cls = ['pf-btn', variant === 'secondary' ? '' : variant, sm ? 'sm' : '', icon ? 'icon' : '', className].filter(Boolean).join(' ');
   return (
     <button ref={ref} type={type} className={cls} disabled={disabled || loading} {...rest}>
       {loading && <span className="pf-spin" aria-hidden />}
@@ -30,20 +29,11 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button(
 export function StatusPill({ status }: { status: TenantStatus }) {
   return <span className={`pf-pill ${status}`}>{STATUS_LABEL[status]}</span>;
 }
-export function Pill({ tone = 'neutral', children }: { tone?: 'neutral' | 'positive' | 'negative' | 'warning' | 'active' | 'trial' | 'info'; children: ReactNode }) {
+export function Pill({ tone = 'neutral', children }: { tone?: 'neutral' | 'active' | 'negative'; children: ReactNode }) {
   return <span className={`pf-pill ${tone}`}>{children}</span>;
 }
-export function Avatar({ name, seed, lg, square }: { name: string; seed?: string; lg?: boolean; square?: boolean }) {
-  return (
-    <span className={`pf-avatar ${lg ? 'lg' : ''} ${square ? 'sq' : ''}`} style={tint(seed ?? name)} aria-hidden>
-      {initials(name)}
-    </span>
-  );
-}
-
-/* ─── Money / number with muted unit ─────────────────────────────────────── */
-export function Money({ value }: { value: number }) {
-  return <span className="num">{new Intl.NumberFormat('vi-VN').format(Math.round(value))}<span className="unit">₫</span></span>;
+export function Avatar({ name }: { name: string }) {
+  return <span className="pf-avatar" style={tint(name)} aria-hidden>{initials(name)}</span>;
 }
 
 /* ─── Field ──────────────────────────────────────────────────────────────── */
@@ -68,10 +58,7 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
 export function ErrorBlock({ error, onRetry, what = 'dữ liệu' }: { error: Error; onRetry?: () => void; what?: string }) {
   return (
     <div className="pf-error" role="alert">
-      <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <AlertCircle size={16} />
-        Không tải được {what}. {error.message}
-      </span>
+      <span>Không tải được {what}. {error.message}</span>
       {onRetry && <Button sm onClick={onRetry}>Thử lại</Button>}
     </div>
   );
@@ -94,7 +81,7 @@ export function Modal({ open, onClose, title, description, children, footer, wid
           <Dialog.Content className={`pf-portal pf-modal ${wide ? 'wide' : ''}`}>
             <Dialog.Title asChild><h2>{title}</h2></Dialog.Title>
             {description ? <Dialog.Description asChild><p className="desc">{description}</p></Dialog.Description> : <Dialog.Description className="sr">{title}</Dialog.Description>}
-            {children}
+            {children && <div className="body">{children}</div>}
             {footer && <div className="foot">{footer}</div>}
           </Dialog.Content>
       </Dialog.Portal>
@@ -120,7 +107,7 @@ export function ConfirmModal({ open, onClose, title, description, confirmLabel, 
     <Modal open={open} onClose={onClose} title={title} description={description}
       footer={<>
         <Button onClick={onClose} disabled={busy}>Hủy</Button>
-        <Button variant={danger ? 'danger' : 'primary'} solid={danger} loading={busy} disabled={blocked} onClick={run}>{confirmLabel}</Button>
+        <Button variant={danger ? 'danger' : 'primary'} loading={busy} disabled={blocked} onClick={run}>{confirmLabel}</Button>
       </>}>
       {typeToConfirm !== undefined && (
         <Field label={`Gõ “${typeToConfirm}” để xác nhận`}>
@@ -133,12 +120,12 @@ export function ConfirmModal({ open, onClose, title, description, confirmLabel, 
 }
 
 /* ─── Kebab menu ─────────────────────────────────────────────────────────── */
-export interface MenuItem { label: string; icon?: ReactNode; onSelect: () => void; danger?: boolean; disabled?: boolean; divider?: boolean; className?: string }
-export function KebabMenu({ items, label = 'Thao tác', trigger }: { items: MenuItem[]; label?: string; trigger?: ReactNode }) {
+export interface MenuItem { label: string; onSelect: () => void; danger?: boolean; disabled?: boolean; divider?: boolean; className?: string }
+export function KebabMenu({ items, label = 'Thao tác', outlined }: { items: MenuItem[]; label?: string; outlined?: boolean }) {
   return (
     <Dropdown.Root>
       <Dropdown.Trigger asChild>
-        {trigger ?? <Button sm icon variant="ghost" aria-label={label}><MoreHorizontal /></Button>}
+        <Button sm={!outlined} icon variant={outlined ? 'secondary' : 'ghost'} aria-label={label}><MoreHorizontal /></Button>
       </Dropdown.Trigger>
       <Dropdown.Portal>
           <Dropdown.Content className="pf-portal pf-menu" align="end" sideOffset={6}>
@@ -146,7 +133,7 @@ export function KebabMenu({ items, label = 'Thao tác', trigger }: { items: Menu
               <div key={i}>
                 {it.divider && <hr />}
                 <Dropdown.Item className={[it.danger ? 'danger' : '', it.className ?? ''].join(' ').trim() || undefined} disabled={it.disabled} onSelect={it.onSelect}>
-                  {it.icon}{it.label}
+                  {it.label}
                 </Dropdown.Item>
               </div>
             ))}
@@ -164,24 +151,61 @@ export function CopyButton({ value, label = 'Sao chép' }: { value: string; labe
       try { await navigator.clipboard.writeText(value); setDone(true); setTimeout(() => setDone(false), 1800); }
       catch { toast.error('Không sao chép được, hãy chọn và copy thủ công.'); }
     }}>
-      {done ? <Check /> : <Copy />}{done ? 'Đã chép' : label}
+      {done ? 'Đã chép' : label}
     </Button>
   );
 }
 
-/* ─── Tabs ───────────────────────────────────────────────────────────────── */
-export function Tabs<T extends string>({ tabs, value, onChange, label }: {
-  tabs: { id: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void; label: string;
+/* ─── Bộ chọn dạng viên: nền trắng trượt sang lựa chọn đang bật ───────── */
+export function Segment<T extends string | number>({ options, value, onChange, label, tabs }: {
+  options: { id: T; label: ReactNode; count?: number }[]; value: T; onChange: (v: T) => void; label: string;
+  /** Dùng như tab (role="tablist") thay cho nhóm nút bật tắt. */
+  tabs?: boolean;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ x: number; w: number } | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const place = () => {
+      const on = el.querySelector<HTMLElement>('[aria-pressed="true"], [aria-selected="true"]');
+      if (!on) return setBox(null);
+      const r = on.getBoundingClientRect(), p = el.getBoundingClientRect();
+      setBox({ x: r.left - p.left - el.clientLeft + el.scrollLeft, w: r.width });
+    };
+    place();
+    // Độ rộng nút đổi khi font tải xong hay số đếm hiện ra
+    const ro = new ResizeObserver(place);
+    el.querySelectorAll('button').forEach((b) => ro.observe(b));
+    document.fonts?.ready.then(place);
+    return () => ro.disconnect();
+  }, [value, options.length]);
+
+  // Lần đầu đặt thẳng vào chỗ, từ lần bấm sau mới trượt
+  useEffect(() => {
+    if (!box || ready) return;
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, [box, ready]);
+
   return (
-    <div className="pf-tabs" role="tablist" aria-label={label}>
-      {tabs.map((t) => (
-        <button key={t.id} role="tab" aria-selected={value === t.id} className="pf-tab" onClick={() => onChange(t.id)}>
-          {t.label}{t.count !== undefined && <span className="count">{t.count}</span>}
+    <div ref={ref} className={`pf-segment${tabs ? ' tabs' : ''}${box ? ' on' : ''}`} role={tabs ? 'tablist' : 'group'} aria-label={label}>
+      {box && <span className={`thumb${ready ? ' ready' : ''}`} style={{ width: box.w, transform: `translateX(${box.x}px)` }} aria-hidden />}
+      {options.map((o) => (
+        <button key={o.id} type="button" {...(tabs ? { role: 'tab', 'aria-selected': value === o.id } : { 'aria-pressed': value === o.id })} onClick={() => onChange(o.id)}>
+          {o.label}{o.count !== undefined && <span className="count">{o.count}</span>}
         </button>
       ))}
     </div>
   );
+}
+
+export function Tabs<T extends string>({ tabs, value, onChange, label }: {
+  tabs: { id: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void; label: string;
+}) {
+  return <Segment tabs options={tabs} value={value} onChange={onChange} label={label} />;
 }
 
 /** Chạy một thao tác ghi, báo thành công/thất bại bằng toast. Trả về true nếu thành công. */

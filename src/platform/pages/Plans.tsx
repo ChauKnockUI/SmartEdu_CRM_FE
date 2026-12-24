@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Check, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { api, type Plan, type PlanInput } from '../lib/api';
 import { num, toNumber } from '../lib/format';
 import { useQuery } from '../lib/useQuery';
-import { act, Button, ConfirmModal, Empty, ErrorBlock, Field, KebabMenu, Modal, Money, Skel, Switch } from '../ui';
+import { act, Button, ConfirmModal, Empty, ErrorBlock, Field, Modal, Pill, Skel, Switch } from '../ui';
 
 const isStringArray = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
 
@@ -75,7 +74,7 @@ function PlanModal({ open, plan, onClose, onDone }: { open: boolean; plan: Plan 
           </Field>
         ) : <p className="pf-info">Gói này có cấu hình tính năng dạng nâng cao, giữ nguyên khi lưu.</p>}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
-          <div><div style={{ fontWeight: 500 }}>Đang bán</div><div className="muted" style={{ fontSize: 12 }}>Gói ngừng bán không thể gán cho trung tâm mới; trung tâm đang dùng vẫn giữ nguyên.</div></div>
+          <div className="pf-field"><span style={{ fontWeight: 500 }}>Đang bán</span><span className="hint">Ngừng bán thì không gán được cho trung tâm mới; trung tâm đang dùng giữ nguyên.</span></div>
           <Switch checked={f.active} onChange={(v) => setF({ ...f, active: v })} label="Đang bán" />
         </div>
         {error && <p className="pf-field"><span className="err" role="alert">{error}</span></p>}
@@ -85,8 +84,8 @@ function PlanModal({ open, plan, onClose, onDone }: { open: boolean; plan: Plan 
 }
 
 export function PlansPage() {
-  const plans = useQuery(() => api.plans(), []);
-  const stats = useQuery(() => api.stats(), []);
+  const plans = useQuery(() => api.plans(), [], { key: 'plans' });
+  const stats = useQuery(() => api.stats(), [], { key: 'stats' });
   const [editing, setEditing] = useState<Plan | 'new' | null>(null);
   const [retiring, setRetiring] = useState<Plan | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -102,80 +101,38 @@ export function PlansPage() {
 
   return (
     <div className="pf-page">
-      <div className="pf-titlerow">
-        <div>
-          <h1>Gói dịch vụ</h1>
-          <p className="sub">Giá và giới hạn của từng gói. Gói không bao giờ bị xóa, chỉ ngừng bán.</p>
-        </div>
-        <div className="pf-actions"><Button variant="primary" onClick={() => setEditing('new')}><Plus />Tạo gói</Button></div>
+      <div className="pf-title">
+        <h1>Gói dịch vụ</h1>
+        <Button variant="primary" onClick={() => setEditing('new')}>Tạo gói</Button>
       </div>
 
       {plans.error && !plans.data ? <ErrorBlock error={plans.error} onRetry={plans.reload} what="gói dịch vụ" /> : (
-        <div className="pf-tablewrap">
-          <table className="pf-table">
-            <thead>
-              <tr>
-                <th style={{ width: '30%' }}>Gói</th>
-                <th className="num">Giá / tháng</th>
-                <th className="num hide-sm">Học viên tối đa</th>
-                <th className="num hide-sm">Người dùng tối đa</th>
-                <th className="num hide-sm">Trung tâm</th>
-                <th className="num">Đang bán</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {plans.loading && [0, 1, 2].map((i) => <tr key={i}><td><Skel w="50%" /></td><td><Skel w={90} /></td><td className="hide-sm"><Skel w={60} /></td><td className="hide-sm"><Skel w={60} /></td><td className="hide-sm"><Skel w={30} /></td><td><Skel w={32} /></td><td /></tr>)}
-              {plans.data?.map((p) => {
-                const n = usage.get(p.id);
-                return (
-                  <tr key={p.id} className={p.is_active ? '' : 'dim'}>
-                    <td>
-                      <div className="ident"><div><b>{p.name}</b><span className="s">{p.code}</span>
-                        <div className="show-sm"><span className="s">{num(p.max_students ?? 0) === '0' || p.max_students === null ? 'Không giới hạn học viên' : `${num(p.max_students)} học viên`} · {n === undefined ? '—' : `${num(n)} trung tâm`}</span></div>
-                      </div></div>
-                    </td>
-                    <td className="num">{toNumber(p.price_monthly) === 0 ? <span className="muted">Miễn phí</span> : <Money value={toNumber(p.price_monthly)} />}</td>
-                    <td className="num hide-sm">{p.max_students === null ? <span className="muted">Không giới hạn</span> : num(p.max_students)}</td>
-                    <td className="num hide-sm">{p.max_users === null ? <span className="muted">Không giới hạn</span> : num(p.max_users)}</td>
-                    <td className="num hide-sm">{n === undefined ? <span className="muted">—</span> : num(n)}</td>
-                    <td className="num"><span style={{ display: 'inline-flex' }}>
-                      <Switch checked={p.is_active} label={`${p.is_active ? 'Ngừng bán' : 'Mở bán'} ${p.name}`} disabled={busyId === p.id}
-                        onChange={(v) => (!v && (usage.get(p.id) ?? 0) > 0 ? setRetiring(p) : setActive(p, v))} />
-                    </span></td>
-                    <td className="actions"><KebabMenu label={`Thao tác với ${p.name}`} items={[{ label: 'Sửa gói', icon: <Pencil />, onSelect: () => setEditing(p) }]} /></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className="pf-plans">
+          {plans.loading && [0, 1, 2].map((i) => <div key={i} className="pf-card"><Skel w="40%" h={22} /><Skel w="65%" h={36} /><Skel h={130} /></div>)}
+          {plans.data?.map((p) => {
+            const n = usage.get(p.id) ?? 0;
+            const price = toNumber(p.price_monthly);
+            return (
+              <article key={p.id} className={`pf-card pf-plan ${p.is_active ? '' : 'off'}`}>
+                <header>
+                  <h2>{p.name}{!p.is_active && <Pill>Ngừng bán</Pill>}</h2>
+                  <Switch checked={p.is_active} label={`${p.is_active ? 'Ngừng bán' : 'Mở bán'} ${p.name}`} disabled={busyId === p.id}
+                    onChange={(v) => (!v && n > 0 ? setRetiring(p) : setActive(p, v))} />
+                </header>
+                <p className="pf-big">{price === 0 ? 'Miễn phí' : <>{num(price)} ₫<small>/ tháng</small></>}</p>
+                <dl className="pf-dl">
+                  <dt>Học viên</dt><dd>{p.max_students === null ? 'Không giới hạn' : num(p.max_students)}</dd>
+                  <dt>Người dùng</dt><dd>{p.max_users === null ? 'Không giới hạn' : num(p.max_users)}</dd>
+                  <dt>Trung tâm đang dùng</dt><dd>{stats.data ? num(n) : '—'}</dd>
+                </dl>
+                <ul className="features">{isStringArray(p.features) && p.features.map((f) => <li key={f}>{f}</li>)}</ul>
+                <Button sm onClick={() => setEditing(p)}>Sửa gói</Button>
+              </article>
+            );
+          })}
         </div>
       )}
-      {plans.data && plans.data.length === 0 && <Empty action={<Button sm variant="primary" onClick={() => setEditing('new')}>Tạo gói đầu tiên</Button>}>Chưa có gói dịch vụ nào.</Empty>}
-      {plans.data && plans.data.some((p) => !p.is_active) && <p className="muted" style={{ marginTop: 12, fontSize: 12 }}>Hàng mờ là gói đã ngừng bán.</p>}
-
-      {plans.data && plans.data.some((p) => p.is_active) && (
-        <section aria-labelledby="pricing-h">
-          <h2 className="pf-section-h" id="pricing-h">Bảng giá đang bán</h2>
-          <div className="pf-pricing">
-            {plans.data.filter((p) => p.is_active).map((p) => (
-              <article key={p.id} className="pf-plan">
-                <h3>{p.name}</h3>
-                <div className="price">{toNumber(p.price_monthly) === 0 ? 'Miễn phí' : <Money value={toNumber(p.price_monthly)} />}{toNumber(p.price_monthly) > 0 && <span className="unit">/ tháng</span>}</div>
-                <p className="limits">
-                  {p.max_students === null ? 'Không giới hạn học viên' : `Tối đa ${num(p.max_students)} học viên`}
-                  {' · '}
-                  {p.max_users === null ? 'không giới hạn người dùng' : `${num(p.max_users)} người dùng`}
-                </p>
-                {isStringArray(p.features) && p.features.length > 0
-                  ? <ul>{p.features.map((f) => <li key={f}><Check aria-hidden />{f}</li>)}</ul>
-                  : <p className="none">Chưa khai báo tính năng.</p>}
-                <div className="foot"><Button sm variant="tonal" onClick={() => setEditing(p)}>Sửa gói</Button></div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
+      {plans.data && plans.data.length === 0 && <div className="pf-card"><Empty action={<Button sm variant="primary" onClick={() => setEditing('new')}>Tạo gói đầu tiên</Button>}>Chưa có gói dịch vụ nào.</Empty></div>}
 
       <PlanModal open={editing !== null} plan={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onDone={() => { plans.reload(); stats.reload(); }} />
       <ConfirmModal open={!!retiring} onClose={() => setRetiring(null)} title={retiring ? `Ngừng bán ${retiring.name}?` : ''} confirmLabel="Ngừng bán"
