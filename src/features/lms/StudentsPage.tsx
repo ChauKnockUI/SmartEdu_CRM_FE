@@ -31,6 +31,7 @@ import { BillingStatusTag } from '../finance/billingStatus';
 import { useDetailNavigation } from '../../shared/hooks/useDetailNavigation';
 import { useSearchInput } from '../../shared/hooks/useSearchInput';
 import { clearListCache } from '../../services/api/listCache';
+import { InitialAvatar } from '../../shared/components/InitialAvatar';
 import { STUDENT_STATUSES, studentStatusColors as STATUS_COLORS, studentStatusLabels as STATUS_LABELS,
   studentPageSizes, readStudentLocation, writeStudentLocation, studentQueryParams, studentExportParams,
   studentClassLabel, type StudentListView } from './studentFilters';
@@ -216,11 +217,14 @@ export function StudentsPage() {
       title: 'Học viên',
       dataIndex: 'full_name',
       key: 'full_name',
-      width: 260,
+      // The only column without a width: it takes the spare room, so the others stay close together.
       render: (_, record) => (
-        <div className="min-w-0">
-          <Typography.Link strong onClick={() => openDetail(`/lms/students/${record.id}`)}>{record.full_name}</Typography.Link>
-          <div className="truncate text-xs text-gray-500">{[record.phone, record.email].filter(Boolean).join(' · ') || '-'}</div>
+        <div className="crm-person">
+          <InitialAvatar name={record.full_name} />
+          <div className="crm-person-text">
+            <button type="button" className="crm-person-name" onClick={() => openDetail(`/lms/students/${record.id}`)}>{record.full_name}</button>
+            <span className="truncate">{[record.phone, record.email].filter(Boolean).join(' · ') || '-'}</span>
+          </div>
         </div>
       ),
     },
@@ -228,7 +232,7 @@ export function StudentsPage() {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
-      width: 130,
+      width: 150,
       render: (status: string) => (
         <Tag color={STATUS_COLORS[status] || 'default'}>
           {STATUS_LABELS[status] || 'Chưa xác định'}
@@ -238,11 +242,12 @@ export function StudentsPage() {
     {
       title: 'Lớp học',
       key: 'classes',
+      width: 320,
       render: (_, record) => {
         const enrollments = record.classEnrollments || [];
-        return enrollments.length ? <Space wrap size={[4, 4]}>
-          {enrollments.slice(0, 2).map((item: any) => <Button key={item.class_id} type="link" size="small" className="p-0"
-            onClick={() => openDetail(`/lms/classes/${item.class_id}`)}>{studentClassLabel(item)}</Button>)}
+        return enrollments.length ? <Space wrap size={[6, 6]}>
+          {enrollments.slice(0, 2).map((item: any) => <button key={item.class_id} type="button" className="crm-chip"
+            onClick={() => openDetail(`/lms/classes/${item.class_id}`)}>{studentClassLabel(item)}</button>)}
           {enrollments.length > 2 && <Tooltip title={enrollments.slice(2).map(studentClassLabel).join('; ')}><Tag>+{enrollments.length - 2}</Tag></Tooltip>}
         </Space> : <span className="text-gray-400">Chưa có lớp</span>;
       },
@@ -250,7 +255,7 @@ export function StudentsPage() {
     {
       title: 'Công nợ',
       key: 'debt',
-      width: 170,
+      width: 190,
       render: (_, record) => <Button type="link" className="p-0" onClick={() => openDetail(`/lms/students/${record.id}?tab=finance`)}>
         <BillingStatusTag status={record.financial_summary?.status} remaining={record.financial_summary?.remaining_amount} />
       </Button>,
@@ -320,7 +325,7 @@ export function StudentsPage() {
           }}>Xóa bộ lọc</Button>}
         </Space>
 
-        {(user?.role === 'teacher' || user?.role === 'sale') && <div className="mb-3 text-xs text-gray-500">
+        {(user?.role === 'teacher' || user?.role === 'sale') && <div className="mb-3 text-[13px] text-gray-500">
           {user.role === 'teacher' ? 'Chỉ hiển thị học viên đang ghi danh trong các lớp bạn phụ trách.'
             : 'Chỉ hiển thị học viên gắn với lead đang được phân công cho bạn.'}
         </div>}
@@ -335,7 +340,7 @@ export function StudentsPage() {
           dataSource={visibleStudents}
           rowKey="id"
           loading={listLoading}
-          scroll={{ x: viewFinance ? 860 : 700 }}
+          scroll={{ x: viewFinance ? 940 : 760 }}
           locale={{ emptyText: loadError ? 'Không tải được dữ liệu học viên' : hasFilters ? 'Không có học viên phù hợp bộ lọc' : 'Chưa có học viên trong phạm vi được xem' }}
           pagination={paginationProps('học viên', {
             current: view.page,

@@ -110,7 +110,7 @@ export function DebtsPage() {
       title: 'Trạng thái',
       width: 140,
       render: (_, record) => <Space direction="vertical" size={0}><BillingStatusTag status={record.view_status} />
-        {record.days_overdue > 0 && <Typography.Text type="danger" className="text-xs">Trễ {record.days_overdue} ngày</Typography.Text>}</Space>,
+        {record.days_overdue > 0 && <Typography.Text type="danger" className="text-[13px]">Trễ {record.days_overdue} ngày</Typography.Text>}</Space>,
     },
     { title: '', width: 90, fixed: 'right', render: (_, record) => <Button type="link" className="px-0" onClick={() => setDetailId(record.invoice_id)}>Chi tiết</Button> },
   ];
@@ -126,7 +126,7 @@ export function DebtsPage() {
       {!loadError && <Row gutter={[16, 16]}>
         <SummaryCard span={8} title="Tổng công nợ" value={totalDebt} currency />
         <SummaryCard span={8} title="Nợ quá hạn" value={overdueDebt} currency tone="danger" />
-        <SummaryCard span={8} title="Đang thu một phần" value={partialCount} caption="Khoản thu" />
+        <SummaryCard span={8} title="Đang thu một phần" value={partialCount} />
       </Row>}
 
       <Card>

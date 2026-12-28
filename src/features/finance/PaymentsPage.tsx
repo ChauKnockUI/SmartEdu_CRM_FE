@@ -208,7 +208,7 @@ export function PaymentsPage() {
       render: (_, record) => (
         <Space direction="vertical" size={4} className="w-full">
           <Progress percent={record.paid_percent} size="small" status={record.collection_status === 'overdue' ? 'exception' : 'active'} />
-          <Typography.Text type="secondary" className="text-xs whitespace-nowrap">Đã thu {money(record.paid_amount)}</Typography.Text>
+          <Typography.Text type="secondary" className="text-[13px] whitespace-nowrap">Đã thu {money(record.paid_amount)}</Typography.Text>
         </Space>
       ),
     },
@@ -233,7 +233,7 @@ export function PaymentsPage() {
         <Space direction="vertical" size={0}>
           <BillingStatusTag status={record.collection_status} />
           {record.collection_status === 'overdue' && record.days_overdue > 0
-            && <Typography.Text type="danger" className="text-xs">Trễ {record.days_overdue} ngày</Typography.Text>}
+            && <Typography.Text type="danger" className="text-[13px]">Trễ {record.days_overdue} ngày</Typography.Text>}
         </Space>
       ),
     },
@@ -273,8 +273,8 @@ export function PaymentsPage() {
       {!loadError && <Row gutter={[16, 16]}>
         <SummaryCard title="Cần thu" value={summary.totalDebt} currency />
         <SummaryCard title="Quá hạn" value={summary.overdueDebt} currency tone="danger" />
-        <SummaryCard title={statusMeta.partial.label} value={summary.partialCount} caption="Khoản thu" />
-        <SummaryCard title="Đã ghi nhận" value={summary.paidThisView} currency caption="Trong danh sách đang xem" />
+        <SummaryCard title={statusMeta.partial.label} value={summary.partialCount} />
+        <SummaryCard title="Đã ghi nhận" value={summary.paidThisView} currency note="Tổng đã thu của các khoản trong danh sách đang xem" />
       </Row>}
 
       <Card>

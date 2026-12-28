@@ -9,11 +9,11 @@ import {
   Form,
   Input,
   Modal,
-  Pagination,
+  Segmented,
   Select,
   Space,
+  Switch,
   Table,
-  Tabs,
   Tag,
   Tooltip,
   Upload,
@@ -29,7 +29,6 @@ import {
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import type { UploadProps } from 'antd';
-import dayjs from 'dayjs';
 import { useNavigate, useSearchParams } from 'react-router';
 import { PageHeader } from '../../shared/components/PageHeader';
 import { useAuth } from '@/shared/contexts/AuthContext';
@@ -47,19 +46,25 @@ import { clearListCache } from '../../services/api/listCache';
 import { getLeadScore } from './leadScore';
 import { LeadCareSummary } from './components/LeadCareSummary';
 import { getLeadSourceLabel } from './leadSources';
-import { getLeadGuidance } from './leadGuidance';
+import { LeadNextStep } from './components/LeadNextStep';
 import { LeadOverviewStats } from './components/LeadOverviewStats';
-import { hasLeadAssignee, leadContactBlockReason, leadConvertBlockReason } from './leadAssignment';
-import { readLeadLocation, writeLeadLocation, getLeadCareState, LEAD_CARE_OPTIONS, type LeadViewMode } from './leadFilters';
+import { InitialAvatar } from '../../shared/components/InitialAvatar';
+import { leadContactBlockReason, leadConvertBlockReason } from './leadAssignment';
+import { readLeadLocation, writeLeadLocation, LEAD_CARE_OPTIONS, type LeadViewMode } from './leadFilters';
 import { LEAD_STATUSES, getLeadStatus, LEAD_ACTIONS, LEAD_MESSAGES } from './leadStatus';
 
 const { RangePicker } = DatePicker;
 const pageSizeOptions = [10, 25, 50, 100];
+// The stage board orders each column by priority, so it needs every lead at once, not a page of the newest.
+const PIPELINE_LIMIT = 300;
 
 const occupationOptions = [
+  { label: 'Học sinh (cấp 2, cấp 3)', value: 'high_school' },
   { label: 'Sinh viên năm 1-2', value: 'student_y1_y2' },
   { label: 'Sinh viên năm 3-4', value: 'student_y3_y4' },
   { label: 'Người đi làm', value: 'working_professional' },
+  { label: 'Chưa đi làm / đang tìm việc', value: 'unemployed' },
+  { label: 'Khác', value: 'other' },
 ];
 
 const studyPurposeOptions = [
@@ -138,17 +143,23 @@ export function LeadsListPage() {
   const { searchDraft, setSearchDraft, submitSearch } = useSearchInput(filters.search || '', search => handleFilterChange({ search: search || undefined }));
   const [pagination, setPagination] = useState({ current: 1, pageSize: 50, total: 0 });
   const [lostTargetLead, setLostTargetLead] = useState<any | null>(null);
-  const [moreFilters, setMoreFilters] = useState(false);
+  const panelFilters = (value: typeof filters) => [value.status, value.assigned_to, value.source, value.course_id,
+    value.care || value.needs_care, value.dateRange].filter(Boolean).length;
+  // The filter panel opens by itself when the URL already carries a filter; the user may still fold it away.
+  const [moreFilters, setMoreFilters] = useState(() => panelFilters(filters) > 0);
+  const [showLost, setShowLost] = useState(false);
   const latestView = useRef({ filters, pagination });
   latestView.current = { filters, pagination };
 
   const fetchLeads = async (page = pagination.current, pageSize = pagination.pageSize, nextFilters = filters): Promise<void> => {
     const requestId = ++listRequest.current;
+    const board = viewMode === 'pipeline';
+    if (board) page = 1;
     try {
       setLoading(true);
       const params = {
         page,
-        limit: pageSize,
+        limit: board ? PIPELINE_LIMIT : pageSize,
         status: nextFilters.status,
         source: nextFilters.source,
         course_id: nextFilters.course_id,
@@ -161,18 +172,21 @@ export function LeadsListPage() {
         sort_by: 'createdAt',
         sort_dir: 'desc',
       };
-      const [res, report] = await Promise.all([leadService.getAll(params), leadService.getFunnel(params)]);
-      if (requestId !== listRequest.current || identity !== latestIdentity.current) return;
+      const current = () => requestId === listRequest.current && identity === latestIdentity.current;
+      // The list shows as soon as it arrives; the summary figures fill in when the report lands.
+      const report = leadService.getFunnel(params);
+      report.then(result => { if (current()) setOverview(result.data); }, () => { if (current()) setOverview(null); });
+      const res = await leadService.getAll(params);
+      if (!current()) return;
       const lastPage = Math.max(1, Math.ceil((res.pagination?.total || 0) / pageSize));
-      if (page > lastPage) return fetchLeads(lastPage, pageSize, nextFilters);
+      if (!board && page > lastPage) return fetchLeads(lastPage, pageSize, nextFilters);
       setLeads(res.data || []);
       setSelectedIds([]);
-      setOverview(report.data);
       setDataOwner(identity);
       setLoadError('');
       setPagination({
-        current: res.pagination?.page || page,
-        pageSize: res.pagination?.limit || pageSize,
+        current: board ? 1 : res.pagination?.page || page,
+        pageSize: board ? pageSize : res.pagination?.limit || pageSize,
         total: res.pagination?.total || 0,
       });
     } catch (err: any) {
@@ -188,11 +202,15 @@ export function LeadsListPage() {
     return fetchLeads(resetPage ? 1 : current.pagination.current, current.pagination.pageSize, current.filters);
   };
 
+  const coursesRequested = useRef(false);
   const fetchCourses = async () => {
+    if (coursesRequested.current) return;
+    coursesRequested.current = true;
     try {
       const res = await courseService.getAll(1, 200);
       setCourses(res.data || []);
     } catch (err) {
+      coursesRequested.current = false;
       console.error(err);
     }
   };
@@ -223,7 +241,6 @@ export function LeadsListPage() {
 
   useEffect(() => {
     fetchSources();
-    fetchCourses();
     fetchSales();
     return () => {
       listRequest.current++;
@@ -237,6 +254,15 @@ export function LeadsListPage() {
     setSelectedIds([]);
     fetchLeads(1, pagination.pageSize, filters);
   }, [filterKey, user?.id, user?.role]);
+
+  // The board loads every lead and the table loads one page, so moving between them reloads the list.
+  const previousViewMode = useRef(viewMode);
+  useEffect(() => {
+    const previous = previousViewMode.current;
+    previousViewMode.current = viewMode;
+    if (previous === viewMode || (previous !== 'pipeline' && viewMode !== 'pipeline')) return;
+    fetchLeads(1, pagination.pageSize, filters);
+  }, [viewMode]);
 
   const courseOptions = courses.map((course) => ({
     label: course.name,
@@ -370,54 +396,51 @@ export function LeadsListPage() {
 
   const columns: ColumnsType<any> = useMemo(() => [
     {
-      title: 'Tên lead',
+      title: 'Lead',
       dataIndex: 'full_name',
+      width: 190,
       render: (name: string, record: any) => (
-        <Button type="link" className="p-0 font-medium" onClick={() => navigate(`/crm/leads/${record.id}`)}>
-          {name}
-        </Button>
+        <div className="crm-person">
+          <InitialAvatar name={name} />
+          <div className="crm-person-text">
+            <button type="button" className="crm-person-name" onClick={() => navigate(`/crm/leads/${record.id}`)}>{name}</button>
+            <span>{record.phone || 'Chưa có số điện thoại'}</span>
+          </div>
+        </div>
       ),
     },
-    { title: 'Điện thoại', dataIndex: 'phone' },
+    { title: 'Khóa học', width: 100, render: (_, record) => record.course?.name || <span className="text-gray-400">Chưa chọn</span> },
     {
       title: 'Nguồn',
+      width: 100,
       dataIndex: 'lead_source',
       render: (value) => getLeadSourceLabel(value, sourceOptions),
     },
     {
       title: 'Trạng thái',
+      width: 122,
       dataIndex: 'status',
       render: (status: string) => <Tag color={getLeadStatus(status)?.color || 'default'}>{getLeadStatus(status)?.label || status}</Tag>,
     },
     {
-      title: 'Điểm tham khảo',
+      title: 'Điểm',
+      width: 106,
       sorter: (a, b) => (getLeadScore(a) ?? -1) - (getLeadScore(b) ?? -1),
       render: (_, record) => {
         return <LeadCareSummary lead={record} compact />;
       },
     },
-    { title: 'Việc tiếp theo', width: 220, render: (_, record) => <span className="text-sm text-gray-600">{
-      !hasLeadAssignee(record) && !['enrolled', 'lost'].includes(record.status) ? 'Phân công Sale phụ trách' : getLeadGuidance(record).title}</span> },
-    { title: 'Phụ trách', render: (_, record) => record.assignedUser?.full_name || 'Chưa phân công' },
+    { title: 'Việc tiếp theo', width: 204, render: (_, record) => <LeadNextStep lead={record} /> },
+    { title: 'Phụ trách', width: 130, render: (_, record) => record.assignedUser
+      ? <span className="crm-person is-compact"><InitialAvatar name={record.assignedUser.full_name} size="sm" /><span>{record.assignedUser.full_name}</span></span>
+      : <span className="text-gray-400">Chưa phân công</span> },
     {
-      title: 'Theo dõi liên hệ',
-      width: 180,
-      render: (_, record) => {
-        const care = getLeadCareState(record);
-        return care ? <Tooltip title={care.since ? dayjs(care.since).format('DD/MM/YYYY HH:mm') : undefined}>
-          <div className="text-sm"><span className={record.last_contacted && record.assigned_to ? 'text-red-600' : 'text-gray-700'}>{care.reason}</span>
-            {care.waiting !== null && <div className="text-xs text-gray-500">{record.last_contacted && record.assigned_to
-              ? `${care.waiting} ngày chưa liên hệ lại` : care.waiting ? `Tạo ${care.waiting} ngày trước` : 'Tạo hôm nay'}</div>}
-          </div></Tooltip> : record.last_contacted ? dayjs(record.last_contacted).format('DD/MM/YYYY') : '—';
-      },
-    },
-    {
-      title: 'Hành động',
-      width: 130,
+      title: '',
+      key: 'actions',
+      width: 48,
       render: (_, record) => (
-        <Space size="small">
-          <Button type="link" onClick={() => navigate(`/crm/leads/${record.id}`)}>Chi tiết</Button>
           <Dropdown menu={{ items: [
+            { key: 'detail', label: 'Chi tiết', onClick: () => navigate(`/crm/leads/${record.id}`) },
             ...(!['enrolled', 'lost'].includes(record.status) ? [{ key: 'contact', label: <Tooltip title={leadContactBlockReason(record)}><span>{LEAD_ACTIONS.contact}</span></Tooltip>,
               disabled: !!leadContactBlockReason(record), onClick: () => navigate(`/crm/leads/${record.id}?contact=1`) }] : []),
             ...(record.student?.id ? [{ key: 'student', label: 'Xem hồ sơ học viên', onClick: () => openDetail(`/lms/students/${record.student.id}?tab=classes`) }] : []),
@@ -427,35 +450,44 @@ export function LeadsListPage() {
             ...(!['enrolled', 'lost'].includes(record.status) ? [{ key: 'lost', label: LEAD_ACTIONS.lost, onClick: () => setLostTargetLead(record) }] : []),
             ...(user?.role === 'admin' ? [{ key: 'delete', label: 'Xóa lead', danger: true, onClick: () => handleDelete(record.id) }] : []),
           ] }} trigger={['click']}><Button aria-label={`Thao tác với ${record.full_name}`} type="text" icon={<EllipsisOutlined />} /></Dropdown>
-        </Space>
       ),
     },
   ], [navigate, user?.role, pagination.current, sourceOptions]);
 
   const tableData = dataOwner === identity ? leads : [];
   const visibleOverview = dataOwner === identity ? overview : null;
-  const extraFilterCount = [filters.source, filters.course_id, filters.care || filters.needs_care, filters.dateRange].filter(Boolean).length;
-  const showExtraFilters = moreFilters || extraFilterCount > 0;
-  const listFilters = <div className="crm-filters">
-    <div className="crm-filter-controls">
-      <Input.Search aria-label="Tìm lead" placeholder="Tên, số điện thoại, email" allowClear className="crm-filter-search" value={searchDraft} onChange={event => setSearchDraft(event.target.value)} onSearch={submitSearch} />
-      <Select aria-label="Lọc giai đoạn" placeholder="Tất cả giai đoạn" allowClear className="crm-filter-status" value={filters.status} options={LEAD_STATUSES.map(({ value, label }) => ({ value, label }))} onChange={status => handleFilterChange({ status })} />
-      {user?.role === 'admin' && <Select aria-label="Lọc sale phụ trách" placeholder="Tất cả sale" allowClear className="crm-filter-select" value={filters.assigned_to} options={[{ label: 'Chưa phân công', value: 'unassigned' }, ...sales.map(sale => ({ label: sale.full_name, value: sale.id }))]} onChange={assigned_to => handleFilterChange({ assigned_to })} />}
-      <Button icon={<FilterOutlined />} aria-expanded={showExtraFilters} onClick={() => setMoreFilters(value => !value)}
-        disabled={extraFilterCount > 0}>
-        Bộ lọc khác{extraFilterCount ? ` (${extraFilterCount})` : ''}
+  const filterCount = panelFilters(filters);
+  const filtersOpen = moreFilters;
+  // Courses only feed the filter panel and the create form, so they load when one of those opens.
+  useEffect(() => { if (filtersOpen || drawerVisible) fetchCourses(); }, [filtersOpen, drawerVisible]);
+  useEffect(() => { if (filterCount > 0) setMoreFilters(true); }, [filterCount > 0]);
+  const clearFilters = () => { setSearchDraft(''); setMoreFilters(false); setSearchParams(writeLeadLocation({}, viewMode), { replace: true }); };
+  const workspaceBar = <div className="crm-workspace-bar">
+    <Segmented className="crm-view-switch" value={viewMode} onChange={value => handleViewModeChange(value as LeadViewMode)}
+      options={[{ value: 'pipeline', label: 'Bảng theo giai đoạn' }, { value: 'table', label: 'Danh sách' }, { value: 'funnel', label: 'Báo cáo chuyển đổi' }]} />
+    <div className="crm-workspace-tools">
+      {viewMode === 'pipeline' && <label className="crm-switch-label">
+        <Switch size="small" checked={showLost || filters.status === 'lost'} disabled={filters.status === 'lost'} onChange={setShowLost} />
+        Hiện lead thất bại
+      </label>}
+      <Input.Search aria-label="Tìm lead" placeholder="Tên, số điện thoại, email" allowClear className="crm-workspace-search" value={searchDraft} onChange={event => setSearchDraft(event.target.value)} onSearch={submitSearch} />
+      <Button icon={<FilterOutlined />} aria-expanded={filtersOpen} className={filtersOpen || filterCount ? 'crm-filter-toggle is-active' : 'crm-filter-toggle'}
+        onClick={() => setMoreFilters(value => !value)}>
+        Bộ lọc{filterCount ? ` (${filterCount})` : ''}
       </Button>
-      {Object.values(filters).some(Boolean) && <Button type="link" onClick={() => { setSearchDraft(''); setMoreFilters(false); setSearchParams(writeLeadLocation({}, viewMode), { replace: true }); }}>Xóa bộ lọc</Button>}
     </div>
-    {showExtraFilters && <div className="crm-filter-controls">
-      <Select aria-label="Lọc nguồn lead" placeholder="Tất cả nguồn" allowClear className="crm-filter-status" value={filters.source} options={sourceOptions} onChange={source => handleFilterChange({ source })} />
-      <Select aria-label="Lọc khóa học" placeholder="Tất cả khóa học" allowClear className="crm-filter-select" value={filters.course_id} options={courseOptions} onChange={course_id => handleFilterChange({ course_id })} />
-      <Select aria-label="Lọc nhóm chăm sóc" placeholder="Tất cả nhóm chăm sóc" allowClear className="crm-filter-select"
-        value={filters.care || (filters.needs_care ? 'needs_care' : undefined)}
-        options={LEAD_CARE_OPTIONS.filter(item => user?.role === 'admin' || item.value !== 'unassigned')}
-        onChange={care => handleFilterChange({ care: care === 'needs_care' ? undefined : care, needs_care: care === 'needs_care' })} />
-      <RangePicker aria-label="Lọc ngày tạo" placeholder={['Tạo từ ngày', 'Đến ngày']} value={filters.dateRange} onChange={dateRange => handleFilterChange({ dateRange })} />
-    </div>}
+  </div>;
+  const filterPanel = filtersOpen && <div className="crm-workspace-filters">
+    <Select aria-label="Lọc giai đoạn" placeholder="Tất cả giai đoạn" allowClear className="crm-filter-status" value={filters.status} options={LEAD_STATUSES.map(({ value, label }) => ({ value, label }))} onChange={status => handleFilterChange({ status })} />
+    {user?.role === 'admin' && <Select aria-label="Lọc sale phụ trách" placeholder="Tất cả sale" allowClear className="crm-filter-select" value={filters.assigned_to} options={[{ label: 'Chưa phân công', value: 'unassigned' }, ...sales.map(sale => ({ label: sale.full_name, value: sale.id }))]} onChange={assigned_to => handleFilterChange({ assigned_to })} />}
+    <Select aria-label="Lọc nguồn lead" placeholder="Tất cả nguồn" allowClear className="crm-filter-status" value={filters.source} options={sourceOptions} onChange={source => handleFilterChange({ source })} />
+    <Select aria-label="Lọc khóa học" placeholder="Tất cả khóa học" allowClear className="crm-filter-select" value={filters.course_id} options={courseOptions} onChange={course_id => handleFilterChange({ course_id })} />
+    <Select aria-label="Lọc nhóm chăm sóc" placeholder="Tất cả nhóm chăm sóc" allowClear className="crm-filter-select"
+      value={filters.care || (filters.needs_care ? 'needs_care' : undefined)}
+      options={LEAD_CARE_OPTIONS.filter(item => user?.role === 'admin' || item.value !== 'unassigned')}
+      onChange={care => handleFilterChange({ care: care === 'needs_care' ? undefined : care, needs_care: care === 'needs_care' })} />
+    <RangePicker aria-label="Lọc ngày tạo" placeholder={['Tạo từ ngày', 'Đến ngày']} value={filters.dateRange} onChange={dateRange => handleFilterChange({ dateRange })} />
+    {Object.values(filters).some(Boolean) && <Button type="link" onClick={clearFilters}>Xóa bộ lọc</Button>}
   </div>;
 
   return (
@@ -475,71 +507,64 @@ export function LeadsListPage() {
         action={<Button size="small" onClick={() => refreshList()}>Thử lại</Button>} />}
       <LeadOverviewStats data={visibleOverview} loading={loading} manager={user?.role === 'admin'} />
 
-      <div className="crm-surface crm-surface-tabs">
-        <Tabs
-          activeKey={viewMode}
-          onChange={(val) => handleViewModeChange(val as any)}
-          items={[
-            { key: 'pipeline', label: 'Bảng theo giai đoạn' },
-            { key: 'table', label: 'Danh sách' },
-            { key: 'funnel', label: 'Báo cáo chuyển đổi' },
-          ]}
-        />
-        {listFilters}
-        {viewMode === 'pipeline' && (<div>
-                <LeadPipelineBoard
-                  leads={tableData}
-                  sourceOptions={sourceOptions}
-                  loading={loading}
-                  onRefresh={() => refreshList()}
-                  onConvert={handleConvert}
-                  includeLost={filters.status === 'lost'}
-                />
-                <Pagination {...paginationProps('lead', { current: pagination.current, pageSize: pagination.pageSize, total: dataOwner === identity ? pagination.total : 0,
-                  pageSizeOptions, onChange: (page, size) => fetchLeads(page, size) })} />
-              </div>)}
-        {viewMode === 'table' && (
-                <div>
-                  {user?.role === 'admin' && <Space wrap className="mb-3">
-                    <span className="text-sm text-gray-500">{selectedIds.length ? `Đã chọn ${selectedIds.length} Lead` : 'Chọn tối đa 50 Lead trên trang để phân công'}</span>
-                    <Button disabled={!selectedIds.length || loading || !!loadError} onClick={() => setAssignment({
-                      leads: tableData.filter(lead => selectedIds.includes(lead.id)), bulk: true, owner: identity,
-                    })}>Phân công đã chọn</Button>
-                    {!!selectedIds.length && <Button type="text" onClick={() => setSelectedIds([])}>Bỏ chọn</Button>}
-                  </Space>}
-                  <Table
-                    columns={columns}
-                    dataSource={tableData}
-                    rowKey="id"
-                    loading={loading}
-                    rowSelection={user?.role === 'admin' ? {
-                      selectedRowKeys: selectedIds,
-                      onChange: keys => {
-                        if (keys.length > 50) message.info('Mỗi lượt chọn tối đa 50 Lead.');
-                        setSelectedIds(keys.slice(0, 50).map(Number));
-                      },
-                      getCheckboxProps: lead => ({ disabled: loading || !!loadError || ['enrolled', 'lost'].includes(lead.status) }),
-                    } : undefined}
-                    scroll={{ x: 1100 }}
-                    pagination={paginationProps('lead', {
-                      current: pagination.current,
-                      pageSize: pagination.pageSize,
-                      total: dataOwner === identity ? pagination.total : 0,
-                      pageSizeOptions,
-                      onChange: (page, pageSize) => fetchLeads(page, pageSize),
-                    })}
-                  />
-                </div>
-        )}
-        {viewMode === 'funnel' && (
-                <LeadFunnelAnalytics
-                  sourceOptions={sourceOptions}
-                  data={visibleOverview}
-                  loading={loading}
-                  userRole={user?.role}
-                />
-        )}
-      </div>
+      <section className="crm-workspace" aria-label="Danh sách lead">
+        {workspaceBar}
+        {filterPanel}
+        {viewMode === 'table' && user?.role === 'admin' && selectedIds.length > 0 && <div className="crm-workspace-selection" role="status">
+          <span>Đã chọn {selectedIds.length} Lead</span>
+          <Button type="primary" size="small" disabled={loading || !!loadError} onClick={() => setAssignment({
+            leads: tableData.filter(lead => selectedIds.includes(lead.id)), bulk: true, owner: identity,
+          })}>Phân công đã chọn</Button>
+          <Button type="text" size="small" onClick={() => setSelectedIds([])}>Bỏ chọn</Button>
+        </div>}
+        {viewMode === 'pipeline' && <>
+          <LeadPipelineBoard
+            leads={tableData}
+            sourceOptions={sourceOptions}
+            loading={loading}
+            onRefresh={() => refreshList()}
+            onConvert={handleConvert}
+            includeLost={filters.status === 'lost'}
+            showLost={showLost}
+            onShowLostChange={setShowLost}
+          />
+          {dataOwner === identity && pagination.total > PIPELINE_LIMIT && <div className="crm-workspace-foot">
+            <p className="crm-board-limit">Bảng đang hiển thị {PIPELINE_LIMIT} lead mới nhất trên tổng {pagination.total}. Dùng bộ lọc để thu hẹp danh sách.</p>
+          </div>}
+        </>}
+        {viewMode === 'table' && <div className="crm-workspace-body">
+          <Table
+            columns={columns}
+            dataSource={tableData}
+            rowKey="id"
+            loading={loading}
+            rowSelection={user?.role === 'admin' ? {
+              selectedRowKeys: selectedIds,
+              onChange: keys => {
+                if (keys.length > 50) message.info('Mỗi lượt chọn tối đa 50 Lead.');
+                setSelectedIds(keys.slice(0, 50).map(Number));
+              },
+              getCheckboxProps: lead => ({ disabled: loading || !!loadError || ['enrolled', 'lost'].includes(lead.status) }),
+            } : undefined}
+            className="crm-lead-table" scroll={{ x: 1040 }}
+            pagination={paginationProps('lead', {
+              current: pagination.current,
+              pageSize: pagination.pageSize,
+              total: dataOwner === identity ? pagination.total : 0,
+              pageSizeOptions,
+              onChange: (page, pageSize) => fetchLeads(page, pageSize),
+            })}
+          />
+        </div>}
+        {viewMode === 'funnel' && <div className="crm-workspace-body">
+          <LeadFunnelAnalytics
+            sourceOptions={sourceOptions}
+            data={visibleOverview}
+            loading={loading}
+            userRole={user?.role}
+          />
+        </div>}
+      </section>
 
       <Drawer title="Tạo lead mới" width={540} onClose={() => setDrawerVisible(false)} open={drawerVisible}>
         <Form form={form} layout="vertical" onFinish={handleCreateLead}>
@@ -585,7 +610,7 @@ export function LeadsListPage() {
           showIcon
           className="mb-4"
           message="CSV cần các cột: full_name, phone, email, source, occupation, study_purpose, course_id."
-          description={`Nguồn lead dùng đúng mã lưu trong DB: ${sourceOptions.filter(source => !source.legacy).map(source => source.value).join(', ')}. Ví dụ occupation=working_professional, study_purpose=career_advancement.`}
+          description={`Nguồn lead dùng đúng mã lưu trong DB: ${sourceOptions.filter(source => !source.legacy).map(source => source.value).join(', ')}. occupation: ${occupationOptions.map(option => option.value).join(', ')}. study_purpose: ${studyPurposeOptions.map(option => option.value).join(', ')}.`}
         />
         <Space className="mb-4">
           <Button icon={<DownloadOutlined />} onClick={downloadTemplate}>Tải file mẫu</Button>

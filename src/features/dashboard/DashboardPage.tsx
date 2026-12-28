@@ -22,9 +22,9 @@ import { dashboardService, type DashboardMaterial, type DashboardOverview } from
 import { downloadMaterial, materialFileSize } from '../../services/api/material.service';
 import { leadService } from '../../services/api/lead.service';
 import { useDetailNavigation } from '../../shared/hooks/useDetailNavigation';
-import { SupportPriority } from '../../shared/components/DropoutRisk';
 import { DashboardWorkCard } from './DashboardWorkCard';
 import { DashboardCard } from './DashboardCard';
+import { AttentionStudentsCard } from './AttentionStudentsCard';
 import { AttendanceChart, LeadSourcesChart, LeadStageChart, RevenueChart, formatCurrency, type LeadStagePoint } from './DashboardCharts';
 import { StudentDashboard } from './StudentDashboard';
 import { SessionStatusTag } from '../lms/sessionStatus';
@@ -59,15 +59,15 @@ export function LeadStatusSummary({ data, error }: { data: LeadFunnelSummary | n
   const total = data.summary?.totalLeads ?? stages.reduce((sum, stage) => sum + stage.count, 0);
   const pipelineValue = data.summary?.activePipelineValue ?? 0;
   return <div className="space-y-3">
-    <div className="flex items-center justify-between text-xs text-gray-500">
-      <span>{total.toLocaleString('vi-VN')} Lead theo trạng thái hiện tại</span>
+    <div className="flex items-center justify-between text-[13px] text-gray-500">
+      <span>Tổng {total.toLocaleString('vi-VN')} lead</span>
       <InfoHint label="Cách đọc thống kê Lead">
         <p>Phân bố theo trạng thái hiện tại, không phải lịch sử chuyển bước.</p>
         <p>Giá trị khóa quan tâm chưa phải doanh thu đã thu. Tỷ lệ đăng ký = Đã đăng ký / tổng Lead.</p>
       </InfoHint>
     </div>
     <LeadStageChart stages={stages} />
-    {total > 0 && <div className="flex flex-wrap justify-between gap-2 border-t border-gray-100 pt-3 text-xs text-gray-500">
+    {total > 0 && <div className="flex flex-wrap justify-between gap-2 border-t border-gray-100 pt-3 text-[13px] text-gray-500">
       <span>Giá trị khóa quan tâm</span><strong className="text-gray-800">{formatCurrency(pipelineValue)}</strong>
     </div>}
   </div>;
@@ -210,20 +210,19 @@ export function DashboardPage() {
   }
   const kpis = data.kpis || {};
   const lists = data.lists || {};
-  const summaryAlerts = (data.alerts || []).filter(item => !['debts', 'stale-leads'].includes(item.id));
+  const summaryAlerts = (data.alerts || []).filter(item => !['debts', 'stale-leads', 'risk-students'].includes(item.id));
   const overviewReady = !metricsLoading && !error;
   const teacherSessions = Array.from(new Map(
     [...(lists.todayClasses || []), ...(lists.upcomingSessions || [])].map((item: any) => [item.id, item] as const)
   ).values()).sort((a, b) => String(a.date).localeCompare(String(b.date)) || formatTime(a.startTime).localeCompare(formatTime(b.startTime)));
+  const attentionCard = <AttentionStudentsCard items={lists.attentionStudents} total={kpis.supportCases || 0}
+    allLink={data.links?.dropoutAttention} onOpen={openDetail} />;
   const attendanceNote = <AttendanceSummaryLine summary={data.attendance} scope={role === 'teacher'
     ? 'Các buổi bạn phụ trách · Toàn bộ lịch sử' : 'Tất cả lớp, gồm lớp đã nghỉ · Toàn bộ lịch sử'} />;
 
   return (
     <div className={`crm-page crm-dashboard${role === 'teacher' ? ' crm-teacher-dashboard' : ''}`}>
       <PageHeader title={dashboardTitles[role]}
-        description={`${user?.name || 'Tài khoản'} · ${new Intl.DateTimeFormat('vi-VN', {
-          timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric',
-        }).format(new Date())}`}
         actions={<Space>
           {role === 'teacher' && <Button type="primary" icon={<CalendarOutlined />} onClick={() => openDetail('/lms/myschedule')}>Lịch dạy</Button>}
           <Button icon={<ReloadOutlined />} onClick={() => setRevision(value => value + 1)}>Tải lại</Button>
@@ -240,10 +239,10 @@ export function DashboardPage() {
 
       {!metricsLoading && !error && data.role === 'admin' && (
           <Row className="crm-summary-grid crm-dashboard-kpis" gutter={[16, 16]}>
-            <KpiCard title="Lead mới trong tháng" value={kpis.newLeads || 0} prefix={<UserAddOutlined />} to={data.links?.newLeads} caption="Theo ngày tạo Lead" note="Theo ngày tạo, bao gồm mọi trạng thái" />
-            <KpiCard title="Tỷ lệ đăng ký" value={kpis.conversionRate || 0} prefix={<RiseOutlined />} suffix="%" to={data.links?.conversionRate} caption="Đã đăng ký / tổng Lead" note="Đã đăng ký / tổng Lead" />
-            <KpiCard title="Học viên đang học" value={kpis.activeStudents || 0} prefix={<TeamOutlined />} caption="Hồ sơ đang hoạt động" />
-            <KpiCard title="Doanh thu tháng" value={kpis.monthRevenue || 0} prefix={<DollarOutlined />} currency caption="Theo giao dịch thanh toán" />
+            <KpiCard title="Lead mới trong tháng" value={kpis.newLeads || 0} prefix={<UserAddOutlined />} to={data.links?.newLeads} note="Theo ngày tạo, bao gồm mọi trạng thái" />
+            <KpiCard title="Tỷ lệ đăng ký" value={kpis.conversionRate || 0} prefix={<RiseOutlined />} suffix="%" to={data.links?.conversionRate} note="Đã đăng ký / tổng Lead" />
+            <KpiCard title="Học viên đang học" value={kpis.activeStudents || 0} prefix={<TeamOutlined />} />
+            <KpiCard title="Doanh thu tháng" value={kpis.monthRevenue || 0} prefix={<DollarOutlined />} currency />
           </Row>
       )}
 
@@ -274,8 +273,9 @@ export function DashboardPage() {
               </DashboardCard>
             </Col>
           </Row>}
-          {!metricsLoading && !error && <Row gutter={[16, 16]}>
-            <Col xs={24}>
+          {overviewReady && <Row className="crm-dashboard-row" gutter={[16, 16]}>
+            <Col xs={24} lg={12}>{attentionCard}</Col>
+            <Col xs={24} lg={12}>
               <DashboardCard title="Hoạt động gần đây">
                 {data.activities?.length ? (
                   <Timeline items={data.activities.map((item) => ({ children: <div><strong>{item.actor}</strong> {item.text} - {formatTime(item.time)}
@@ -291,21 +291,20 @@ export function DashboardPage() {
 
       {!metricsLoading && !error && data.role === 'sale' && (
           <Row className="crm-summary-grid crm-dashboard-kpis" gutter={[16, 16]}>
-            <KpiCard title="Lead của tôi" value={kpis.myLeads || 0} prefix={<UserAddOutlined />} to={data.links?.myLeads} caption="Lead đang được phân công" />
-            <KpiCard title="Cần chăm sóc" value={kpis.needsCare || 0} prefix={<PhoneOutlined />} to={data.links?.needsCare}
-              caption="Chưa liên hệ hoặc quá 3 ngày" note="Chưa liên hệ hoặc đã quá 3 ngày" attention={(kpis.needsCare || 0) > 0} />
-            <KpiCard title="Tỷ lệ đăng ký" value={kpis.conversionRate || 0} prefix={<RiseOutlined />} suffix="%" to={data.links?.conversionRate} caption="Trong Lead đang phụ trách" note="Đã đăng ký / tổng Lead của tôi" />
+            <KpiCard title="Lead của tôi" value={kpis.myLeads || 0} prefix={<UserAddOutlined />} to={data.links?.myLeads} />
+            <KpiCard title="Cần chăm sóc" value={kpis.needsCare || 0} prefix={<PhoneOutlined />} to={data.links?.needsCare} note="Chưa liên hệ hoặc đã quá 3 ngày" attention={(kpis.needsCare || 0) > 0} />
+            <KpiCard title="Tỷ lệ đăng ký" value={kpis.conversionRate || 0} prefix={<RiseOutlined />} suffix="%" to={data.links?.conversionRate} note="Đã đăng ký / tổng Lead của tôi" />
             <KpiCard title="Công nợ cần thu" value={kpis.debtToCollect || 0} prefix={<DollarOutlined />} currency
-              to={data.links?.debtToCollect} caption="Trong phạm vi phụ trách" note="Học viên từ Lead đang phụ trách" />
+              to={data.links?.debtToCollect} note="Học viên từ Lead đang phụ trách" />
           </Row>
       )}
 
       {!metricsLoading && !error && data.role === 'teacher' && (
           <Row className="crm-summary-grid crm-dashboard-kpis crm-teacher-kpis" gutter={[16, 16]}>
-            <KpiCard title="Lớp phụ trách" value={kpis.activeClasses || 0} prefix={<BookOutlined />} to="/lms/classes" caption="Đang học và sắp mở" note="Lớp đang học và sắp mở do bạn phụ trách" />
-            <KpiCard title="Học viên phụ trách" value={kpis.students || 0} prefix={<TeamOutlined />} to="/lms/students" caption="Trong các lớp phụ trách" />
-            <KpiCard title="Buổi dạy / 7 ngày" value={kpis.sessionsThisWeek || 0} prefix={<CalendarOutlined />} caption="Từ hôm nay" note="Từ hôm nay, không gồm buổi nghỉ/hủy" />
-            <KpiCard title="Tỷ lệ tham gia" value={kpis.attendanceRate ?? null} prefix={<CheckCircleOutlined />} suffix="%" caption="Các buổi đã kết thúc" note={attendanceNote} />
+            <KpiCard title="Lớp phụ trách" value={kpis.activeClasses || 0} prefix={<BookOutlined />} to="/lms/classes" note="Lớp đang học và sắp mở do bạn phụ trách" />
+            <KpiCard title="Học viên phụ trách" value={kpis.students || 0} prefix={<TeamOutlined />} to="/lms/students" />
+            <KpiCard title="Buổi dạy / 7 ngày" value={kpis.sessionsThisWeek || 0} prefix={<CalendarOutlined />} note="Từ hôm nay, không gồm buổi nghỉ/hủy" />
+            <KpiCard title="Tỷ lệ tham gia" value={kpis.attendanceRate ?? null} prefix={<CheckCircleOutlined />} suffix="%" note={attendanceNote} />
           </Row>
       )}
 
@@ -329,22 +328,14 @@ export function DashboardPage() {
               <TeacherSchedule items={teacherSessions} todayIds={(lists.todayClasses || []).map((item: any) => item.id)}
                 onOpen={id => openDetail(`/lms/sessions/${id}`)} />
             </DashboardCard>
+            {attentionCard}
           </>}
         </Col>
         <Col xs={24} lg={role === 'teacher' ? 9 : 8} className="crm-dashboard-stack">
           <DashboardWorkCard key={scope} revision={revision} alerts={summaryAlerts}
             heading={role === 'sale' ? 'Việc cần theo dõi' : 'Việc cần xử lý'}
-            onReload={role === 'teacher' ? () => setRevision(value => value + 1) : undefined}
-            extraGroup={overviewReady && role === 'teacher' ? { title: 'Học viên cần hỗ trợ', count: kpis.supportCases || 0, content: <>
-              <List className="crm-dashboard-list" dataSource={lists.attentionStudents || []} rowKey="id"
-              locale={{ emptyText: 'Chưa có học viên cần hỗ trợ' }}
-              pagination={(lists.attentionStudents || []).length > 3 ? paginationProps('học viên theo lớp', { pageSize: 3, showSizeChanger: false }) : false}
-              renderItem={(item: any) => <List.Item actions={[<Button key="support" type="link" size="small" onClick={() => openDetail(item.action)}>Xem hồ sơ</Button>]}>
-                <div className="min-w-0"><div className="crm-dashboard-item-title"><strong>{item.name}</strong><SupportPriority data={item.risk} /></div>
-                  <div className="crm-dashboard-meta">{item.className}</div></div>
-              </List.Item>} />
-              <Link className="mt-4 inline-block" to={data.links?.dropoutAttention || '/ai/predictions?risk_level=attention'}>Xem tất cả trường hợp cần hỗ trợ</Link>
-            </> } : undefined} />
+            onReload={role === 'teacher' ? () => setRevision(value => value + 1) : undefined} />
+          {overviewReady && role === 'sale' && attentionCard}
           {overviewReady && role === 'teacher' && <DashboardCard title="Chuyên cần các lớp phụ trách">
             {data.attendance?.marked ? <AttendanceChart summary={data.attendance} />
               : <EmptyState text="Chưa có dữ liệu điểm danh" />}

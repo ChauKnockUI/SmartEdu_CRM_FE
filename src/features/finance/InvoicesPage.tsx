@@ -228,8 +228,8 @@ export function InvoicesPage() {
       {!loadError && <Row gutter={[16, 16]}>
         <SummaryCard title="Đang phải thu" value={summary.activeAmount} currency />
         <SummaryCard title="Quá hạn" value={summary.overdueAmount} currency tone="danger" />
-        <SummaryCard title={statusMeta.partial.label} value={summary.partialCount} caption="Khoản thu" />
-        <SummaryCard title={statusMeta.paid.label} value={summary.paidCount} caption="Khoản thu" />
+        <SummaryCard title={statusMeta.partial.label} value={summary.partialCount} />
+        <SummaryCard title={statusMeta.paid.label} value={summary.paidCount} />
       </Row>}
       <Card>
 

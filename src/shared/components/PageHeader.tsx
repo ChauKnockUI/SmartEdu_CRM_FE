@@ -15,6 +15,8 @@ interface PageHeaderProps {
   back?: boolean;
   /** Extra content under the title, such as status tags or contact details. */
   meta?: React.ReactNode;
+  /** Marks the page as a detail page outside the app routes (the demo) and handles its back button. */
+  onBack?: () => void;
 }
 
 // The list each detail page belongs to: the breadcrumb is always "List › Item".
@@ -29,10 +31,10 @@ const parentLists: [RegExp, string, string][] = [
 // Section names add a level without a destination, so they are left out.
 const sectionTitles = new Set(['Dashboard', 'Tổng quan', 'LMS', 'Đào tạo', 'CRM', 'Tài chính', 'AI & Insights']);
 
-export function PageHeader({ title, breadcrumbs, description, actions, back, meta }: PageHeaderProps) {
+export function PageHeader({ title, breadcrumbs, description, actions, back, meta, onBack }: PageHeaderProps) {
   const location = useLocation();
   const { goBack } = useDetailNavigation();
-  const detail = isDetailPath(location.pathname);
+  const detail = !!onBack || isDetailPath(location.pathname);
   const showBack = back ?? detail;
   const parent = parentLists.find(([pattern]) => pattern.test(location.pathname));
   const trail = !detail ? [] : breadcrumbs?.length
@@ -46,7 +48,7 @@ export function PageHeader({ title, breadcrumbs, description, actions, back, met
             itemRender={item => item.href ? <Link to={item.href}>{item.title}</Link> : item.title} />
         )}
         <div className="crm-page-heading">
-          {showBack && <Button type="text" size="small" icon={<ArrowLeftOutlined />} onClick={goBack}
+          {showBack && <Button type="text" size="small" icon={<ArrowLeftOutlined />} onClick={onBack ?? goBack}
             aria-label="Quay lại trang trước" title="Quay lại trang trước">{!title ? 'Quay lại' : null}</Button>}
           {title && <h1>{title}</h1>}
         </div>

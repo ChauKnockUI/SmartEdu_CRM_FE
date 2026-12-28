@@ -75,7 +75,7 @@ export function TenantsPage() {
         <Button variant="primary" onClick={() => setCreating(true)}>Tạo trung tâm</Button>
       </div>
 
-      <Tabs label="Lọc theo trạng thái" tabs={tabs} value={status} onChange={(v) => update({ status: v === 'all' ? null : v, page: null })} />
+      <Tabs wrap label="Lọc theo trạng thái" tabs={tabs} value={status} onChange={(v) => update({ status: v === 'all' ? null : v, page: null })} />
 
       {list.error && !list.data ? <ErrorBlock error={list.error} onRetry={list.reload} what="danh sách trung tâm" /> : (
         <>
@@ -102,7 +102,7 @@ export function TenantsPage() {
                       <td>
                         <div className="ident"><div>
                           <Link to={`/tenants/${t.id}`}>{t.name}</Link>
-                          <span className="s">{t.subdomain}</span>
+                          <span className="s">{t.subdomain}{t.plan && <span className="show-sm"> · {t.plan.name}</span>}</span>
                         </div></div>
                       </td>
                       <td className="show-sm"><StatusPill status={t.status} /></td>

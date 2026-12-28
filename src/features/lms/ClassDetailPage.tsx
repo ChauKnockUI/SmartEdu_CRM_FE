@@ -474,7 +474,7 @@ export function ClassDetailPage() {
                   columns={[
                     { title: 'Học viên', width: 230, render: (row: any) => <Space direction="vertical" size={0}>
                       <Button type="link" style={{ padding: 0 }} onClick={() => openDetail(`/lms/students/${row.student_id}`)}>{row.student?.full_name || `ID: ${row.student_id}`}</Button>
-                      <span className="text-xs text-gray-500">{row.student?.email || '—'}</span>
+                      <span className="text-[13px] text-gray-500">{row.student?.email || '—'}</span>
                     </Space> },
                     { title: 'Điện thoại', width: 125, render: (row: any) => row.student?.phone || '—' },
                     { title: 'Tình trạng', width: 125,

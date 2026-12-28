@@ -190,10 +190,10 @@ export function CourseDetailPage() {
       <div className="space-y-4">
         {/* Overview Statistics */}
         <Row className="crm-summary-grid" gutter={[16, 16]}>
-          <SummaryCard title="Tổng số lớp" value={hasClassStats ? courseClasses.length : null} prefix={<BookOutlined />} caption="Trong phạm vi được xem" />
-          <SummaryCard title="Lớp đang hoạt động" value={hasClassStats ? activeClasses : null} prefix={<BookOutlined />} caption="Đang học và sắp mở" />
-          <SummaryCard title={user?.role === 'admin' ? 'Học viên đang ghi danh' : 'Học viên trong phạm vi'} value={hasClassStats ? totalStudents : null} prefix={<TeamOutlined />} caption="Không cộng trùng học viên" />
-          <SummaryCard title="Học phí" value={Number(course.fee || 0)} prefix={<DollarOutlined />} currency caption="Theo cấu hình khóa học" />
+          <SummaryCard title="Tổng số lớp" value={hasClassStats ? courseClasses.length : null} prefix={<BookOutlined />} />
+          <SummaryCard title="Lớp đang hoạt động" value={hasClassStats ? activeClasses : null} prefix={<BookOutlined />} note="Lớp đang học và lớp sắp mở" />
+          <SummaryCard title={user?.role === 'admin' ? 'Học viên đang ghi danh' : 'Học viên trong phạm vi'} value={hasClassStats ? totalStudents : null} prefix={<TeamOutlined />} note="Mỗi học viên chỉ tính một lần dù học nhiều lớp" />
+          <SummaryCard title="Học phí" value={Number(course.fee || 0)} prefix={<DollarOutlined />} currency />
         </Row>
 
         {/* Course Information */}

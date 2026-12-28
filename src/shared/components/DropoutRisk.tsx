@@ -10,6 +10,24 @@ export function SupportPriority({ data }: { data?: DropoutRiskView }) {
     : <Tag>{riskAvailability(data) === 'unassessed' ? 'Chưa đánh giá' : 'Chưa xác định'}</Tag>;
 }
 
+/** Table cells: the level, then the facts behind it. The estimated percentage stays in the drawer. */
+export function SupportCell({ data }: { data?: DropoutRiskView }) {
+  const overdue = data?.evidence?.tuition.overdue_days || 0;
+  return <><SupportPriority data={data} />
+    {overdue > 0 && (data?.risk_level === 'high' || data?.risk_level === 'medium')
+      && <div className="mt-1 text-[13px] text-gray-500">Học phí quá hạn {overdue} ngày</div>}
+  </>;
+}
+const noFact = <span className="text-gray-400">Chưa có</span>;
+export function AttendanceFact({ data }: { data?: DropoutRiskView }) {
+  const fact = data?.evidence?.attendance;
+  return fact?.recorded ? <span title="Buổi tham gia / buổi đã điểm danh">{fact.attended}/{fact.recorded} buổi</span> : noFact;
+}
+export function AcademicFact({ data }: { data?: DropoutRiskView }) {
+  const fact = data?.evidence?.academic;
+  return fact?.assessed ? <span title="Bài đạt / bài được xét">Đạt {fact.passed}/{fact.assessed} bài</span> : noFact;
+}
+
 export function RiskEstimate({ data, showReason = true, onOpen }: { data?: DropoutRiskView; showReason?: boolean; onOpen?: () => void }) {
   const state = riskAvailability(data);
   const facts = riskHighlights(data);
@@ -30,7 +48,7 @@ export function RiskEstimate({ data, showReason = true, onOpen }: { data?: Dropo
     {!onOpen && (data?.hybrid && data.hybrid.available_components < (data.hybrid.total_components ?? 3) ? <Tag>Dữ liệu một phần</Tag>
       : data?.limited_data && <Tag>Ước tính sớm</Tag>)}
   </Space>
-    {showReason && facts.length > 0 && <div className="mt-1 text-xs text-gray-500" style={{ maxWidth: 230 }}>
+    {showReason && facts.length > 0 && <div className="mt-1 text-[13px] text-gray-500" style={{ maxWidth: 230 }}>
       <Tooltip title={facts.join(' · ')}><span>{facts[0]}</span></Tooltip>
       {facts.length > 1 && <Tooltip title={facts.slice(1).join(' · ')}><span className="ml-1 cursor-help text-blue-600">+{facts.length - 1}</span></Tooltip>}
     </div>}
@@ -85,13 +103,13 @@ export function RiskDetails({ data }: { data?: DropoutRiskView }) {
     <div className="border-t border-gray-100 pt-3 text-sm">
       <span className="font-medium">Tiếp theo: </span>{nextStep}
     </div>
-    {data?.evaluated_at && <div className="text-xs text-gray-400">Cập nhật: {riskTime(data.evaluated_at)}</div>}
+    {data?.evaluated_at && <div className="text-[13px] text-gray-500">Cập nhật: {riskTime(data.evaluated_at)}</div>}
   </div>;
 }
 
-export function RiskDetailsDrawer({ open, onClose, name, className, data, onProfile, onEvaluate, loading }: {
+export function RiskDetailsDrawer({ open, onClose, name, className, data, onProfile, onEvaluate, loading, note }: {
   open: boolean; onClose: () => void; name?: string; className?: string; data?: DropoutRiskView; onProfile?: () => void;
-  onEvaluate?: () => void; loading?: boolean;
+  onEvaluate?: () => void; loading?: boolean; note?: string;
 }) {
   return <Drawer open={open} onClose={onClose} title="Nguy cơ bỏ học theo lớp" placement="right" size={480}
     extra={onEvaluate ? <Button icon={<ReloadOutlined />} onClick={onEvaluate} loading={loading}>{riskAvailability(data) === 'unassessed' ? 'Đánh giá' : 'Đánh giá lại'}</Button> : undefined}
@@ -99,5 +117,6 @@ export function RiskDetailsDrawer({ open, onClose, name, className, data, onProf
     <Typography.Title level={4} style={{ marginTop: 0, marginBottom: 4 }}>{name}</Typography.Title>
     {className && <Typography.Paragraph type="secondary">{className}</Typography.Paragraph>}
     <RiskDetails data={data} />
+    {note && <p className="crm-help mt-4">{note}</p>}
   </Drawer>;
 }

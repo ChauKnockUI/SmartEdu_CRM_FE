@@ -20,7 +20,7 @@ export function LeadCareSummary({ lead, compact = false }: { lead: any; compact?
       </Space>
       {compact && fresh && !closed && <span className="text-[11px] text-gray-400">{assessment?.scoring_stage === 'initial' ? 'Ban đầu' : assessment?.assessment_basis === 'response_pending' ? 'Chờ phản hồi' : 'Sau tương tác'}</span>}
       {!compact && !closed && (
-        <div className="text-xs text-gray-500">
+        <div className="text-[13px] text-gray-500">
           {fresh && <div>{getLeadAssessmentLabel(lead)}</div>}
           {assessment?.model_status === 'unavailable' ? 'AI tạm chưa sẵn sàng; đang hiển thị điểm lần trước nếu có.'
             : assessment?.model_status === 'stale' ? 'Thông tin vừa thay đổi; cần đánh giá lại.'

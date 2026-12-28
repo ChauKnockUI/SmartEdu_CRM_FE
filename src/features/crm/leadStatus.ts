@@ -1,11 +1,11 @@
 export const LEAD_STATUSES = [
   // Open stages deepen in one hue; only the outcomes use green and red.
-  { value: 'new', label: 'Mới tiếp nhận', color: 'default', hex: '#8c8c8c' },
-  { value: 'contacted', label: 'Đã liên hệ', color: 'blue', hex: '#1677ff' },
-  { value: 'interested', label: 'Quan tâm', color: 'geekblue', hex: '#2f54eb' },
-  { value: 'trial', label: 'Học thử', color: 'purple', hex: '#722ed1' },
-  { value: 'enrolled', label: 'Đã đăng ký', color: 'green', hex: '#52c41a' },
-  { value: 'lost', label: 'Thất bại', color: 'red', hex: '#ff4d4f' },
+  { value: 'new', label: 'Mới tiếp nhận', color: 'default', hex: '#98a2b3' },
+  { value: 'contacted', label: 'Đã liên hệ', color: 'blue', hex: '#7592ff' },
+  { value: 'interested', label: 'Quan tâm', color: 'geekblue', hex: '#465fff' },
+  { value: 'trial', label: 'Học thử', color: 'purple', hex: '#7a5af8' },
+  { value: 'enrolled', label: 'Đã đăng ký', color: 'green', hex: '#12b76a' },
+  { value: 'lost', label: 'Thất bại', color: 'red', hex: '#f04438' },
 ] as const;
 
 export type LeadStatus = typeof LEAD_STATUSES[number]['value'];

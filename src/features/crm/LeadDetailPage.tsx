@@ -41,9 +41,12 @@ import { LeadEmailDrawer } from './components/LeadEmailDrawer';
 import { useDetailNavigation } from '../../shared/hooks/useDetailNavigation';
 
 const occupationLabels: Record<string, string> = {
+  high_school: 'Học sinh (cấp 2, cấp 3)',
   student_y1_y2: 'Sinh viên năm 1-2',
   student_y3_y4: 'Sinh viên năm 3-4',
   working_professional: 'Người đi làm',
+  unemployed: 'Chưa đi làm / đang tìm việc',
+  other: 'Khác',
 };
 
 const studyPurposeLabels: Record<string, string> = {
@@ -356,7 +359,7 @@ export function LeadDetailPage() {
                   {activity.engagement_status && <Tag color={activity.engagement_status === 'rejected' ? 'volcano' : 'blue'}>{engagementLabels[activity.engagement_status] || activity.engagement_status}</Tag>}
                 </div>
                 {activity.content && <p className="whitespace-pre-wrap break-words text-sm leading-6 text-gray-600">{activity.content}</p>}
-                <div className="mt-1 text-xs text-gray-400">{formatDate(activity.createdAt)} · {activity.user?.full_name || 'Không rõ người ghi'}</div>
+                <div className="mt-1 text-[13px] text-gray-500">{formatDate(activity.createdAt)} · {activity.user?.full_name || 'Không rõ người ghi'}</div>
               </div>,
             }))} /> : <Empty description="Chưa có hoạt động được ghi nhận">
               {!['enrolled', 'lost'].includes(lead.status) && !contactBlocked && <Button disabled={saving}
@@ -477,7 +480,7 @@ export function LeadDetailPage() {
             optionFilterProp="label"
             options={getLeadAssigneeOptions(sales, lead)}
           />
-          {!canUnassignLead(lead) && <div className="text-xs text-gray-500">Lead đang được chăm sóc. Hãy chọn Sale khác để chuyển người phụ trách.</div>}
+          {!canUnassignLead(lead) && <div className="text-[13px] text-gray-500">Lead đang được chăm sóc. Hãy chọn Sale khác để chuyển người phụ trách.</div>}
         </Space>
       </Modal>
 

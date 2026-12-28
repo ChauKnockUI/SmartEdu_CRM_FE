@@ -1,8 +1,9 @@
 export type PlanCode = 'starter' | 'pro' | 'enterprise';
+/* `price` is the fallback; the landing page shows the price set in the SaaS console when it can load it. */
 export const pricingPlans: { code: PlanCode; name: string; price: string; description: string; cta: string; featured?: boolean }[] = [
-  { code: 'starter', name: 'Starter', price: '299.000', description: 'Dành cho trung tâm bắt đầu quản lý tập trung.', cta: 'Chọn gói trải nghiệm' },
-  { code: 'pro', name: 'Pro', price: '790.000', description: 'Dành cho trung tâm cần kết nối tuyển sinh và đào tạo.', cta: 'Chọn gói trải nghiệm', featured: true },
-  { code: 'enterprise', name: 'Enterprise', price: '1.990.000', description: 'Dành cho đơn vị cần đánh giá phạm vi triển khai lớn.', cta: 'Chọn gói trải nghiệm' },
+  { code: 'starter', name: 'Starter', price: '199.000', description: 'Dành cho trung tâm bắt đầu quản lý tập trung.', cta: 'Chọn gói trải nghiệm' },
+  { code: 'pro', name: 'Pro', price: '499.000', description: 'Dành cho trung tâm cần kết nối tuyển sinh và đào tạo.', cta: 'Chọn gói trải nghiệm', featured: true },
+  { code: 'enterprise', name: 'Enterprise', price: '990.000', description: 'Dành cho đơn vị cần đánh giá phạm vi triển khai lớn.', cta: 'Chọn gói trải nghiệm' },
 ];
 export const faqs = [
   ['SmartEdu phù hợp với trung tâm nào?', 'SmartEdu hướng đến trung tâm ngoại ngữ nhỏ và vừa muốn theo dõi tư vấn, học viên, lớp học và học phí trong cùng hệ thống. Với nhu cầu vận hành lớn hoặc nhiều chi nhánh, cần xác nhận phạm vi đáp ứng trước khi triển khai.'],

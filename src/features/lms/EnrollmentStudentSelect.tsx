@@ -79,7 +79,7 @@ function StudentSelect({ classId, active, value, onChange, onCandidates, seedStu
         })}
       notFoundContent={loading ? <Spin size="small" /> : 'Không có học viên phù hợp'}
       popupRender={menu => <>{menu}<div className="p-2 border-t border-gray-100" onMouseDown={event => event.preventDefault()}>
-        {onlyFree && <div className="text-xs text-gray-500">Lọc lịch trong trang kết quả hiện tại.</div>}
+        {onlyFree && <div className="text-[13px] text-gray-500">Lọc lịch trong trang kết quả hiện tại.</div>}
         <Pagination {...paginationProps('học viên', { current: page, pageSize: 20, total, size: 'small', showSizeChanger: false,
           disabled: loading, onChange: setPage })} />
       </div></>} />
