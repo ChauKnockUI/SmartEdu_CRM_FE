@@ -55,7 +55,7 @@ export function LeadAssignmentModal({ leads, sales, bulk, onClose, onAssigned }:
       <Select className="w-full" aria-label="Sale nhận phân công" placeholder="Chọn Sale phụ trách"
         value={saleId} onChange={setSaleId} disabled={saving} showSearch optionFilterProp="label"
         options={getLeadAssigneeOptions(sales, single).filter(option => !bulk || option.value !== 0)} />
-      {!bulk && !canUnassignLead(single) && <div className="text-xs text-gray-500">Lead đang được chăm sóc. Hãy chọn Sale khác để chuyển người phụ trách.</div>}
+      {!bulk && !canUnassignLead(single) && <div className="text-[13px] text-gray-500">Lead đang được chăm sóc. Hãy chọn Sale khác để chuyển người phụ trách.</div>}
       {errors.length > 0 && <Alert type="warning" showIcon message={`${errors.length} Lead chưa phân công được`}
         description={<div className="max-h-40 overflow-y-auto">{errors.map((error, index) => <div key={index}>{error}</div>)}</div>} />}
     </Space>

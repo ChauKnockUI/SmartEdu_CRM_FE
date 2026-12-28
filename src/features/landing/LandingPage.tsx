@@ -28,6 +28,7 @@ import { HeroCallList } from './HeroCallList';
 import { FeatureBoard } from './FeatureBoard';
 import { LossHeadline } from './LossHeadline';
 import { pricingPlans, faqs, type PlanCode } from './landingContent';
+import { usePlanPrices } from './usePlanPrices';
 import {
   Collapse,
   MOTION_OFF,
@@ -129,6 +130,7 @@ export function LandingPage() {
   const [registerOpen, setRegisterOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [plan, setPlan] = useState<PlanCode>('pro');
+  const planPrices = usePlanPrices();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [scrolled, setScrolled] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -468,7 +470,7 @@ export function LandingPage() {
                         <p className="lp-small">{item.description}</p>
                       </div>
                       <div className="lp-price">
-                        <strong>{item.price}</strong>
+                        <strong>{planPrices[item.code]}</strong>
                         <span>đ / tháng</span>
                         {item.featured && <MarkerStroke shape="circle" ink="red" className="lp-price-ring" width={3.5} delay={0.3} />}
                       </div>

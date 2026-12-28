@@ -336,7 +336,7 @@ export function SessionDetailPage() {
     { title: 'Học viên', key: 'studentName', render: (_, record) => <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">{nameCell(record)}{!editing && renderStatusTag(record.status)}</div>
       {editing && <>{statusPicker(record)}{noteInput(record)}</>}
-      {!editing && record.notes && <Typography.Text type="secondary" className="text-xs">{record.notes}</Typography.Text>}
+      {!editing && record.notes && <Typography.Text type="secondary" className="text-[13px]">{record.notes}</Typography.Text>}
     </div> },
   ];
 

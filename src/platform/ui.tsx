@@ -157,10 +157,12 @@ export function CopyButton({ value, label = 'Sao chép' }: { value: string; labe
 }
 
 /* ─── Bộ chọn dạng viên: nền trắng trượt sang lựa chọn đang bật ───────── */
-export function Segment<T extends string | number>({ options, value, onChange, label, tabs }: {
+export function Segment<T extends string | number>({ options, value, onChange, label, tabs, wrap }: {
   options: { id: T; label: ReactNode; count?: number }[]; value: T; onChange: (v: T) => void; label: string;
   /** Dùng như tab (role="tablist") thay cho nhóm nút bật tắt. */
   tabs?: boolean;
+  /** Màn hẹp: các nút xuống dòng để thấy đủ, thay vì cuộn ngang. */
+  wrap?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ x: number; w: number } | null>(null);
@@ -191,7 +193,7 @@ export function Segment<T extends string | number>({ options, value, onChange, l
   }, [box, ready]);
 
   return (
-    <div ref={ref} className={`pf-segment${tabs ? ' tabs' : ''}${box ? ' on' : ''}`} role={tabs ? 'tablist' : 'group'} aria-label={label}>
+    <div ref={ref} className={`pf-segment${tabs ? ' tabs' : ''}${wrap ? ' wrap' : ''}${box ? ' on' : ''}`} role={tabs ? 'tablist' : 'group'} aria-label={label}>
       {box && <span className={`thumb${ready ? ' ready' : ''}`} style={{ width: box.w, transform: `translateX(${box.x}px)` }} aria-hidden />}
       {options.map((o) => (
         <button key={o.id} type="button" {...(tabs ? { role: 'tab', 'aria-selected': value === o.id } : { 'aria-pressed': value === o.id })} onClick={() => onChange(o.id)}>
@@ -202,10 +204,10 @@ export function Segment<T extends string | number>({ options, value, onChange, l
   );
 }
 
-export function Tabs<T extends string>({ tabs, value, onChange, label }: {
-  tabs: { id: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void; label: string;
+export function Tabs<T extends string>({ tabs, value, onChange, label, wrap }: {
+  tabs: { id: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void; label: string; wrap?: boolean;
 }) {
-  return <Segment tabs options={tabs} value={value} onChange={onChange} label={label} />;
+  return <Segment tabs wrap={wrap} options={tabs} value={value} onChange={onChange} label={label} />;
 }
 
 /** Chạy một thao tác ghi, báo thành công/thất bại bằng toast. Trả về true nếu thành công. */

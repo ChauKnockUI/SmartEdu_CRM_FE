@@ -40,10 +40,6 @@ export function Shell() {
   const loc = useLocation();
 
   useEffect(() => { document.title = `${titleFor(loc.pathname)} · SmartEdu Super Admin`; }, [loc.pathname]);
-  // Màn hẹp: menu cuộn ngang, kéo mục đang mở vào tầm nhìn
-  useEffect(() => {
-    document.querySelector('.pf-top nav [aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [loc.pathname]);
 
   if (status === 'anon') return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
 

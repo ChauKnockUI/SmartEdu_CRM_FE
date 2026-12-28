@@ -92,7 +92,7 @@ export function RoleGuide({ visible, onClose, role }: RoleGuideProps) {
           />
         </div>
 
-        <Paragraph type="secondary" className="mb-0 text-xs">
+        <Paragraph type="secondary" className="mb-0 text-[13px]">
           Dùng ô tìm kiếm và bộ lọc trong từng danh sách. Mở chi tiết để xem thông tin
           và các thao tác được cấp quyền cho tài khoản của bạn.
         </Paragraph>

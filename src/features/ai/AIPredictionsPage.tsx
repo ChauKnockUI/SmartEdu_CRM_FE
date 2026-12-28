@@ -1,12 +1,13 @@
 import { paginationProps } from '../../shared/utils/pagination';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Table, Button, Space, Select, Input, message } from 'antd';
+import { Alert, Table, Button, Select, Input, Space, message } from 'antd';
 import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { useSearchParams } from 'react-router';
 import { PageHeader } from '../../shared/components/PageHeader';
-import { RiskEstimate, SupportPriority, RiskDetailsDrawer, riskTime } from '../../shared/components/DropoutRisk';
-import { supportLevels, studentRiskLink } from '../../shared/utils/dropoutRisk';
+import { InitialAvatar } from '../../shared/components/InitialAvatar';
+import { AcademicFact, AttendanceFact, RiskDetailsDrawer, SupportCell } from '../../shared/components/DropoutRisk';
+import { riskAvailability, supportLevels, studentRiskLink } from '../../shared/utils/dropoutRisk';
 import { classService } from '@/services/api/class.service';
 import { studentService } from '@/services/api/student.service';
 import { useDetailNavigation } from '../../shared/hooks/useDetailNavigation';
@@ -84,36 +85,43 @@ export function AIPredictionsPage() {
   const data = useMemo(() => filterDropoutRows(rows, view.riskLevel, view.search), [rows, view.riskLevel, view.search]);
   const page = Math.min(view.page, Math.max(1, Math.ceil(data.length / view.pageSize)));
   const columns: ColumnsType<DropoutRow> = [
-    { title: 'Học viên', key: 'student', render: (_, row) => <Space direction="vertical" size={0}>
-      <Button type="link" style={{ padding: 0 }} onClick={() => openDetail(studentRiskLink(row.student_id, row.class_id))}>{row.full_name}</Button>
-      <span className="text-xs text-gray-500">{row.email || '—'}</span>
-    </Space> },
-    { title: 'Lớp học', key: 'class', render: (_, row) => <Button type="link" style={{ padding: 0 }}
-      onClick={() => openDetail(`/lms/classes/${row.class_id}?tab=students`)}>{row.class_name}</Button> },
-    { title: 'Nguy cơ bỏ học', key: 'score', width: 190, render: (_, row) => <RiskEstimate data={row} showReason={false} onOpen={() => openRisk(row)} /> },
-    { title: 'Mức cần hỗ trợ', key: 'priority', width: 180, render: (_, row) => <SupportPriority data={row} /> },
-    { title: 'Cập nhật', key: 'updated', width: 180, render: (_, row) => <span className="text-gray-500">{riskTime(row.evaluated_at)}</span> },
+    { title: 'Học viên', key: 'student', render: (_, row) => <div className="crm-person">
+      <InitialAvatar name={row.full_name} />
+      <div className="crm-person-text">
+        <button type="button" className="crm-person-name" onClick={() => openDetail(studentRiskLink(row.student_id, row.class_id))}>{row.full_name}</button>
+        {row.email && <span className="truncate">{row.email}</span>}
+      </div>
+    </div> },
+    { title: 'Lớp học', key: 'class', width: 200, render: (_, row) => <button type="button" className="crm-chip"
+      onClick={() => openDetail(`/lms/classes/${row.class_id}?tab=students`)}>{row.class_name}</button> },
+    { title: 'Mức cần hỗ trợ', key: 'priority', width: 190, render: (_, row) => <SupportCell data={row} /> },
+    { title: 'Chuyên cần', key: 'attendance', width: 120, render: (_, row) => <AttendanceFact data={row} /> },
+    { title: 'Học tập', key: 'academic', width: 120, render: (_, row) => <AcademicFact data={row} /> },
+    { title: 'Cập nhật', key: 'updated', width: 115, render: (_, row) => <span className="text-gray-500">
+      {row.evaluated_at ? new Date(row.evaluated_at).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'}</span> },
+    { title: '', key: 'actions', width: 130, render: (_, row) => <Button type="link" onClick={() => openRisk(row)}>
+      {riskAvailability(row) === 'unassessed' ? 'Đánh giá' : 'Xem đánh giá'}</Button> },
   ];
-  return <div>
-    <PageHeader title="Cảnh báo bỏ học" 
+  return <div className="crm-page">
+    <PageHeader title="Cảnh báo bỏ học"
       actions={<Button icon={<ReloadOutlined />} onClick={() => setRevision(value => value + 1)} disabled={scoring} loading={loading}>Tải lại</Button>} />
-    <div className="bg-white p-6 rounded-lg shadow-sm">
+    <div className="crm-surface">
       {loadError && <Alert className="mb-4" type="error" showIcon message={loadError}
         action={<Button size="small" onClick={() => setRevision(value => value + 1)}>Thử lại</Button>} />}
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <Space wrap size={[12, 12]} className="crm-filter-controls mb-4">
         <Select placeholder="Tất cả lớp đang học" aria-label="Lớp cần theo dõi" allowClear showSearch optionFilterProp="label"
-          style={{ minWidth: 280 }} value={view.classId} disabled={scoring}
+          className="crm-filter-select" value={view.classId} disabled={scoring}
           onChange={classId => updateView({ classId, page: 1, riskClassId: undefined, riskStudentId: undefined })}
           options={classes.map(item => ({ value: item.id, label: item.name }))} />
         <Button type="primary" disabled={!selectedClass || loading} loading={scoring} onClick={() => evaluate()}>Đánh giá lớp</Button>
         <Input prefix={<SearchOutlined />} placeholder="Tìm tên, email học viên hoặc lớp" allowClear value={view.search}
-          onChange={event => updateView({ search: event.target.value, page: 1 })} style={{ width: 300 }} />
-        <Select placeholder="Tất cả mức hỗ trợ" style={{ width: 240 }} allowClear value={view.riskLevel}
+          onChange={event => updateView({ search: event.target.value, page: 1 })} className="crm-filter-search" />
+        <Select placeholder="Tất cả mức hỗ trợ" aria-label="Lọc mức cần hỗ trợ" className="crm-filter-select" allowClear value={view.riskLevel}
           onChange={riskLevel => updateView({ riskLevel, page: 1 })}
           options={[{ value: 'attention', label: 'Cần liên hệ hoặc theo dõi' }, ...Object.entries(supportLevels).map(([value, item]) => ({ value, label: item.label })),
             { value: 'pending', label: 'Chưa đánh giá / chưa đủ dữ liệu' }]} />
-      </div>
-      <Table columns={columns} dataSource={data} rowKey={row => `${row.class_id}:${row.student_id}`} loading={loading} scroll={{ x: 960 }}
+      </Space>
+      <Table columns={columns} dataSource={data} rowKey={row => `${row.class_id}:${row.student_id}`} loading={loading} scroll={{ x: 1040 }}
         locale={{ emptyText: loadError ? 'Chưa tải được cảnh báo' : 'Không có học viên phù hợp trong các lớp được theo dõi' }}
         pagination={paginationProps('trường hợp theo lớp', { current: page, pageSize: view.pageSize, pageSizeOptions: dropoutPageSizes,
           onChange: (nextPage, pageSize) => updateView({ page: pageSize === view.pageSize ? nextPage : 1, pageSize }) })} />

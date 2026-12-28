@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Avatar, Badge, Button, Descriptions, Dropdown, Empty, Layout, Menu, Modal, Spin, message, type MenuProps } from 'antd';
+import { Button, Descriptions, Dropdown, Empty, Modal, Spin, message, type MenuProps } from 'antd';
 import {
   AlertOutlined,
   BellOutlined,
@@ -8,9 +8,8 @@ import {
   CustomerServiceOutlined,
   DashboardOutlined,
   DollarOutlined,
+  DownOutlined,
   LogoutOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
   QuestionCircleOutlined,
   ReadOutlined,
   SettingOutlined,
@@ -25,7 +24,7 @@ import { useAuth, type UserRole } from '../contexts/AuthContext';
 import { RoleGuide } from './RoleGuide';
 import { notificationService, type NotificationItem } from '../../services/api/notification.service';
 import { activeMenuKey, type NavigationContext } from '../utils/navigation';
-import { BrandMark } from './BrandMark';
+import { CrmShell, getItem, type MenuItem } from './CrmShell';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import 'dayjs/locale/vi';
@@ -33,9 +32,7 @@ import 'dayjs/locale/vi';
 dayjs.extend(relativeTime);
 dayjs.locale('vi');
 
-const { Header, Sider, Content } = Layout;
 const roleLabels = { admin: 'Quản trị viên', sale: 'Sale', teacher: 'Giảng viên', student: 'Học viên' };
-type MenuItem = Required<MenuProps>['items'][number];
 
 type MarkTarget = number | 'all';
 interface NotificationState {
@@ -63,10 +60,6 @@ function internalNotificationLink(link?: string | null): string | null {
   } catch {
     return null;
   }
-}
-
-function getItem(label: string, key: string, icon?: React.ReactNode, children?: MenuItem[]): MenuItem {
-  return { key, icon, children, label } as MenuItem;
 }
 
 function leafMenuKeys(items: MenuItem[]): string[] {
@@ -131,14 +124,6 @@ export function getMenuItemsForRole(role: UserRole): MenuItem[] {
 }
 
 export function AdminLayout() {
-  const [mobile, setMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767.98px)').matches);
-  const [collapsed, setCollapsed] = useState(mobile);
-  useEffect(() => {
-    if (!mobile || collapsed) return;
-    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setCollapsed(true); };
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
-  }, [mobile, collapsed]);
   const [guideVisible, setGuideVisible] = useState(false);
   const [accountVisible, setAccountVisible] = useState(false);
   const navigate = useNavigate();
@@ -147,16 +132,6 @@ export function AdminLayout() {
   const menuItems = getMenuItemsForRole(user?.role || 'admin');
   const selectedMenuKey = user?.role === 'student' && /^\/lms\/students\/[^/]+\/?$/.test(location.pathname)
     ? '/lms/my-profile' : activeMenuKey(location.pathname, leafMenuKeys(menuItems), (location.state as NavigationContext | null)?.menuKey);
-  const [openMenuKeys, setOpenMenuKeys] = useState<string[]>([]);
-  // A collapsed menu shows sub-menus as hover popups; keep those apart from the expanded state
-  // so a remembered open group does not float over the page.
-  const [popupKeys, setPopupKeys] = useState<string[]>([]);
-  useEffect(() => setPopupKeys([]), [collapsed]);
-  useEffect(() => {
-    const parent = menuItems.find(item => item && 'children' in item
-      && item.children?.some(child => child && String(child.key) === selectedMenuKey));
-    if (parent?.key) setOpenMenuKeys(current => Array.from(new Set([...current, String(parent.key)])));
-  }, [selectedMenuKey]);
 
   const handleLogout = () => {
     logout();
@@ -305,173 +280,121 @@ export function AdminLayout() {
     }
   };
 
+  const firstName = user?.name?.trim().split(/\s+/).pop() || 'Tài khoản';
   return (
-    <Layout className="crm-app" style={{ minHeight: '100vh' }}>
-      {mobile && !collapsed && <button type="button" className="crm-nav-backdrop" aria-label="Đóng menu điều hướng" onClick={() => setCollapsed(true)} />}
-      <Sider
-        className="crm-sidebar"
-        trigger={null}
-        collapsible
-        collapsed={collapsed}
-        width={248}
-        breakpoint="md"
-        collapsedWidth={mobile ? 0 : 80}
-        onBreakpoint={broken => { setMobile(broken); setCollapsed(broken); }}
-        style={{ overflow: 'auto', height: '100vh', position: 'fixed', left: 0, top: 0, bottom: 0, zIndex: 40 }}
-      >
-        <div className="crm-brand">
-          <BrandMark size={30} title="SmartEdu" />
-          {!collapsed && <span className="crm-brand-name">SmartEdu CRM</span>}
-        </div>
-        <Menu
-          theme="dark"
-          mode="inline"
-          selectedKeys={selectedMenuKey ? [selectedMenuKey] : []}
-          openKeys={collapsed ? popupKeys : openMenuKeys}
-          onOpenChange={keys => (collapsed ? setPopupKeys : setOpenMenuKeys)(keys)}
-          items={menuItems}
-          onClick={({ key }) => { navigate(key); if (mobile) setCollapsed(true); }}
-        />
-      </Sider>
-
-      <Layout className="crm-main-layout" style={{ marginLeft: mobile ? 0 : collapsed ? 80 : 248, transition: 'margin-left 0.2s' }}>
-        <Header
-          style={{
-            padding: '0 20px',
-            background: '#fff',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            borderBottom: '1px solid #eceef1',
-            position: 'sticky',
-            top: 0,
-            zIndex: 10,
-          }}
-        >
-          <div className="flex items-center gap-3">
-            <Button
-              type="text"
-              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              onClick={() => setCollapsed(!collapsed)}
-              aria-label={collapsed ? 'Mở menu điều hướng' : 'Thu gọn menu điều hướng'}
-              style={{ fontSize: 16 }}
-            />
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Button
-              type="text"
-              icon={<QuestionCircleOutlined style={{ fontSize: 18 }} />}
-              onClick={() => setGuideVisible(true)}
-              title="Hướng dẫn sử dụng"
-              aria-label="Hướng dẫn sử dụng"
-            />
-            <Dropdown
-              open={notifOpen}
-              onOpenChange={(open) => {
-                setNotifOpen(open);
-                if (open) fetchNotifications();
-              }}
-              trigger={['click']}
-              placement="bottomRight"
-              dropdownRender={() => (
-                <div className="crm-notifications w-80 sm:w-96 bg-white overflow-hidden">
-                  <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm">Thông báo</span>
-                      {unreadCount > 0 && <span className="text-xs text-gray-500">{unreadCount} chưa đọc</span>}
-                    </div>
-                    {unreadCount > 0 && (
-                      <Button
-                        type="link"
-                        size="small"
-                        className="p-0 text-xs"
-                        loading={pendingMarks.includes('all')}
-                        disabled={pendingMarks.length > 0}
-                        onClick={() => markNotification('all')}
-                      >
-                        Đã đọc tất cả
-                      </Button>
-                    )}
-                  </div>
-
-                  {loadingNotifs && (
-                    <div role="status" className="px-4 py-3 text-xs text-gray-500 flex items-center gap-2">
-                      <Spin size="small" /> Đang tải thông báo...
-                    </div>
-                  )}
-                  {notifError && (
-                    <div role="alert" className="px-4 py-2 text-xs text-red-600 bg-red-50 flex items-center justify-between gap-2">
-                      <span>{notifError}</span>
-                      <Button size="small" type="link" disabled={loadingNotifs} onClick={fetchNotifications}>Thử lại</Button>
-                    </div>
-                  )}
-                  {markError && (
-                    <div role="alert" className="px-4 py-2 text-xs text-red-600 bg-red-50 flex items-center justify-between gap-2">
-                      <span>{markError.message}</span>
-                      <Button size="small" type="link" disabled={pendingMarks.length > 0}
-                        onClick={() => markNotification(markError.target)}>Thử lại</Button>
-                    </div>
-                  )}
-                  <div className="max-h-96 overflow-y-auto divide-y divide-gray-100">
-                    {notifications.length === 0 ? (
-                      !loadingNotifs && !notifError && <div className="p-8 text-center">
-                        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có thông báo nào" />
-                      </div>
-                    ) : (
-                      notifications.map((notif) => (
-                        <div
-                          key={notif.id}
-                          onClick={() => handleMarkAsRead(notif)}
-                          aria-busy={pendingMarks.includes(notif.id) || pendingMarks.includes('all')}
-                          className={`p-3.5 hover:bg-gray-50 cursor-pointer transition-colors flex items-start gap-3 ${
-                            !notif.is_read ? 'bg-blue-50/50' : ''
-                          }`}
-                        >
-                          <div className="mt-0.5 shrink-0">{getNotifIcon(notif.type)}</div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between gap-1 mb-1">
-                              <span className={`text-xs ${!notif.is_read ? 'font-semibold text-gray-900' : 'text-gray-700'} truncate`}>
-                                {notif.title}
-                              </span>
-                              {pendingMarks.includes(notif.id) ? <Spin size="small" /> : !notif.is_read && (
-                                <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" />
-                              )}
-                            </div>
-                            <p className="text-xs text-gray-600 line-clamp-2 mb-1.5 leading-relaxed">
-                              {notif.message}
-                            </p>
-                            <span className="text-[11px] text-gray-400">
-                              {dayjs(notif.createdAt).fromNow()}
-                            </span>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                </div>
+    <CrmShell menuItems={menuItems} selectedKey={selectedMenuKey} onNavigate={key => navigate(key)} actions={<>
+      <button type="button" className="crm-header-icon" onClick={() => setGuideVisible(true)}
+        title="Hướng dẫn sử dụng" aria-label="Hướng dẫn sử dụng">
+        <QuestionCircleOutlined />
+      </button>
+      <Dropdown
+        open={notifOpen}
+        onOpenChange={(open) => {
+          setNotifOpen(open);
+          if (open) fetchNotifications();
+        }}
+        trigger={['click']}
+        placement="bottomRight"
+        popupRender={() => (
+          <div className="crm-notifications w-80 sm:w-96 bg-white overflow-hidden">
+            <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-sm">Thông báo</span>
+                {unreadCount > 0 && <span className="text-[13px] text-gray-500">{unreadCount} chưa đọc</span>}
+              </div>
+              {unreadCount > 0 && (
+                <Button
+                  type="link"
+                  size="small"
+                  className="p-0 text-[13px]"
+                  loading={pendingMarks.includes('all')}
+                  disabled={pendingMarks.length > 0}
+                  onClick={() => markNotification('all')}
+                >
+                  Đã đọc tất cả
+                </Button>
               )}
-            >
-              <Badge count={unreadCount} overflowCount={99}>
-                <Button type="text" aria-label="Mở thông báo" icon={<BellOutlined style={{ fontSize: 18 }} />} />
-              </Badge>
-            </Dropdown>
-            <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomRight">
-              <Button type="text" aria-label="Mở menu tài khoản" className="h-auto py-1">
-                <Avatar>{user?.name?.[0] || 'U'}</Avatar>
-                <span className="hidden md:block text-left max-w-48">
-                  <span className="block font-medium leading-5 truncate">{user?.name || 'Tài khoản'}</span>
-                  <span className="block text-xs text-gray-500">{user?.role ? roleLabels[user.role] : 'Tài khoản'}</span>
-                </span>
-              </Button>
-            </Dropdown>
-          </div>
-        </Header>
+            </div>
 
-        <Content className="crm-content" style={{ padding: 0, minHeight: 280, background: 'transparent' }}>
-          <Outlet />
-        </Content>
-      </Layout>
+            {loadingNotifs && (
+              <div role="status" className="px-4 py-3 text-[13px] text-gray-500 flex items-center gap-2">
+                <Spin size="small" /> Đang tải thông báo...
+              </div>
+            )}
+            {notifError && (
+              <div role="alert" className="px-4 py-2 text-[13px] text-red-600 bg-red-50 flex items-center justify-between gap-2">
+                <span>{notifError}</span>
+                <Button size="small" type="link" disabled={loadingNotifs} onClick={fetchNotifications}>Thử lại</Button>
+              </div>
+            )}
+            {markError && (
+              <div role="alert" className="px-4 py-2 text-[13px] text-red-600 bg-red-50 flex items-center justify-between gap-2">
+                <span>{markError.message}</span>
+                <Button size="small" type="link" disabled={pendingMarks.length > 0}
+                  onClick={() => markNotification(markError.target)}>Thử lại</Button>
+              </div>
+            )}
+            <div className="max-h-96 overflow-y-auto divide-y divide-gray-100">
+              {notifications.length === 0 ? (
+                !loadingNotifs && !notifError && <div className="p-8 text-center">
+                  <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có thông báo nào" />
+                </div>
+              ) : (
+                notifications.map((notif) => (
+                  <div
+                    key={notif.id}
+                    onClick={() => handleMarkAsRead(notif)}
+                    aria-busy={pendingMarks.includes(notif.id) || pendingMarks.includes('all')}
+                    className={`p-3.5 hover:bg-gray-50 cursor-pointer transition-colors flex items-start gap-3 ${
+                      !notif.is_read ? 'bg-blue-50/50' : ''
+                    }`}
+                  >
+                    <div className="mt-0.5 shrink-0">{getNotifIcon(notif.type)}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-1 mb-1">
+                        <span className={`text-[13px] ${!notif.is_read ? 'font-semibold text-gray-900' : 'text-gray-700'} truncate`}>
+                          {notif.title}
+                        </span>
+                        {pendingMarks.includes(notif.id) ? <Spin size="small" /> : !notif.is_read && (
+                          <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" />
+                        )}
+                      </div>
+                      <p className="text-[13px] text-gray-600 line-clamp-2 mb-1.5 leading-relaxed">
+                        {notif.message}
+                      </p>
+                      <span className="text-[11px] text-gray-400">
+                        {dayjs(notif.createdAt).fromNow()}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+      >
+        <button type="button" className="crm-header-icon" title="Thông báo"
+          aria-label={unreadCount > 0 ? `Mở thông báo, ${unreadCount} chưa đọc` : 'Mở thông báo'}>
+          <BellOutlined />
+          {unreadCount > 0 && <span className="crm-header-dot" aria-hidden="true" />}
+        </button>
+      </Dropdown>
+      <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomRight"
+        popupRender={menu => <div className="crm-user-pop">
+          <div className="crm-user-pop-head">
+            <strong>{user?.name || 'Tài khoản'}</strong>
+            <span>{user?.email || (user?.role ? roleLabels[user.role] : '')}</span>
+          </div>
+          {menu}
+        </div>}>
+        <button type="button" className="crm-user" aria-label="Mở menu tài khoản">
+          <span className="crm-user-avatar" aria-hidden="true">{user?.name?.trim().split(/\s+/).pop()?.[0]?.toUpperCase() || 'U'}</span>
+          <span className="crm-user-name">{firstName}</span>
+          <DownOutlined className="crm-user-caret" />
+        </button>
+      </Dropdown>
+    </>}>
+      <Outlet />
 
       <RoleGuide visible={guideVisible} onClose={() => setGuideVisible(false)} role={user?.role || 'admin'} />
       <Modal title="Thông tin tài khoản" open={accountVisible && !!user} onCancel={() => setAccountVisible(false)}
@@ -482,6 +405,6 @@ export function AdminLayout() {
           <Descriptions.Item label="Vai trò">{user?.role ? roleLabels[user.role] : 'Chưa có thông tin'}</Descriptions.Item>
         </Descriptions>
       </Modal>
-    </Layout>
+    </CrmShell>
   );
 }

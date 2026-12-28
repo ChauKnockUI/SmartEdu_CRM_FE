@@ -25,7 +25,8 @@ export type LeadStagePoint = {
 type Bar = { id: string; label: string; count: number; percent: number; color?: string; note?: string };
 type RingSegment = { count: number; color: string };
 // Sources have no order or status meaning: one hue in decreasing strength keeps them apart from stage colours.
-const sourceColors = ['#1677ff', '#13c2c2', '#faad14', '#722ed1', '#ff7a45', '#bfbfbf'];
+// Validated categorical order (CVD-safe adjacent pairs); the legend carries counts, so no colour stands alone.
+const sourceColors = ['#465fff', '#15b79e', '#fd853a', '#7a5af8', '#ee46bc', '#98a2b3'];
 
 function ringBackground(items: RingSegment[], total: number, gap = 0) {
   const segments = items.filter(item => item.count > 0);
@@ -82,7 +83,7 @@ export function LeadSourcesChart({ sources = [] }: { sources?: SourcePoint[] }) 
   if (remaining.length) segments.push({
     name: `${remaining.length} nguồn còn lại`,
     count: remaining.reduce((sum, [, count]) => sum + count, 0),
-    color: '#8c8c8c',
+    color: '#98a2b3',
   });
   const formatSourceValue = (count: number) => `${integerFormat.format(count)} (${formatPercent(count / total * 100)})`;
 
@@ -113,17 +114,17 @@ export function RevenueChart({ months = [] }: { months?: RevenuePoint[] }) {
     <ResponsiveContainer width="100%" height={225}>
       <AreaChart data={months} margin={{ top: 10, right: 12, bottom: 0, left: 1 }} accessibilityLayer>
         <defs><linearGradient id={areaId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1677ff" stopOpacity={0.16} />
-          <stop offset="100%" stopColor="#1677ff" stopOpacity={0.02} />
+          <stop offset="0%" stopColor="#465fff" stopOpacity={0.22} />
+          <stop offset="100%" stopColor="#465fff" stopOpacity={0} />
         </linearGradient></defs>
-        <CartesianGrid vertical={false} stroke="#edf0f4" />
+        <CartesianGrid vertical={false} stroke="#e4e7ec" />
         <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} minTickGap={10}
-          tick={{ fontSize: 11, fill: '#595959' }} />
+          tick={{ fontSize: 12, fill: '#667085' }} />
         <YAxis width={60} tickCount={5} tickLine={false} axisLine={false} tickFormatter={formatAxisMoney}
-          tick={{ fontSize: 11, fill: '#595959' }} />
+          tick={{ fontSize: 12, fill: '#667085' }} />
         <Tooltip formatter={value => [formatCurrency(Number(value)), 'Doanh thu']} />
-        <Area type="monotone" dataKey="revenue" name="Doanh thu" stroke="#1677ff" strokeWidth={2.5}
-          fill={`url(#${areaId})`} dot={{ r: 3, fill: '#1677ff', stroke: '#fff', strokeWidth: 1 }}
+        <Area type="monotone" dataKey="revenue" name="Doanh thu" stroke="#465fff" strokeWidth={2}
+          fill={`url(#${areaId})`} dot={{ r: 4, fill: '#465fff', stroke: '#fff', strokeWidth: 2 }}
           activeDot={{ r: 5 }} isAnimationActive={false} />
       </AreaChart>
     </ResponsiveContainer>

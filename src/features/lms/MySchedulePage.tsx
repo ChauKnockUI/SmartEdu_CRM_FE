@@ -96,8 +96,8 @@ export function MySchedulePage() {
         <SummaryCard title="Buổi tuần này" value={stats.week} suffix="buổi" />
         <SummaryCard title={isTeacher ? 'Giờ dạy tuần này' : 'Giờ học tuần này'} value={stats.hours} suffix="giờ" />
         {isTeacher
-          ? <SummaryCard title="Buổi chưa điểm danh" value={stats.missing} suffix="buổi" tone="danger" caption="Buổi đã bắt đầu" />
-          : <SummaryCard title="Buổi đã tham gia" value={stats.attended} suffix="buổi" caption="Có mặt và đi muộn" />}
+          ? <SummaryCard title="Buổi chưa điểm danh" value={stats.missing} suffix="buổi" tone="danger" note="Các buổi đã bắt đầu nhưng chưa điểm danh" />
+          : <SummaryCard title="Buổi đã tham gia" value={stats.attended} suffix="buổi" note="Gồm buổi có mặt và đi muộn" />}
       </Row>
 
       <Card size="small">

@@ -326,7 +326,7 @@ export function TeachersPage() {
       sorter: (a, b) => String(a.full_name || '').localeCompare(String(b.full_name || '')),
       render: (_, record) => <div className="min-w-0">
         <div className="font-medium">{record.full_name}</div>
-        <div className="truncate text-xs text-gray-500">{[record.phone, record.email].filter(Boolean).join(' · ') || '-'}</div>
+        <div className="truncate text-[13px] text-gray-500">{[record.phone, record.email].filter(Boolean).join(' · ') || '-'}</div>
       </div>,
     },
     {
