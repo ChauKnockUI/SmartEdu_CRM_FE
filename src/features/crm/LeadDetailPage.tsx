@@ -1,3 +1,4 @@
+import { LeadEnrollmentFields, channelLabels, startLabels } from './components/LeadEnrollmentFields';
 import { paginationProps } from '../../shared/utils/pagination';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -233,6 +234,8 @@ export function LeadDetailPage() {
       source: lead.lead_source,
       occupation: lead.occupation,
       study_purpose: lead.study_purpose,
+      preferred_start: lead.preferred_start ?? null,
+      self_reported_channel: lead.self_reported_channel ?? null,
       course_id: lead.course_id,
       notes: lead.notes,
     });
@@ -385,6 +388,8 @@ export function LeadDetailPage() {
       <Descriptions.Item label="Khóa quan tâm">{lead.course?.name || '—'}</Descriptions.Item>
       <Descriptions.Item label="Nguồn">{getLeadSourceLabel(lead.lead_source, sourceOptions)}</Descriptions.Item>
       <Descriptions.Item label="Nghề nghiệp">{occupationLabels[lead.occupation] || lead.occupation || '—'}</Descriptions.Item>
+      <Descriptions.Item label="Thời điểm muốn bắt đầu">{startLabels[lead.preferred_start] || lead.preferred_start || 'Chưa ghi nhận'}</Descriptions.Item>
+      <Descriptions.Item label="Kênh khách tự khai">{channelLabels[lead.self_reported_channel] || lead.self_reported_channel || 'Chưa ghi nhận'}</Descriptions.Item>
       <Descriptions.Item label="Mục tiêu học">{studyPurposeLabels[lead.study_purpose] || lead.study_purpose || '—'}</Descriptions.Item>
       <Descriptions.Item label="Phụ trách">{lead.assignedUser?.full_name || 'Chưa phân công'}</Descriptions.Item>
       <Descriptions.Item label="Ngày tạo">{formatDate(lead.createdAt)}</Descriptions.Item>
@@ -509,6 +514,7 @@ export function LeadDetailPage() {
           <Form.Item name="study_purpose" label="Mục tiêu học" rules={[{ required: true }]}>
             <Select options={studyPurposeOptions} />
           </Form.Item>
+          <LeadEnrollmentFields />
           <Form.Item name="course_id" label="Khóa quan tâm" rules={[{ required: true }]}>
             <Select options={courseOptions} showSearch optionFilterProp="label" />
           </Form.Item>

@@ -66,8 +66,19 @@ test('the rendered initial score explains the assessment stage and next conversa
   const html = renderToStaticMarkup(createElement(LeadConsultationPanel, { lead: untouched, activities: [], onScore: () => {}, loading: false }));
   assert.match(html, /Xác minh nhu cầu trước/);
   assert.match(html, /Đánh giá ban đầu/);
-  assert.match(html, /Gợi ý trao đổi/);
+  assert.match(html, /Gợi ý chăm sóc/);
+  assert.match(html, /Có thể hỏi khách/);
   assert.doesNotMatch(html, /Snapshot:/);
+});
+test('enrollment answers are optional and use the V3 vocabulary', async () => {
+  const { LeadEnrollmentFields } = await server.ssrLoadModule('/src/features/crm/components/LeadEnrollmentFields.tsx');
+  const fields = LeadEnrollmentFields().props.children;
+  assert.deepEqual(fields.map(field => field.props.name), ['preferred_start', 'self_reported_channel']);
+  for (const [i, value] of ['immediate', 'word of mouth'].entries()) {
+    const field = fields[i].props;
+    assert.equal(field.getValueFromEvent(undefined), null);
+    assert.ok(field.children.props.options.some(option => option.value === value));
+  }
 });
 test('overview cards use actual registration counts, not AI-weighted revenue', () => {
   const html = renderToStaticMarkup(createElement(LeadOverviewStats, { data: { summary: { totalLeads: 10, enrolledCount: 4, activePipelineCount: 6, staleLeadsCount: 2, unassignedCount: 1, weightedPipelineValue: 987654321 } }, manager: true }));

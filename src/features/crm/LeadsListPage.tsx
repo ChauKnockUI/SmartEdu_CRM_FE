@@ -1,3 +1,4 @@
+import { LeadEnrollmentFields } from './components/LeadEnrollmentFields';
 import { paginationProps } from '../../shared/utils/pagination';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -354,6 +355,8 @@ export function LeadsListPage() {
             source: row.source || row.lead_source || 'other',
             occupation: row.occupation,
             study_purpose: row.study_purpose,
+            preferred_start: row.preferred_start || undefined,
+            self_reported_channel: row.self_reported_channel || undefined,
             course_id: row.course_id ? Number(row.course_id) : undefined,
           });
           success += 1;
@@ -382,8 +385,8 @@ export function LeadsListPage() {
 
   const downloadTemplate = () => {
     const template = [
-      'full_name,phone,email,source,occupation,study_purpose,course_id',
-      'Nguyen Van A,0901234567,a@example.com,google_ads,student_y3_y4,study_abroad,1',
+      'full_name,phone,email,source,occupation,study_purpose,course_id,preferred_start,self_reported_channel',
+      'Nguyen Van A,0901234567,a@example.com,google_ads,student_y3_y4,study_abroad,1,immediate,word of mouth',
     ].join('\n');
     const blob = new Blob([template], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -588,6 +591,7 @@ export function LeadsListPage() {
           <Form.Item name="study_purpose" label="Mục tiêu học" rules={[{ required: true, message: 'Chọn mục tiêu học' }]}>
             <Select options={studyPurposeOptions} placeholder="Chọn mục tiêu" />
           </Form.Item>
+          <LeadEnrollmentFields />
           <Form.Item name="course_id" label="Khóa quan tâm" rules={[{ required: true, message: 'Chọn khóa quan tâm' }]}>
             <Select options={courseOptions} placeholder="Chọn khóa học" showSearch optionFilterProp="label" />
           </Form.Item>
@@ -609,7 +613,7 @@ export function LeadsListPage() {
           type="info"
           showIcon
           className="mb-4"
-          message="CSV cần các cột: full_name, phone, email, source, occupation, study_purpose, course_id."
+          message="CSV cần các cột: full_name, phone, email, source, occupation, study_purpose, course_id. Hai cột tùy chọn là preferred_start và self_reported_channel."
           description={`Nguồn lead dùng đúng mã lưu trong DB: ${sourceOptions.filter(source => !source.legacy).map(source => source.value).join(', ')}. occupation: ${occupationOptions.map(option => option.value).join(', ')}. study_purpose: ${studyPurposeOptions.map(option => option.value).join(', ')}.`}
         />
         <Space className="mb-4">
